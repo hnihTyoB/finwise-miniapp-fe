@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import { getSystemInfo } from "zmp-sdk";
 import {
   AnimationRoutes,
@@ -7,21 +8,69 @@ import {
   ZMPRouter,
 } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/query-client";
+import { useAuthStore } from "@/stores/auth-store";
+import { authService } from "@/services/auth.service";
+import { AuthGuard } from "@/components/shared/AuthGuard";
 
 import HomePage from "@/pages/index";
 import StyleGuidePage from "@/pages/style-guide";
+import LoginPage from "@/pages/auth/login";
+import RegisterPage from "@/pages/auth/register";
+import ForgotPasswordPage from "@/pages/auth/forgot-password";
+import ResetPasswordPage from "@/pages/auth/reset-password";
+import ProfilePage from "@/pages/profile/index";
+
+const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { setAuth, clearAuth, setInitialized } = useAuthStore();
+
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const response = await authService.getMe();
+        if (response.success && response.data) {
+          // Access tokens are primarily managed via HTTP-only cookies in development/production
+          setAuth(response.data, "", "");
+        } else {
+          clearAuth();
+        }
+      } catch (error) {
+        clearAuth();
+      } finally {
+        setInitialized(true);
+      }
+    };
+
+    initAuth();
+  }, [setAuth, clearAuth, setInitialized]);
+
+  return <>{children}</>;
+};
 
 const Layout = () => {
   return (
     <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
-      <SnackbarProvider>
-        <ZMPRouter>
-          <AnimationRoutes>
-            <Route path="/" element={<HomePage />}></Route>
-            <Route path="/style-guide" element={<StyleGuidePage />}></Route>
-          </AnimationRoutes>
-        </ZMPRouter>
-      </SnackbarProvider>
+      <QueryClientProvider client={queryClient}>
+        <SnackbarProvider>
+          <ZMPRouter>
+            <AuthInitializer>
+              <AnimationRoutes>
+                {/* Public Auth Routes */}
+                <Route path="/login" element={<LoginPage />}></Route>
+                <Route path="/register" element={<RegisterPage />}></Route>
+                <Route path="/forgot-password" element={<ForgotPasswordPage />}></Route>
+                <Route path="/reset-password" element={<ResetPasswordPage />}></Route>
+
+                {/* Private Protected Routes */}
+                <Route path="/" element={<AuthGuard><HomePage /></AuthGuard>}></Route>
+                <Route path="/profile" element={<AuthGuard><ProfilePage /></AuthGuard>}></Route>
+                <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
+              </AnimationRoutes>
+            </AuthInitializer>
+          </ZMPRouter>
+        </SnackbarProvider>
+      </QueryClientProvider>
     </App>
   );
 };

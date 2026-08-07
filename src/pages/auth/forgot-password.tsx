@@ -1,0 +1,126 @@
+import React, { useState } from "react";
+import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { authService } from "@/services/auth.service";
+import { IconGradients } from "@/components/ui/icons";
+
+const forgotPasswordSchema = z.object({
+  email: z.string().min(1, "Email không được để trống").email("Email không hợp lệ"),
+});
+
+type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+const ForgotPasswordPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { openSnackbar } = useSnackbar();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordFormValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+  });
+
+  const onSubmit = async (values: ForgotPasswordFormValues) => {
+    setIsLoading(true);
+    try {
+      const response = await authService.forgotPassword(values);
+      if (response.success) {
+        openSnackbar({
+          type: "success",
+          text: "Liên kết khôi phục mật khẩu đã được gửi đến email của bạn! ✉️",
+        });
+        setIsSent(true);
+      } else {
+        openSnackbar({
+          type: "error",
+          text: response.message || "Gửi yêu cầu thất bại",
+        });
+      }
+    } catch (error: any) {
+      openSnackbar({
+        type: "error",
+        text: error.response?.data?.message || "Gửi yêu cầu thất bại, vui lòng thử lại.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Page className="page flex flex-col justify-center py-12">
+      <Header title="Quên Mật Khẩu" showBackIcon={true} onBackClick={() => navigate("/login")} />
+      <IconGradients />
+
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
+        <div className="text-center space-y-2">
+          <h1 className="clay-title-h1 text-clay-primary">Quên Mật Khẩu?</h1>
+          <p className="clay-caption">Đừng lo lắng, hãy nhập email của bạn để bắt đầu khôi phục</p>
+        </div>
+
+        {isSent ? (
+          <Card className="text-center space-y-4">
+            <div className="w-16 h-16 bg-clay-info/20 text-clay-info rounded-full flex items-center justify-center mx-auto shadow-clay-raised border border-white">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 className="clay-title-h3 text-clay-primary">Đã gửi Email thành công</h3>
+            <p className="clay-body text-sm">
+              Chúng tôi đã gửi hướng dẫn đặt lại mật khẩu đến email của bạn. Vui lòng kiểm tra hộp thư đến (và cả hộp thư rác).
+            </p>
+            <Button variant="primary" fullWidth onClick={() => navigate("/reset-password")}>
+              Nhập mã đặt lại mật khẩu
+            </Button>
+          </Card>
+        ) : (
+          <>
+            <Card>
+              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+                <Input
+                  label="Email liên kết"
+                  placeholder="user@gmail.com"
+                  type="email"
+                  error={errors.email?.message}
+                  {...register("email")}
+                  disabled={isLoading}
+                />
+
+                <Button variant="primary" type="submit" fullWidth disabled={isLoading}>
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <span>Đang gửi...</span>
+                    </div>
+                  ) : (
+                    "Gửi Yêu Cầu"
+                  )}
+                </Button>
+              </form>
+            </Card>
+
+            <div className="text-center text-sm font-nunito text-clay-text-muted">
+              Nhớ mật khẩu?{" "}
+              <span
+                onClick={() => navigate("/login")}
+                className="text-clay-primary font-bold hover:underline cursor-pointer"
+              >
+                Đăng nhập
+              </span>
+            </div>
+          </>
+        )}
+      </div>
+    </Page>
+  );
+};
+
+export default ForgotPasswordPage;
