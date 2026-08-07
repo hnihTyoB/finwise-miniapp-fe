@@ -1,0 +1,116 @@
+import axios from "axios";
+import { useAuthStore } from "@/stores/auth-store";
+
+// Create an Axios instance
+export const apiClient = axios.create({
+  baseURL: "http://localhost:7777/api/v1",
+  timeout: 10000,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// A separate instance for refreshing tokens to avoid interceptor loops
+const refreshClient = axios.create({
+  baseURL: "http://localhost:7777/api/v1",
+  timeout: 10000,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Request interceptor to attach bearer token
+apiClient.interceptors.request.use(
+  (config) => {
+    const accessToken = useAuthStore.getState().accessToken || localStorage.getItem("accessToken");
+    if (accessToken && config.headers) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle token refresh
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+apiClient.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Check if the error is 401 and the request hasn't been retried yet
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        // If already refreshing, wait for it to finish and then retry
+        return new Promise((resolve, reject) => {
+          failedQueue.push({
+            resolve: (token: string | null) => {
+              if (token) {
+                originalRequest.headers.Authorization = `Bearer ${token}`;
+              }
+              resolve(apiClient(originalRequest));
+            },
+            reject: (err: any) => {
+              reject(err);
+            },
+          });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Try refreshing the token (cookies will be sent automatically)
+        const response = await refreshClient.post("/auth/refresh", {});
+
+        if (response.data?.success) {
+          const newData = response.data?.data;
+          let newAccessToken = null;
+
+          if (newData && newData.accessToken) {
+            newAccessToken = newData.accessToken;
+            useAuthStore.getState().setAuth(
+              useAuthStore.getState().user,
+              newAccessToken,
+              newData.refreshToken
+            );
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          }
+
+          processQueue(null, newAccessToken);
+          isRefreshing = false;
+          return apiClient(originalRequest);
+        } else {
+          throw new Error("Refresh failed");
+        }
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        isRefreshing = false;
+        useAuthStore.getState().clearAuth();
+        return Promise.reject(refreshError);
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);

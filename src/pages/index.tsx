@@ -3,10 +3,12 @@ import { Page, Header, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { useAuthStore } from "@/stores/auth-store";
 import { AIAssistantIcon, IconGradients } from "@/components/ui/icons";
 
 function HomePage() {
   const navigate = useNavigate();
+  const { user } = useAuthStore();
 
   return (
     <Page className="page flex flex-col justify-between py-8">
@@ -16,7 +18,7 @@ function HomePage() {
       <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4">
         {/* Logo/Avatar Area */}
         <div className="relative">
-          <Avatar size="lg" className="border-clay-primary" />
+          <Avatar size="lg" src={user?.avatarUrl || ""} className="border-clay-primary shadow-clay-hover" />
           <div className="absolute -bottom-2 -right-2 bg-clay-primary text-white p-2 rounded-full shadow-clay-raised border border-white">
             <AIAssistantIcon size={20} />
           </div>
@@ -24,26 +26,33 @@ function HomePage() {
 
         {/* Text Area */}
         <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">FinWise</h1>
+          <h1 className="clay-title-h1 text-clay-primary">Chào, {user?.fullName || "Người dùng"}!</h1>
           <h2 className="clay-title-h3 text-clay-text">Sổ tay Chi tiêu & Báo cáo Tài chính</h2>
           <p className="clay-caption max-w-xs mx-auto">
-            Ứng dụng quản lý tài chính cá nhân thông minh tích hợp Trợ lý AI trên nền tảng Zalo Mini App.
+            Tài khoản: <span className="font-semibold text-clay-primary">{user?.email}</span>
           </p>
         </div>
 
         {/* Info Card */}
         <Card className="w-full max-w-sm">
-          <h3 className="font-baloo font-bold text-clay-text text-base mb-1">Thiết kế Claymorphism</h3>
+          <h3 className="font-baloo font-bold text-clay-text text-base mb-1">Xác thực hệ thống</h3>
           <p className="text-xs text-clay-text-muted">
-            Giao diện đã được cấu hình toàn bộ theo phong cách đất sét 3D mềm mại, bo góc bo tròn chunky và bóng đổ kép dịu mắt.
+            Bạn đã đăng nhập thành công. Các API tiếp theo sẽ tự động được xác thực nhờ cookie an toàn và cơ chế JWT.
           </p>
         </Card>
       </div>
 
       {/* Navigation CTA */}
-      <div className="px-4 w-full max-w-sm mx-auto">
+      <div className="px-4 w-full max-w-sm mx-auto flex flex-col gap-3">
         <Button
           variant="primary"
+          fullWidth
+          onClick={() => navigate("/profile")}
+        >
+          Trang cá nhân của tôi 👤
+        </Button>
+        <Button
+          variant="secondary"
           fullWidth
           onClick={() => navigate("/style-guide")}
         >

@@ -1,0 +1,37 @@
+export interface Role {
+  id: string;
+  name: 'ADMIN' | 'MANAGER' | 'USER';
+}
+
+export interface User {
+  id: string;
+  email: string;
+  fullName: string | null;
+  avatarUrl?: string | null;
+  phoneNumber?: string | null;
+  roleId: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface Session {
+  id: string;
+  deviceName: string;
+  ipAddress: string;
+  createdAt: string;
+  isCurrent: boolean;
+}
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  message: string;
+  data: T;
+  errors?: any[] | null;
+}
