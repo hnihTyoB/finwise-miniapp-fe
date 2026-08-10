@@ -16,8 +16,10 @@
   ```
 - Khởi động môi trường dev cục bộ để kiểm tra giao diện trực quan:
   ```bash
-  zmp start
+  npm run start
   ```
+- Xác nhận khung mô phỏng `http://localhost:3000` và iframe app `http://localhost:2999` đều phản hồi. Cổng 2999 trả 404 thường có nghĩa `index.html` không còn ở root hoặc Vite `root` bị cấu hình sai.
+- Xác nhận build output nằm trong `www/` ở root repository; không chấp nhận output nhầm tại `src/www/`.
 - Kiểm tra độ tương thích responsive trên các kích thước màn hình thiết bị di động (tối thiểu là tỷ lệ màn hình 375x812 tiêu chuẩn).
 
 ## 4. Trước khi bàn giao

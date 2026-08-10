@@ -14,35 +14,31 @@
 - **State Management**: Zustand cho state toàn cục (auth, ui settings).
 - **Form Validation**: Zod + React Hook Form.
 
-## Cấu trúc thư mục (Feature-based)
+## Cấu trúc thư mục hiện tại
 
 ```text
-src/
-├── app.ts                  # Điểm vào chính của ứng dụng
-├── components/
-│   ├── ui/                 # Base components Claymorphism (Button, Card, Input, v.v.)
-│   └── shared/             # Components nghiệp vụ dùng chung (TransactionItem, WalletCard)
-├── pages/                  # Thư mục chứa các trang nghiệp vụ
-│   ├── home/               # Trang chủ
-│   ├── wallet/             # Quản lý ví
-│   ├── transaction/        # Giao dịch
-│   ├── budget/             # Ngân sách
-│   ├── saving-goal/        # Mục tiêu tiết kiệm
-│   ├── report/             # Báo cáo tài chính
-│   ├── ai-assistant/       # Trợ lý AI tài chính
-│   └── style-guide/        # Trang thử nghiệm & tài liệu Design System
-├── css/
-│   ├── tailwind.scss       # Import directives của Tailwind
-│   └── app.scss            # CSS tùy chỉnh và các lớp phong cách bổ sung
-├── hooks/                  # Custom hooks dùng chung
-├── services/               # Module gọi API (auth.service.ts, wallet.service.ts)
-├── lib/
-│   ├── api-client.ts       # Axios instance có đính kèm Bearer Token & Interceptor tự refresh
-│   └── query-client.ts     # Cấu hình TanStack Query Client
-├── stores/                 # Zustand stores (ví dụ: auth-store.ts)
-├── types/                  # Kiểu dữ liệu TypeScript khớp với BE
-└── utils/                  # Hàm tiện ích (định dạng tiền tệ, ngày tháng)
+├── index.html              # HTML entry ở root; ZMP CLI yêu cầu vị trí này khi chạy dev
+├── app-config.json         # Cấu hình khung hiển thị Zalo Mini App
+├── vite.config.mts         # Vite config; không đổi root sang ./src
+├── www/                    # Build output được sinh bởi `npm run build`
+└── src/
+    ├── app.ts              # React entry, mount vào #app
+    ├── components/
+    │   ├── ui/             # Base components Claymorphism
+    │   └── shared/         # AuthGuard và component nghiệp vụ dùng chung
+    ├── pages/
+    │   ├── auth/           # Đăng nhập, đăng ký, quên/đặt lại mật khẩu
+    │   ├── profile/        # Trang hồ sơ người dùng
+    │   ├── index.tsx       # Trang chủ sau đăng nhập
+    │   └── style-guide.tsx # Trang kiểm thử Design System
+    ├── css/                # Tailwind directives và style bổ sung
+    ├── lib/                # Axios client và React Query client
+    ├── services/           # Module gọi API, hiện có auth.service.ts
+    ├── stores/             # Zustand stores, hiện có auth-store.ts
+    └── types/              # Kiểu dữ liệu dùng chung với backend
 ```
+
+Các module ví, giao dịch, ngân sách, mục tiêu tiết kiệm, báo cáo và AI Assistant là phạm vi sản phẩm dự kiến, chưa có page trong code hiện tại.
 
 ## Luồng API & Dữ liệu
 
@@ -55,6 +51,8 @@ Component / Page
 ```
 
 - **Base URL (Development)**: `http://localhost:7777/api/v1` (Port 7777 khớp với Backend `.env`).
+- **Khởi tạo đăng nhập**: `AuthInitializer` gọi `GET /auth/me`; route riêng tư đi qua `AuthGuard` và chuyển về `/login` khi chưa xác thực.
+- **Token**: Ưu tiên cookie HTTP-only; Axios vẫn hỗ trợ Bearer token từ auth store cho luồng tương thích hiện có.
 - **Response Format**:
   ```json
   {
@@ -64,3 +62,9 @@ Component / Page
     "errors": [] | null
   }
   ```
+
+## Dev server và build
+
+- `npm run start` chạy ZMP CLI: khung mô phỏng ở `http://localhost:3000`, nội dung app ở `http://localhost:2999`.
+- `index.html` phải nằm ở root repository. Nếu đặt trong `src/`, iframe nội dung sẽ trả 404 và giao diện có thể chỉ hiện màn hình đen.
+- `npm run build` phải sinh output tại `www/` ở root repository, không phải `src/www/`.
