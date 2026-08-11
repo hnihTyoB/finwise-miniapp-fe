@@ -1,0 +1,42 @@
+import { Wallet } from "@/types/wallet";
+
+export const WALLET_COLORS = ["#8B7CF6", "#60A5FA", "#34D399", "#FBBF24", "#FB7185"] as const;
+
+export const WALLET_ICONS = [
+  { value: "wallet", label: "Ví" },
+  { value: "cash", label: "Tiền mặt" },
+  { value: "bank", label: "Ngân hàng" },
+  { value: "card", label: "Thẻ" },
+  { value: "savings", label: "Tiết kiệm" },
+] as const;
+
+export function formatWalletBalance(balance: string, currency: string): string {
+  const numericBalance = Number(balance);
+  if (!Number.isFinite(numericBalance)) {
+    return `${balance} ${currency}`;
+  }
+
+  try {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: currency === "VND" ? 0 : 2,
+    }).format(numericBalance);
+  } catch {
+    return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(numericBalance)} ${currency}`;
+  }
+}
+
+export function groupBalancesByCurrency(wallets: Wallet[]): Array<{ currency: string; balance: string }> {
+  const balances = new Map<string, number>();
+  wallets
+    .filter((wallet) => !wallet.isArchived)
+    .forEach((wallet) => {
+      balances.set(wallet.currency, (balances.get(wallet.currency) || 0) + Number(wallet.balance));
+    });
+
+  return Array.from(balances.entries()).map(([currency, balance]) => ({
+    currency,
+    balance: balance.toFixed(2),
+  }));
+}
