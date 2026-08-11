@@ -391,7 +391,7 @@ const ProfilePage: React.FC = () => {
         {/* Global Logout Button */}
         <div className="px-4">
           <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
-            Đăng Xuất Tài Khoản
+            Đăng Xuất
           </Button>
         </div>
       </div>

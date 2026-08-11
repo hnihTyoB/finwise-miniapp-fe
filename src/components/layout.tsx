@@ -21,6 +21,8 @@ import RegisterPage from "@/pages/auth/register";
 import ForgotPasswordPage from "@/pages/auth/forgot-password";
 import ResetPasswordPage from "@/pages/auth/reset-password";
 import ProfilePage from "@/pages/profile/index";
+import WalletsPage from "@/pages/wallets/index";
+import WalletDetailPage from "@/pages/wallets/detail";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -65,6 +67,8 @@ const Layout = () => {
                 {/* Private Protected Routes */}
                 <Route path="/" element={<AuthGuard><HomePage /></AuthGuard>}></Route>
                 <Route path="/profile" element={<AuthGuard><ProfilePage /></AuthGuard>}></Route>
+                <Route path="/wallets" element={<AuthGuard><WalletsPage /></AuthGuard>}></Route>
+                <Route path="/wallets/:id" element={<AuthGuard><WalletDetailPage /></AuthGuard>}></Route>
                 <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
               </AnimationRoutes>
             </AuthInitializer>

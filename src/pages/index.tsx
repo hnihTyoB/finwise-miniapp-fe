@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/stores/auth-store";
-import { AIAssistantIcon, IconGradients } from "@/components/ui/icons";
+import { AIAssistantIcon, IconGradients, WalletIcon } from "@/components/ui/icons";
 
 function HomePage() {
   const navigate = useNavigate();
@@ -47,16 +47,24 @@ function HomePage() {
         <Button
           variant="primary"
           fullWidth
+          onClick={() => navigate("/wallets")}
+          className="gap-2"
+        >
+          Quản lý ví
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
           onClick={() => navigate("/profile")}
         >
-          Trang cá nhân của tôi 👤
+          Trang cá nhân của tôi
         </Button>
         <Button
           variant="secondary"
           fullWidth
           onClick={() => navigate("/style-guide")}
         >
-          Khám phá Style Guide 🚀
+          Khám phá Style Guide
         </Button>
       </div>
     </Page>
