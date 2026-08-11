@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { ApiResponse, LoginRequest, User, Session } from "@/types/auth";
+import { ApiResponse, LoginRequest, User, Session, UpdateProfileRequest } from "@/types/auth";
 
 export const authService = {
   async register(data: any): Promise<ApiResponse> {
@@ -27,7 +27,7 @@ export const authService = {
     return response.data;
   },
 
-  async updateProfile(data: any): Promise<ApiResponse> {
+  async updateProfile(data: UpdateProfileRequest): Promise<ApiResponse<User>> {
     const response = await apiClient.put("/auth/profile", data);
     return response.data;
   },
