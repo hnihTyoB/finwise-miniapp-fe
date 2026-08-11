@@ -234,7 +234,7 @@ const ProfilePage: React.FC = () => {
 
               <Input
                 label="Số điện thoại"
-                placeholder="Nhập số điện thoại (ví dụ: 0912345678)..."
+                placeholder="Nhập số điện thoại..."
                 error={profileErrors.phoneNumber?.message}
                 {...registerProfile("phoneNumber")}
                 disabled={updateProfileMutation.isPending}
