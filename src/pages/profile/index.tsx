@@ -13,7 +13,15 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
+import { uploadService } from "@/services/upload.service";
 import { IconGradients } from "@/components/ui/icons";
+import {
+  AvatarEditorModal,
+  AvatarPosition,
+} from "@/pages/profile/avatar-editor-modal";
+
+const AVATAR_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const AVATAR_ACCEPT = "image/jpeg,image/png,image/webp";
 
 // Zod schemas for forms
 const profileSchema = z.object({
@@ -51,6 +59,13 @@ const ProfilePage: React.FC = () => {
   const queryClient = useQueryClient();
   const { user, setUser, clearAuth } = useAuthStore();
   const [activeTab, setActiveTab] = useState("profile");
+  const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [avatarPosition, setAvatarPosition] = useState<AvatarPosition>({
+    x: user?.avatarPositionX ?? 50,
+    y: user?.avatarPositionY ?? 50,
+  });
 
   const tabs = [
     { key: "profile", label: "Thông Tin" },
@@ -64,6 +79,8 @@ const ProfilePage: React.FC = () => {
     handleSubmit: handleProfileSubmit,
     formState: { errors: profileErrors },
     reset: resetProfileForm,
+    setValue: setProfileValue,
+    watch: watchProfile,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -72,6 +89,8 @@ const ProfilePage: React.FC = () => {
       avatarUrl: user?.avatarUrl || "",
     },
   });
+
+  const currentAvatarUrl = watchProfile("avatarUrl");
 
   const {
     register: registerPassword,
@@ -92,30 +111,104 @@ const ProfilePage: React.FC = () => {
   // Mutations
   const updateProfileMutation = useMutation({
     mutationFn: authService.updateProfile,
-    onSuccess: async () => {
+    onSuccess: (response) => {
       openSnackbar({
         type: "success",
         text: "Cập nhật thông tin cá nhân thành công! 🎉",
       });
-      // Refetch user data
-      try {
-        const meRes = await authService.getMe();
-        if (meRes.success && meRes.data) {
-          setUser(meRes.data);
-          resetProfileForm({
-            fullName: meRes.data.fullName || "",
-            phoneNumber: meRes.data.phoneNumber || "",
-            avatarUrl: meRes.data.avatarUrl || "",
-          });
-        }
-      } catch (err) {
-        console.error("Refetch user profile failed", err);
+      if (response.success && response.data) {
+        setUser(response.data);
+        resetProfileForm({
+          fullName: response.data.fullName || "",
+          phoneNumber: response.data.phoneNumber || "",
+          avatarUrl: response.data.avatarUrl || "",
+        });
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const apiMessage = (error as { response?: { data?: { message?: string } } })
+        .response?.data?.message;
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Cập nhật thất bại, vui lòng thử lại.",
+        text:
+          apiMessage ||
+          (error instanceof Error ? error.message : "Cập nhật thất bại, vui lòng thử lại."),
+      });
+    },
+  });
+
+  const saveAvatarMutation = useMutation({
+    mutationFn: async () => {
+      let avatarUrl = currentAvatarUrl || user?.avatarUrl || null;
+      if (avatarFile) {
+        const upload = await uploadService.uploadAvatar(avatarFile);
+        avatarUrl = upload.publicUrl;
+      }
+      if (!avatarUrl) {
+        throw new Error("Vui lòng chọn ảnh đại diện trước khi lưu.");
+      }
+
+      const response = await authService.updateProfile({
+        avatarUrl,
+        avatarPositionX: avatarPosition.x,
+        avatarPositionY: avatarPosition.y,
+      });
+      if (!response.success || !response.data) {
+        throw new Error("Không thể lưu ảnh đại diện vào hồ sơ.");
+      }
+      return response.data;
+    },
+    onSuccess: (updatedUser) => {
+      setProfileValue("avatarUrl", updatedUser.avatarUrl || "", { shouldDirty: false });
+      setUser(updatedUser);
+      setAvatarFile(null);
+      setAvatarPreviewUrl(null);
+      setIsAvatarEditorOpen(false);
+      openSnackbar({
+        type: "success",
+        text: "Đã lưu ảnh và vùng hiển thị!",
+      });
+    },
+    onError: (error: unknown) => {
+      const apiMessage = (error as { response?: { data?: { message?: string } } })
+        .response?.data?.message;
+      openSnackbar({
+        type: "error",
+        text:
+          apiMessage ||
+          (error instanceof Error ? error.message : "Tải ảnh đại diện thất bại."),
+      });
+    },
+  });
+
+  const deleteAvatarMutation = useMutation({
+    mutationFn: async () => {
+      const response = await authService.updateProfile({ avatarUrl: null });
+      if (!response.success || !response.data) {
+        throw new Error("Không thể xóa ảnh đại diện.");
+      }
+      return response.data;
+    },
+    onSuccess: (updatedUser) => {
+      setProfileValue("avatarUrl", "", { shouldDirty: false });
+      setUser(updatedUser);
+      setAvatarFile(null);
+      setAvatarPreviewUrl(null);
+      setAvatarPosition({ x: 50, y: 50 });
+      setIsAvatarEditorOpen(false);
+      openSnackbar({
+        type: "success",
+        text: "Đã xóa ảnh đại diện.",
+      });
+    },
+    onError: (error: unknown) => {
+      const apiMessage = (error as { response?: { data?: { message?: string } } })
+        .response?.data?.message;
+      openSnackbar({
+        type: "error",
+        text:
+          apiMessage ||
+          (error instanceof Error ? error.message : "Không thể xóa ảnh đại diện."),
       });
     },
   });
@@ -190,6 +283,56 @@ const ProfilePage: React.FC = () => {
     updateProfileMutation.mutate(values);
   };
 
+  const handleAvatarChange = (file: File) => {
+    if (!AVATAR_ACCEPT.split(",").includes(file.type)) {
+      openSnackbar({
+        type: "error",
+        text: "Ảnh đại diện phải là JPEG, PNG hoặc WebP.",
+      });
+      return;
+    }
+    if (file.size > AVATAR_MAX_FILE_SIZE_BYTES) {
+      openSnackbar({
+        type: "error",
+        text: "Ảnh đại diện không được vượt quá 5 MB.",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarFile(file);
+        setAvatarPreviewUrl(reader.result);
+        setAvatarPosition({ x: 50, y: 50 });
+      }
+    };
+    reader.onerror = () => {
+      openSnackbar({
+        type: "error",
+        text: "Không thể đọc ảnh đã chọn. Vui lòng thử ảnh khác.",
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const openAvatarEditor = () => {
+    setAvatarFile(null);
+    setAvatarPreviewUrl(user?.avatarUrl || null);
+    setAvatarPosition({
+      x: user?.avatarPositionX ?? 50,
+      y: user?.avatarPositionY ?? 50,
+    });
+    setIsAvatarEditorOpen(true);
+  };
+
+  const closeAvatarEditor = () => {
+    if (saveAvatarMutation.isPending || deleteAvatarMutation.isPending) return;
+    setAvatarFile(null);
+    setAvatarPreviewUrl(null);
+    setIsAvatarEditorOpen(false);
+  };
+
   const onPasswordSubmit = (values: PasswordFormValues) => {
     updatePasswordMutation.mutate({
       oldPassword: values.oldPassword,
@@ -205,7 +348,26 @@ const ProfilePage: React.FC = () => {
       <div className="flex flex-col gap-6 mt-4 pb-20">
         {/* User Card Header */}
         <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-white/50">
-          <Avatar size="lg" src={user?.avatarUrl || ""} className="border-clay-primary shadow-clay-hover" />
+          <button
+            type="button"
+            aria-label="Chỉnh ảnh đại diện"
+            onClick={openAvatarEditor}
+            className="group relative rounded-full transition-all duration-200 ease-in-out focus:outline-none focus:ring-4 focus:ring-clay-primary/25 active:scale-95"
+          >
+            <Avatar
+              size="lg"
+              src={currentAvatarUrl || ""}
+              positionX={user?.avatarPositionX}
+              positionY={user?.avatarPositionY}
+              className="border-clay-primary shadow-clay-hover"
+            />
+            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-clay-primary text-white shadow-clay-raised transition-all duration-200 ease-in-out group-active:shadow-clay-pressed">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4 20 9.5 9 20H4v-5Z" />
+                <path d="m12.5 6 5.5 5.5" />
+              </svg>
+            </span>
+          </button>
           <div className="flex-1 min-w-0">
             <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || "Chưa thiết lập"}</h2>
             <p className="clay-caption truncate">{user?.email}</p>
@@ -240,13 +402,7 @@ const ProfilePage: React.FC = () => {
                 disabled={updateProfileMutation.isPending}
               />
 
-              <Input
-                label="Đường dẫn ảnh đại diện (Avatar URL)"
-                placeholder="Nhập liên kết ảnh..."
-                error={profileErrors.avatarUrl?.message}
-                {...registerProfile("avatarUrl")}
-                disabled={updateProfileMutation.isPending}
-              />
+              <input type="hidden" {...registerProfile("avatarUrl")} />
 
               <Button
                 variant="primary"
@@ -395,6 +551,19 @@ const ProfilePage: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      <AvatarEditorModal
+        isOpen={isAvatarEditorOpen}
+        imageUrl={avatarPreviewUrl}
+        position={avatarPosition}
+        hasStoredAvatar={Boolean(user?.avatarUrl)}
+        isSaving={saveAvatarMutation.isPending || deleteAvatarMutation.isPending}
+        onClose={closeAvatarEditor}
+        onFileChange={handleAvatarChange}
+        onPositionChange={setAvatarPosition}
+        onSave={() => saveAvatarMutation.mutate()}
+        onDelete={() => deleteAvatarMutation.mutate()}
+      />
     </Page>
   );
 };

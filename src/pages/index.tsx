@@ -18,7 +18,13 @@ function HomePage() {
       <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4">
         {/* Logo/Avatar Area */}
         <div className="relative">
-          <Avatar size="lg" src={user?.avatarUrl || ""} className="border-clay-primary shadow-clay-hover" />
+          <Avatar
+            size="lg"
+            src={user?.avatarUrl || ""}
+            positionX={user?.avatarPositionX}
+            positionY={user?.avatarPositionY}
+            className="border-clay-primary shadow-clay-hover"
+          />
           <div className="absolute -bottom-2 -right-2 bg-clay-primary text-white p-2 rounded-full shadow-clay-raised border border-white">
             <AIAssistantIcon size={20} />
           </div>

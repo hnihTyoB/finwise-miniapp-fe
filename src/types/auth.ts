@@ -5,9 +5,11 @@ export interface Role {
 
 export interface User {
   id: string;
-  email: string;
+  email: string | null;
   fullName: string | null;
   avatarUrl?: string | null;
+  avatarPositionX: number;
+  avatarPositionY: number;
   phoneNumber?: string | null;
   roleId: string;
   role: Role;
@@ -24,6 +26,14 @@ export interface TokenPair {
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+export interface UpdateProfileRequest {
+  fullName?: string;
+  avatarUrl?: string | null;
+  avatarPositionX?: number;
+  avatarPositionY?: number;
+  phoneNumber?: string;
 }
 
 export interface Session {

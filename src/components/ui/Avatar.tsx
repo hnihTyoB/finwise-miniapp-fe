@@ -2,6 +2,8 @@ import React from "react";
 
 export interface AvatarProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   size?: "sm" | "md" | "lg";
+  positionX?: number;
+  positionY?: number;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -9,6 +11,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   className = "",
   src,
   alt = "User Avatar",
+  positionX = 50,
+  positionY = 50,
+  style,
   ...props
 }) => {
   const sizeStyles = {
@@ -31,6 +36,10 @@ export const Avatar: React.FC<AvatarProps> = ({
         src={src || defaultAvatar}
         alt={alt}
         className="w-full h-full object-cover rounded-full"
+        style={{
+          ...style,
+          objectPosition: `${positionX}% ${positionY}%`,
+        }}
         {...props}
       />
     </div>
