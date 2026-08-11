@@ -21,6 +21,11 @@ export interface TokenPair {
   refreshToken: string;
 }
 
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
 export interface Session {
   id: string;
   deviceName: string;
