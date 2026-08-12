@@ -25,7 +25,7 @@ function HomePage() {
             positionY={user?.avatarPositionY}
             className="border-clay-primary shadow-clay-hover"
           />
-          <div className="absolute -bottom-2 -right-2 bg-clay-primary text-white p-2 rounded-full shadow-clay-raised border border-white">
+          <div className="absolute -bottom-2 -right-2 bg-clay-primary text-clay-on-primary p-2 rounded-full shadow-clay-raised border border-clay-highlight">
             <AIAssistantIcon size={20} />
           </div>
         </div>

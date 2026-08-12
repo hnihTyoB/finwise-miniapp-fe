@@ -12,13 +12,12 @@ export const Badge: React.FC<BadgeProps> = ({
   className = "",
   ...props
 }) => {
-  // Pastel backgrounds and corresponding dark text colors
   const typeStyles = {
-    primary: "bg-[#EBE9FE] text-[#5B21B6] border border-[#D9D6FE]",
-    income: "bg-[#E6FDF5] text-[#059669] border border-[#C6F6E5]",
-    expense: "bg-[#FFF1F2] text-[#E11D48] border border-[#FFE4E6]",
-    warning: "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]",
-    info: "bg-[#EFF6FF] text-[#2563EB] border border-[#DBEAFE]",
+    primary: "bg-clay-badge-primary-bg text-clay-badge-primary-text border border-clay-badge-primary-border",
+    income: "bg-clay-badge-income-bg text-clay-badge-income-text border border-clay-badge-income-border",
+    expense: "bg-clay-badge-expense-bg text-clay-badge-expense-text border border-clay-badge-expense-border",
+    warning: "bg-clay-badge-warning-bg text-clay-badge-warning-text border border-clay-badge-warning-border",
+    info: "bg-clay-badge-info-bg text-clay-badge-info-text border border-clay-badge-info-border",
   };
 
   return (

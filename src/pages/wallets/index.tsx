@@ -118,28 +118,28 @@ const WalletsPage: React.FC = () => {
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">
-        <Card className="relative overflow-hidden bg-clay-primary p-5 text-white">
-          <div className="absolute -right-6 -top-7 h-28 w-28 rounded-full bg-white/10" />
+        <Card className="relative overflow-hidden !bg-clay-primary-dark p-5 !text-clay-on-primary">
+          <div className="absolute -right-6 -top-7 h-28 w-28 rounded-full bg-clay-on-primary/10" />
           <div className="absolute -bottom-9 right-16 h-24 w-24 rounded-full bg-clay-primary-dark/25" />
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="font-nunito text-sm font-bold text-white/80">Tổng số dư theo tiền tệ</p>
+              <p className="font-nunito text-sm font-bold text-clay-on-primary">Tổng số dư theo tiền tệ</p>
               {summary.isLoading ? (
-                <div className="mt-3 h-8 w-40 animate-pulse rounded-full bg-white/20" />
+                <div className="mt-3 h-8 w-40 animate-pulse rounded-full bg-clay-on-primary/20" />
               ) : balances.length > 0 ? (
                 <div className="mt-2 flex flex-col gap-1">
                   {balances.map((item) => (
-                    <p key={item.currency} className="font-baloo text-2xl font-bold">
+                    <p key={item.currency} className="font-baloo text-2xl font-bold text-clay-on-primary">
                       {formatWalletBalance(item.balance, item.currency)}
                     </p>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 font-baloo text-2xl font-bold">Chưa có số dư</p>
+                <p className="mt-2 font-baloo text-2xl font-bold text-clay-on-primary">Chưa có số dư</p>
               )}
-              <p className="mt-2 font-nunito text-xs font-semibold text-white/75">{activeWalletCount} ví đang hoạt động</p>
+              <p className="mt-2 font-nunito text-xs font-semibold text-clay-on-primary">{activeWalletCount} ví đang hoạt động</p>
             </div>
-            <div className="rounded-clay bg-white/20 p-3 shadow-clay-pressed"><WalletIcon size={30} /></div>
+            <div className="rounded-clay bg-clay-on-primary/20 p-3 shadow-clay-pressed"><WalletIcon size={30} /></div>
           </div>
         </Card>
 

@@ -36,7 +36,7 @@ export const Tabs: React.FC<TabsProps> = ({
               transition-all duration-200 ease-in-out focus:outline-none z-10
               ${
                 isActive
-                  ? "bg-clay-primary text-white shadow-clay-raised transform translate-y-0 border border-clay-primary-dark/20"
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-raised transform translate-y-0 border border-clay-primary-dark/20"
                   : "text-clay-text-muted hover:text-clay-text bg-transparent"
               }
             `}

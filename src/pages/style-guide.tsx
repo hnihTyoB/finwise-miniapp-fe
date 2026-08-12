@@ -59,9 +59,9 @@ const StyleGuidePage: React.FC = () => {
         
         {/* Intro */}
         <div className="text-center px-4">
-          <h1 className="clay-title-h1 text-clay-primary">Claymorphism System</h1>
+          <h1 className="clay-title-h1 text-clay-primary">Claymorphism Theme System</h1>
           <p className="clay-caption mt-1">
-            Bộ khung thiết kế 3D đất sét mềm mại phục vụ "Sổ tay Chi tiêu & Báo cáo Tài chính"
+            Design tokens thích ứng Light/Dark cho giao diện đất sét mềm mại của FinWise
           </p>
         </div>
 
@@ -97,15 +97,16 @@ const StyleGuidePage: React.FC = () => {
           {/* Color Palette */}
           <div>
             <h3 className="clay-title-h3 text-clay-text/60 mb-3">Màu sắc Semantic</h3>
-            <div className="grid grid-cols-2 gap-3 text-xs font-semibold text-white">
-              <div className="bg-clay-bg text-clay-text p-3 rounded-clay-sm border border-clay-text/10">Nền App: #F3F0FA</div>
-              <div className="bg-clay-surface text-clay-text p-3 rounded-clay-sm border border-white/60 shadow-clay-pressed">Surface: #EDE9F7</div>
-              <div className="bg-clay-primary p-3 rounded-clay-sm">Primary: #8B7CF6</div>
-              <div className="bg-clay-primary-dark p-3 rounded-clay-sm">Primary Dark: #6D5BD0</div>
-              <div className="bg-clay-income p-3 rounded-clay-sm text-clay-text">Income: #34D399</div>
-              <div className="bg-clay-expense p-3 rounded-clay-sm">Expense: #FB7185</div>
-              <div className="bg-clay-warning p-3 rounded-clay-sm text-clay-text">Warning: #FBBF24</div>
-              <div className="bg-clay-info p-3 rounded-clay-sm">Info: #60A5FA</div>
+            <p className="clay-caption mb-3">Dùng nút chuyển ở góc trên bên phải để kiểm tra cùng một semantic token trong cả hai giao diện.</p>
+            <div className="grid grid-cols-2 gap-3 text-xs font-semibold">
+              <div className="bg-clay-bg text-clay-text p-3 rounded-clay-sm border border-clay-border">Nền ứng dụng</div>
+              <div className="bg-clay-surface text-clay-text p-3 rounded-clay-sm border border-clay-highlight/60 shadow-clay-pressed">Card / Input</div>
+              <div className="bg-clay-primary text-clay-on-primary p-3 rounded-clay-sm">Primary</div>
+              <div className="bg-clay-primary-dark text-clay-on-primary p-3 rounded-clay-sm">Primary strong</div>
+              <div className="bg-clay-income text-clay-on-status p-3 rounded-clay-sm">Income / Success</div>
+              <div className="bg-clay-expense text-clay-on-status p-3 rounded-clay-sm">Expense / Error</div>
+              <div className="bg-clay-warning text-clay-on-status p-3 rounded-clay-sm">Warning</div>
+              <div className="bg-clay-info text-clay-on-status p-3 rounded-clay-sm">Info</div>
             </div>
           </div>
         </Card>
@@ -150,7 +151,7 @@ const StyleGuidePage: React.FC = () => {
         <Card>
           <h2 className="clay-title-h2 mb-4 border-b pb-2 text-clay-primary-dark">3. Cards (Thẻ)</h2>
           <div className="flex flex-col gap-4">
-            <Card className="bg-clay-surface p-4 border border-white/50">
+            <Card className="bg-clay-surface p-4 border border-clay-highlight/50">
               <h4 className="font-baloo font-bold text-clay-text">Raised Card (Mặc định)</h4>
               <p className="text-sm text-clay-text-muted">Thẻ nổi trên bề mặt nền mịn màng.</p>
             </Card>
