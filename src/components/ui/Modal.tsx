@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { CloseIcon } from "./icons";
 import { Button } from "./Button";
+import { useI18n } from "@/i18n";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   footer,
 }) => {
+  const { t } = useI18n();
   // Prevent background scrolling when open
   useEffect(() => {
     if (isOpen) {
@@ -52,7 +54,9 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="flex justify-between items-center pb-2 border-b border-clay-text-muted/10">
           <h3 className="clay-title-h3">{title}</h3>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t("accessibility.closeModal")}
             className="w-8 h-8 rounded-full flex items-center justify-center bg-clay-bg text-clay-text-muted hover:text-clay-text shadow-clay-pressed active:translate-y-[1px]"
           >
             <CloseIcon size={16} />

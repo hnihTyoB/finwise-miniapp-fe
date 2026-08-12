@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,38 +8,42 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth.service";
 import { IconGradients } from "@/components/ui/icons";
+import { TranslationFunction, useI18n } from "@/i18n";
+import { getErrorMessage } from "@/lib/error-message";
 
-const registerSchema = z
+const createRegisterSchema = (t: TranslationFunction) => z
   .object({
-    fullName: z.string().min(2, "Họ và tên phải từ 2 ký tự trở lên"),
+    fullName: z.string().min(2, t("validation.fullNameMin")),
     email: z
       .string()
-      .min(1, "Email không được để trống")
-      .email("Email không hợp lệ")
+      .min(1, t("validation.emailRequired"))
+      .email(t("validation.emailInvalid"))
       .refine((val) => val.endsWith("@gmail.com"), {
-        message: "Chỉ chấp nhận địa chỉ email @gmail.com",
+        message: t("validation.gmailOnly"),
       }),
     password: z
       .string()
-      .min(8, "Mật khẩu phải từ 8 ký tự trở lên")
+      .min(8, t("validation.passwordMin"))
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        "Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số"
+        t("validation.passwordStrength")
       ),
-    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
+    confirmPassword: z.string().min(1, t("validation.confirmPassword")),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Mật khẩu xác nhận không khớp",
+    message: t("validation.passwordMismatch"),
     path: ["confirmPassword"],
   });
 
-type RegisterFormValues = z.infer<typeof registerSchema>;
+type RegisterFormValues = z.infer<ReturnType<typeof createRegisterSchema>>;
 
 const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
+  const { t } = useI18n();
+  const registerSchema = useMemo(() => createRegisterSchema(t), [t]);
 
   const {
     register,
@@ -61,19 +65,19 @@ const RegisterPage: React.FC = () => {
       if (response.success) {
         openSnackbar({
           type: "success",
-          text: "Đăng ký thành công! Vui lòng kiểm tra email để kích hoạt.",
+          text: t("auth.register.success"),
         });
         setIsRegistered(true);
       } else {
         openSnackbar({
           type: "error",
-          text: response.message || "Đăng ký thất bại",
+          text: t("auth.register.failed"),
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Đăng ký thất bại, vui lòng thử lại.",
+        text: getErrorMessage(error, t("auth.register.failedDetail")),
       });
     } finally {
       setIsLoading(false);
@@ -82,13 +86,13 @@ const RegisterPage: React.FC = () => {
 
   return (
     <Page className="page flex flex-col justify-center py-12">
-      <Header title="Đăng Ký" showBackIcon={true} onBackClick={() => navigate("/login")} />
+      <Header title={t("auth.register.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
         <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">Tạo Tài Khoản</h1>
-          <p className="clay-caption">Khởi đầu hành trình quản lý tài chính thông minh</p>
+          <h1 className="clay-title-h1 text-clay-primary">{t("auth.register.title")}</h1>
+          <p className="clay-caption">{t("auth.register.subtitle")}</p>
         </div>
 
         {isRegistered ? (
@@ -98,12 +102,12 @@ const RegisterPage: React.FC = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 19v-8.93a2 2 0 01.89-1.664l8-4.666a2 2 0 012.22 0l8 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-2.25-1.5a2 2 0 00-2.5 0l-2.25 1.5" />
               </svg>
             </div>
-            <h3 className="clay-title-h3 text-clay-primary">Kiểm tra Email của bạn</h3>
+            <h3 className="clay-title-h3 text-clay-primary">{t("auth.register.checkEmail")}</h3>
             <p className="clay-body text-sm">
-              Chúng tôi đã gửi một liên kết kích hoạt đến email của bạn. Vui lòng nhấp vào liên kết để kích hoạt tài khoản trước khi đăng nhập.
+              {t("auth.register.checkEmailDescription")}
             </p>
             <Button variant="primary" fullWidth onClick={() => navigate("/login")}>
-              Quay lại Đăng Nhập
+              {t("auth.register.backToLogin")}
             </Button>
           </Card>
         ) : (
@@ -111,8 +115,8 @@ const RegisterPage: React.FC = () => {
             <Card>
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                 <Input
-                  label="Họ và tên"
-                  placeholder="Nguyễn Văn A"
+                  label={t("auth.register.fullName")}
+                  placeholder={t("auth.register.fullNamePlaceholder")}
                   type="text"
                   error={errors.fullName?.message}
                   {...register("fullName")}
@@ -120,7 +124,7 @@ const RegisterPage: React.FC = () => {
                 />
 
                 <Input
-                  label="Email (chỉ nhận @gmail.com)"
+                  label={t("auth.register.gmailLabel")}
                   placeholder="user@gmail.com"
                   type="email"
                   error={errors.email?.message}
@@ -129,7 +133,7 @@ const RegisterPage: React.FC = () => {
                 />
 
                 <Input
-                  label="Mật khẩu"
+                  label={t("auth.password")}
                   placeholder="••••••••"
                   type="password"
                   error={errors.password?.message}
@@ -138,7 +142,7 @@ const RegisterPage: React.FC = () => {
                 />
 
                 <Input
-                  label="Xác nhận mật khẩu"
+                  label={t("auth.register.confirmPassword")}
                   placeholder="••••••••"
                   type="password"
                   error={errors.confirmPassword?.message}
@@ -150,22 +154,22 @@ const RegisterPage: React.FC = () => {
                   {isLoading ? (
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
-                      <span>Đang đăng ký...</span>
+                      <span>{t("auth.register.submitting")}</span>
                     </div>
                   ) : (
-                    "Đăng Ký"
+                    t("auth.register.submit")
                   )}
                 </Button>
               </form>
             </Card>
 
             <div className="text-center text-sm font-nunito text-clay-text-muted">
-              Đã có tài khoản?{" "}
+              {t("auth.register.hasAccount")}{" "}
               <span
                 onClick={() => navigate("/login")}
                 className="text-clay-primary font-bold hover:underline cursor-pointer"
               >
-                Đăng nhập
+                {t("auth.register.login")}
               </span>
             </div>
           </>

@@ -1,15 +1,14 @@
 import axios from "axios";
 
-interface ErrorResponseBody {
-  message?: string;
-}
+export class LocalizedError extends Error {}
 
 export function getErrorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError<ErrorResponseBody>(error)) {
-    return error.response?.data?.message || fallback;
+  if (axios.isAxiosError(error)) {
+    // Backend messages are not guaranteed to match the selected UI locale.
+    return fallback;
   }
 
-  if (error instanceof Error && error.message) {
+  if (error instanceof LocalizedError && error.message) {
     return error.message;
   }
 

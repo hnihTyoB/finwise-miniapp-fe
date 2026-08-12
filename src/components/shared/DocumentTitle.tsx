@@ -1,36 +1,32 @@
 import React, { useEffect } from "react";
 import { useLocation } from "zmp-ui";
+import { useI18n } from "@/i18n";
 
 const APP_NAME = "FinWise";
-const DEFAULT_TITLE = `${APP_NAME} | Sổ tay Chi tiêu & Báo cáo Tài chính`;
 
 const PAGE_TITLES: ReadonlyArray<{
   matches: (pathname: string) => boolean;
-  title: string;
+  key: string;
 }> = [
-  { matches: (pathname) => pathname === "/", title: "Trang chủ" },
-  { matches: (pathname) => pathname === "/login", title: "Đăng nhập" },
-  { matches: (pathname) => pathname === "/register", title: "Đăng ký" },
-  { matches: (pathname) => pathname === "/forgot-password", title: "Quên mật khẩu" },
-  { matches: (pathname) => pathname === "/reset-password", title: "Đặt lại mật khẩu" },
-  { matches: (pathname) => pathname === "/profile", title: "Tài khoản" },
-  { matches: (pathname) => pathname === "/wallets", title: "Ví của tôi" },
-  { matches: (pathname) => pathname.startsWith("/wallets/"), title: "Chi tiết ví" },
-  { matches: (pathname) => pathname === "/style-guide", title: "Style Guide" },
+  { matches: (pathname) => pathname === "/", key: "document.home" },
+  { matches: (pathname) => pathname === "/login", key: "document.login" },
+  { matches: (pathname) => pathname === "/register", key: "document.register" },
+  { matches: (pathname) => pathname === "/forgot-password", key: "document.forgotPassword" },
+  { matches: (pathname) => pathname === "/reset-password", key: "document.resetPassword" },
+  { matches: (pathname) => pathname === "/profile", key: "document.profile" },
+  { matches: (pathname) => pathname === "/wallets", key: "document.wallets" },
+  { matches: (pathname) => pathname.startsWith("/wallets/"), key: "document.walletDetail" },
+  { matches: (pathname) => pathname === "/style-guide", key: "document.styleGuide" },
 ];
-
-function getDocumentTitle(pathname: string): string {
-  const pageTitle = PAGE_TITLES.find((page) => page.matches(pathname))?.title;
-
-  return pageTitle ? `${pageTitle} | ${APP_NAME}` : DEFAULT_TITLE;
-}
 
 export const DocumentTitle: React.FC = () => {
   const { pathname } = useLocation();
+  const { t } = useI18n();
 
   useEffect(() => {
-    document.title = getDocumentTitle(pathname);
-  }, [pathname]);
+    const key = PAGE_TITLES.find((page) => page.matches(pathname))?.key;
+    document.title = `${key ? t(key) : t("document.default")} | ${APP_NAME}`;
+  }, [pathname, t]);
 
   return null;
 };

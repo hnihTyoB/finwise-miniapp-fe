@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,39 +21,41 @@ import {
   AvatarEditorModal,
   AvatarPosition,
 } from "@/pages/profile/avatar-editor-modal";
+import { TranslationFunction, useI18n } from "@/i18n";
+import { getErrorMessage, LocalizedError } from "@/lib/error-message";
 
 const AVATAR_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const AVATAR_ACCEPT = "image/jpeg,image/png,image/webp";
 
 // Zod schemas for forms
-const profileSchema = z.object({
-  fullName: z.string().min(2, "Họ và tên phải từ 2 ký tự trở lên"),
+const createProfileSchema = (t: TranslationFunction) => z.object({
+  fullName: z.string().min(2, t("validation.fullNameMin")),
   phoneNumber: z
     .string()
-    .regex(/^(0[3|5|7|8|9])+([0-9]{8})$/, "Số điện thoại không hợp lệ (ví dụ: 0912345678)")
+    .regex(/^(0[3|5|7|8|9])+([0-9]{8})$/, t("validation.phoneInvalid"))
     .or(z.literal("")),
-  avatarUrl: z.string().url("Đường dẫn ảnh đại diện không hợp lệ").or(z.literal("")),
+  avatarUrl: z.string().url(t("validation.avatarUrlInvalid")).or(z.literal("")),
 });
 
-const passwordSchema = z
+const createPasswordSchema = (t: TranslationFunction) => z
   .object({
-    oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
+    oldPassword: z.string().min(1, t("validation.currentPasswordRequired")),
     newPassword: z
       .string()
-      .min(8, "Mật khẩu mới phải từ 8 ký tự trở lên")
+      .min(8, t("validation.newPasswordMin"))
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        "Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số"
+        t("validation.passwordStrength")
       ),
-    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu mới"),
+    confirmPassword: z.string().min(1, t("validation.confirmNewPassword")),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Mật khẩu xác nhận không khớp",
+    message: t("validation.passwordMismatch"),
     path: ["confirmPassword"],
   });
 
-type ProfileFormValues = z.infer<typeof profileSchema>;
-type PasswordFormValues = z.infer<typeof passwordSchema>;
+type ProfileFormValues = z.infer<ReturnType<typeof createProfileSchema>>;
+type PasswordFormValues = z.infer<ReturnType<typeof createPasswordSchema>>;
 
 const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
@@ -61,6 +63,9 @@ const ProfilePage: React.FC = () => {
   const queryClient = useQueryClient();
   const { user, setUser, clearAuth } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
+  const { formatDate, t } = useI18n();
+  const profileSchema = useMemo(() => createProfileSchema(t), [t]);
+  const passwordSchema = useMemo(() => createPasswordSchema(t), [t]);
   const [activeTab, setActiveTab] = useState("profile");
   const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -71,9 +76,9 @@ const ProfilePage: React.FC = () => {
   });
 
   const tabs = [
-    { key: "profile", label: "Thông Tin" },
-    { key: "password", label: "Mật Khẩu" },
-    { key: "sessions", label: "Thiết Bị" },
+    { key: "profile", label: t("profile.tabs.info") },
+    { key: "password", label: t("profile.tabs.password") },
+    { key: "sessions", label: t("profile.tabs.devices") },
   ];
 
   // Forms setup
@@ -117,7 +122,7 @@ const ProfilePage: React.FC = () => {
     onSuccess: (response) => {
       openSnackbar({
         type: "success",
-        text: "Cập nhật thông tin cá nhân thành công! 🎉",
+        text: t("profile.updateSuccess"),
       });
       if (response.success && response.data) {
         setUser(response.data);
@@ -129,13 +134,9 @@ const ProfilePage: React.FC = () => {
       }
     },
     onError: (error: unknown) => {
-      const apiMessage = (error as { response?: { data?: { message?: string } } })
-        .response?.data?.message;
       openSnackbar({
         type: "error",
-        text:
-          apiMessage ||
-          (error instanceof Error ? error.message : "Cập nhật thất bại, vui lòng thử lại."),
+        text: getErrorMessage(error, t("profile.updateFailed")),
       });
     },
   });
@@ -148,7 +149,7 @@ const ProfilePage: React.FC = () => {
         avatarUrl = upload.publicUrl;
       }
       if (!avatarUrl) {
-        throw new Error("Vui lòng chọn ảnh đại diện trước khi lưu.");
+        throw new LocalizedError(t("profile.avatarSelectRequired"));
       }
 
       const response = await authService.updateProfile({
@@ -157,7 +158,7 @@ const ProfilePage: React.FC = () => {
         avatarPositionY: avatarPosition.y,
       });
       if (!response.success || !response.data) {
-        throw new Error("Không thể lưu ảnh đại diện vào hồ sơ.");
+        throw new LocalizedError(t("profile.avatarSaveFailed"));
       }
       return response.data;
     },
@@ -169,17 +170,13 @@ const ProfilePage: React.FC = () => {
       setIsAvatarEditorOpen(false);
       openSnackbar({
         type: "success",
-        text: "Đã lưu ảnh và vùng hiển thị!",
+        text: t("profile.avatarSaveSuccess"),
       });
     },
     onError: (error: unknown) => {
-      const apiMessage = (error as { response?: { data?: { message?: string } } })
-        .response?.data?.message;
       openSnackbar({
         type: "error",
-        text:
-          apiMessage ||
-          (error instanceof Error ? error.message : "Tải ảnh đại diện thất bại."),
+        text: getErrorMessage(error, t("profile.avatarUploadFailed")),
       });
     },
   });
@@ -188,7 +185,7 @@ const ProfilePage: React.FC = () => {
     mutationFn: async () => {
       const response = await authService.updateProfile({ avatarUrl: null });
       if (!response.success || !response.data) {
-        throw new Error("Không thể xóa ảnh đại diện.");
+        throw new LocalizedError(t("profile.avatarDeleteFailed"));
       }
       return response.data;
     },
@@ -201,17 +198,13 @@ const ProfilePage: React.FC = () => {
       setIsAvatarEditorOpen(false);
       openSnackbar({
         type: "success",
-        text: "Đã xóa ảnh đại diện.",
+        text: t("profile.avatarDeleteSuccess"),
       });
     },
     onError: (error: unknown) => {
-      const apiMessage = (error as { response?: { data?: { message?: string } } })
-        .response?.data?.message;
       openSnackbar({
         type: "error",
-        text:
-          apiMessage ||
-          (error instanceof Error ? error.message : "Không thể xóa ảnh đại diện."),
+        text: getErrorMessage(error, t("profile.avatarDeleteFailed")),
       });
     },
   });
@@ -221,14 +214,14 @@ const ProfilePage: React.FC = () => {
     onSuccess: () => {
       openSnackbar({
         type: "success",
-        text: "Thay đổi mật khẩu thành công! 🔑",
+        text: t("profile.passwordSuccess"),
       });
       resetPasswordForm();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Thay đổi mật khẩu thất bại.",
+        text: getErrorMessage(error, t("profile.passwordFailed")),
       });
     },
   });
@@ -238,14 +231,14 @@ const ProfilePage: React.FC = () => {
     onSuccess: () => {
       openSnackbar({
         type: "success",
-        text: "Đã đóng phiên đăng nhập thành công.",
+        text: t("profile.revokeSuccess"),
       });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Không thể đóng phiên đăng nhập.",
+        text: getErrorMessage(error, t("profile.revokeFailed")),
       });
     },
   });
@@ -255,14 +248,14 @@ const ProfilePage: React.FC = () => {
     onSuccess: () => {
       openSnackbar({
         type: "success",
-        text: "Đã đăng xuất khỏi tất cả các thiết bị khác thành công! 📱",
+        text: t("profile.logoutOthersSuccess"),
       });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Không thể đăng xuất các thiết bị khác.",
+        text: getErrorMessage(error, t("profile.logoutOthersFailed")),
       });
     },
   });
@@ -272,7 +265,7 @@ const ProfilePage: React.FC = () => {
       await authService.logout();
       openSnackbar({
         type: "success",
-        text: "Đăng xuất thành công. Hẹn gặp lại bạn! 👋",
+        text: t("profile.logoutSuccess"),
       });
     } catch (err) {
       // Still clear local auth state if logout call fails (e.g. server down)
@@ -290,14 +283,14 @@ const ProfilePage: React.FC = () => {
     if (!AVATAR_ACCEPT.split(",").includes(file.type)) {
       openSnackbar({
         type: "error",
-        text: "Ảnh đại diện phải là JPEG, PNG hoặc WebP.",
+        text: t("profile.avatarTypeInvalid"),
       });
       return;
     }
     if (file.size > AVATAR_MAX_FILE_SIZE_BYTES) {
       openSnackbar({
         type: "error",
-        text: "Ảnh đại diện không được vượt quá 5 MB.",
+        text: t("profile.avatarSizeInvalid"),
       });
       return;
     }
@@ -313,7 +306,7 @@ const ProfilePage: React.FC = () => {
     reader.onerror = () => {
       openSnackbar({
         type: "error",
-        text: "Không thể đọc ảnh đã chọn. Vui lòng thử ảnh khác.",
+        text: t("profile.avatarReadFailed"),
       });
     };
     reader.readAsDataURL(file);
@@ -345,7 +338,7 @@ const ProfilePage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title="Tài Khoản" showBackIcon={true} onBackClick={() => navigate("/")} />
+      <Header title={t("profile.header")} showBackIcon={true} onBackClick={() => navigate("/")} />
       <IconGradients />
 
       <div className="flex flex-col gap-6 mt-4 pb-20">
@@ -353,7 +346,7 @@ const ProfilePage: React.FC = () => {
         <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/50">
           <button
             type="button"
-            aria-label="Chỉnh ảnh đại diện"
+            aria-label={t("profile.editAvatar")}
             onClick={openAvatarEditor}
             className="group relative rounded-full transition-all duration-200 ease-in-out focus:outline-none focus:ring-4 focus:ring-clay-primary/25 active:scale-95"
           >
@@ -372,19 +365,19 @@ const ProfilePage: React.FC = () => {
             </span>
           </button>
           <div className="flex-1 min-w-0">
-            <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || "Chưa thiết lập"}</h2>
+            <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || t("profile.notSet")}</h2>
             <p className="clay-caption truncate">{user?.email}</p>
             <div className="mt-1 flex gap-2">
               <Badge type="primary">{user?.role?.name || "USER"}</Badge>
-              {user?.isActive && <Badge type="income">Đang hoạt động</Badge>}
+              {user?.isActive && <Badge type="income">{t("common.active")}</Badge>}
             </div>
           </div>
         </Card>
 
         <Card className="flex items-center justify-between gap-4 p-4">
           <div className="min-w-0">
-            <h3 className="clay-title-h3">Giao diện</h3>
-            <p className="clay-caption">{theme === "dark" ? "Chế độ tối" : "Chế độ sáng"} · lựa chọn được lưu trên thiết bị</p>
+            <h3 className="clay-title-h3">{t("theme.section")}</h3>
+            <p className="clay-caption">{t(theme === "dark" ? "theme.dark" : "theme.light")} · {t("theme.saved")}</p>
           </div>
           <ThemeToggle theme={theme} onChange={setTheme} />
         </Card>
@@ -395,19 +388,19 @@ const ProfilePage: React.FC = () => {
         {/* Tab contents */}
         {activeTab === "profile" && (
           <Card>
-            <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">Thông tin cá nhân</h3>
+            <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">{t("profile.personalInfo")}</h3>
             <form onSubmit={handleProfileSubmit(onProfileSubmit)} className="flex flex-col gap-4">
               <Input
-                label="Họ và tên"
-                placeholder="Nhập họ và tên..."
+                label={t("profile.fullName")}
+                placeholder={t("profile.fullNamePlaceholder")}
                 error={profileErrors.fullName?.message}
                 {...registerProfile("fullName")}
                 disabled={updateProfileMutation.isPending}
               />
 
               <Input
-                label="Số điện thoại"
-                placeholder="Nhập số điện thoại..."
+                label={t("profile.phone")}
+                placeholder={t("profile.phonePlaceholder")}
                 error={profileErrors.phoneNumber?.message}
                 {...registerProfile("phoneNumber")}
                 disabled={updateProfileMutation.isPending}
@@ -422,7 +415,7 @@ const ProfilePage: React.FC = () => {
                 disabled={updateProfileMutation.isPending}
                 className="mt-2"
               >
-                {updateProfileMutation.isPending ? "Đang lưu..." : "Cập Nhật Thông Tin"}
+                {updateProfileMutation.isPending ? t("common.saving") : t("profile.update")}
               </Button>
             </form>
           </Card>
@@ -430,11 +423,11 @@ const ProfilePage: React.FC = () => {
 
         {activeTab === "password" && (
           <Card>
-            <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">Đổi mật khẩu</h3>
+            <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">{t("profile.changePassword")}</h3>
             <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="flex flex-col gap-4">
               <Input
-                label="Mật khẩu hiện tại"
-                placeholder="Nhập mật khẩu hiện tại..."
+                label={t("profile.currentPassword")}
+                placeholder={t("profile.currentPasswordPlaceholder")}
                 type="password"
                 error={passwordErrors.oldPassword?.message}
                 {...registerPassword("oldPassword")}
@@ -442,8 +435,8 @@ const ProfilePage: React.FC = () => {
               />
 
               <Input
-                label="Mật khẩu mới"
-                placeholder="Mật khẩu mới ít nhất 8 ký tự..."
+                label={t("profile.newPassword")}
+                placeholder={t("profile.newPasswordPlaceholder")}
                 type="password"
                 error={passwordErrors.newPassword?.message}
                 {...registerPassword("newPassword")}
@@ -451,8 +444,8 @@ const ProfilePage: React.FC = () => {
               />
 
               <Input
-                label="Xác nhận mật khẩu mới"
-                placeholder="Nhập lại mật khẩu mới..."
+                label={t("profile.confirmNewPassword")}
+                placeholder={t("profile.confirmNewPasswordPlaceholder")}
                 type="password"
                 error={passwordErrors.confirmPassword?.message}
                 {...registerPassword("confirmPassword")}
@@ -466,7 +459,7 @@ const ProfilePage: React.FC = () => {
                 disabled={updatePasswordMutation.isPending}
                 className="mt-2"
               >
-                {updatePasswordMutation.isPending ? "Đang cập nhật..." : "Đổi Mật Khẩu"}
+                {updatePasswordMutation.isPending ? t("common.updating") : t("profile.passwordSubmit")}
               </Button>
             </form>
           </Card>
@@ -476,9 +469,9 @@ const ProfilePage: React.FC = () => {
           <div className="flex flex-col gap-4">
             {/* Revoke All Other Devices Option */}
             <Card className="flex flex-col gap-3">
-              <h3 className="clay-title-h3 text-clay-primary-dark">Quản lý phiên đăng nhập</h3>
+              <h3 className="clay-title-h3 text-clay-primary-dark">{t("profile.sessionManagement")}</h3>
               <p className="clay-caption">
-                Bảo vệ tài khoản bằng cách đăng xuất khỏi tất cả các thiết bị và trình duyệt khác mà bạn đã đăng nhập trước đó.
+                {t("profile.sessionDescription")}
               </p>
               <Button
                 variant="secondary"
@@ -486,16 +479,16 @@ const ProfilePage: React.FC = () => {
                 disabled={revokeOtherSessionsMutation.isPending}
                 fullWidth
               >
-                {revokeOtherSessionsMutation.isPending ? "Đang xử lý..." : "Đăng xuất các thiết bị khác"}
+                {revokeOtherSessionsMutation.isPending ? t("common.processing") : t("profile.logoutOthers")}
               </Button>
             </Card>
 
             {/* List of active sessions */}
             <Card>
-              <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">Thiết bị đang hoạt động</h3>
+              <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">{t("profile.activeDevices")}</h3>
               
               {sessionsLoading && (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3" aria-label={t("profile.sessionsLoading")}>
                   {[1, 2].map((i) => (
                     <div key={i} className="animate-pulse bg-clay-bg h-16 w-full rounded-clay-sm"></div>
                   ))}
@@ -505,7 +498,7 @@ const ProfilePage: React.FC = () => {
               {sessionsError && (
                 <div className="text-center py-4">
                   <span className="text-clay-expense text-sm font-semibold">
-                    Không thể tải danh sách phiên. Vui lòng thử lại.
+                    {t("profile.sessionsFailed")}
                   </span>
                 </div>
               )}
@@ -520,17 +513,17 @@ const ProfilePage: React.FC = () => {
                       <div className="flex-1 min-w-0 pr-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-nunito font-bold text-sm text-clay-text truncate">
-                            {session.deviceName || "Thiết bị không tên"}
+                            {session.deviceName || t("profile.unnamedDevice")}
                           </span>
                           {session.isCurrent && (
                             <span className="bg-clay-income/25 text-clay-income text-[10px] font-bold px-2 py-0.5 rounded-full border border-clay-income/20">
-                              Thiết bị này
+                              {t("profile.thisDevice")}
                             </span>
                           )}
                         </div>
-                        <p className="clay-caption text-[11px] mt-0.5">IP: {session.ipAddress}</p>
+                        <p className="clay-caption text-[11px] mt-0.5">{t("profile.ipAddress", { address: session.ipAddress })}</p>
                         <p className="clay-caption text-[11px]">
-                          Hoạt động từ: {new Date(session.createdAt).toLocaleString()}
+                          {t("profile.activeSince", { date: formatDate(session.createdAt, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) })}
                         </p>
                       </div>
                       
@@ -540,14 +533,14 @@ const ProfilePage: React.FC = () => {
                           disabled={revokeSessionMutation.isPending}
                           className="text-xs font-nunito font-semibold text-clay-expense hover:underline bg-transparent border-none p-1 focus:outline-none disabled:opacity-50"
                         >
-                          Đăng xuất
+                          {t("profile.logoutDevice")}
                         </button>
                       )}
                     </div>
                   ))}
 
                   {sessionsResponse.data.length === 0 && (
-                    <p className="text-center clay-caption py-4">Không có phiên đăng nhập nào khác.</p>
+                    <p className="text-center clay-caption py-4">{t("profile.noSessions")}</p>
                   )}
                 </div>
               )}
@@ -558,7 +551,7 @@ const ProfilePage: React.FC = () => {
         {/* Global Logout Button */}
         <div className="px-4">
           <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
-            Đăng Xuất
+            {t("profile.logout")}
           </Button>
         </div>
       </div>

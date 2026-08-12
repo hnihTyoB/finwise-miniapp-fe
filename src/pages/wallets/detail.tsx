@@ -18,22 +18,14 @@ import { formatWalletBalance } from "@/lib/wallet-format";
 import { WalletInput } from "@/types/wallet";
 import { WalletFormModal } from "./components/WalletFormModal";
 import { WalletSkeleton } from "./components/WalletSkeleton";
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-}
+import { useI18n } from "@/i18n";
 
 const WalletDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
   const walletId = params.id || "";
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
+  const { formatDate, intlLocale, t } = useI18n();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const walletQuery = useWallet(walletId);
@@ -52,16 +44,16 @@ const WalletDetailPage: React.FC = () => {
     updateMutation.mutate(updateInput, {
       onSuccess: () => {
         setIsEditOpen(false);
-        openSnackbar({ type: "success", text: "Đã lưu thay đổi của ví." });
+        openSnackbar({ type: "success", text: t("wallet.updateSuccess") });
       },
-      onError: (error) => showError(error, "Không thể cập nhật ví."),
+      onError: (error) => showError(error, t("wallet.updateFailed")),
     });
   };
 
   const handleSetDefault = () => {
     setDefaultMutation.mutate(walletId, {
-      onSuccess: () => openSnackbar({ type: "success", text: "Đã đặt làm ví mặc định." }),
-      onError: (error) => showError(error, "Không thể đặt ví mặc định."),
+      onSuccess: () => openSnackbar({ type: "success", text: t("wallet.defaultSet") }),
+      onError: (error) => showError(error, t("wallet.defaultFailed")),
     });
   };
 
@@ -69,22 +61,22 @@ const WalletDetailPage: React.FC = () => {
     archiveMutation.mutate(walletId, {
       onSuccess: () => {
         setIsArchiveOpen(false);
-        openSnackbar({ type: "success", text: "Ví đã được lưu trữ; lịch sử giao dịch vẫn được giữ nguyên." });
+        openSnackbar({ type: "success", text: t("wallet.archiveSuccess") });
       },
-      onError: (error) => showError(error, "Không thể lưu trữ ví."),
+      onError: (error) => showError(error, t("wallet.archiveFailed")),
     });
   };
 
   const handleRestore = () => {
     restoreMutation.mutate(walletId, {
-      onSuccess: () => openSnackbar({ type: "success", text: "Đã khôi phục ví thành công." }),
-      onError: (error) => showError(error, "Không thể khôi phục ví."),
+      onSuccess: () => openSnackbar({ type: "success", text: t("wallet.restoreSuccess") }),
+      onError: (error) => showError(error, t("wallet.restoreFailed")),
     });
   };
 
   return (
     <Page className="page">
-      <Header title="Chi tiết ví" showBackIcon onBackClick={() => navigate("/wallets")} />
+      <Header title={t("wallet.detailHeader")} showBackIcon onBackClick={() => navigate("/wallets")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">
@@ -94,12 +86,12 @@ const WalletDetailPage: React.FC = () => {
           <Card className="flex flex-col items-center gap-3 py-9 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-clay bg-clay-expense/15 font-baloo text-2xl font-bold text-clay-expense shadow-clay-pressed">!</div>
             <div>
-              <h1 className="clay-title-h3">Không thể tải thông tin ví</h1>
-              <p className="clay-caption mt-1">{getErrorMessage(walletQuery.error, "Ví không tồn tại hoặc kết nối bị gián đoạn.")}</p>
+              <h1 className="clay-title-h3">{t("wallet.detailLoadFailed")}</h1>
+              <p className="clay-caption mt-1">{getErrorMessage(walletQuery.error, t("wallet.missing"))}</p>
             </div>
             <div className="flex gap-3">
-              <Button variant="ghost" className="text-sm" onClick={() => navigate("/wallets")}>Danh sách ví</Button>
-              <Button variant="secondary" className="text-sm" onClick={() => walletQuery.refetch()}>Thử lại</Button>
+              <Button variant="ghost" className="text-sm" onClick={() => navigate("/wallets")}>{t("wallet.listButton")}</Button>
+              <Button variant="secondary" className="text-sm" onClick={() => walletQuery.refetch()}>{t("common.retry")}</Button>
             </div>
           </Card>
         )}
@@ -112,11 +104,11 @@ const WalletDetailPage: React.FC = () => {
                 <WalletArtwork icon={wallet.icon} color={wallet.color} size="lg" archived={wallet.isArchived} />
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <h1 className="clay-title-h2">{wallet.name}</h1>
-                  {wallet.isDefault && <Badge type="primary">Ví mặc định</Badge>}
-                  {wallet.isArchived && <Badge type="warning">Đã lưu trữ</Badge>}
+                  {wallet.isDefault && <Badge type="primary">{t("wallet.defaultWallet")}</Badge>}
+                  {wallet.isArchived && <Badge type="warning">{t("common.archived")}</Badge>}
                 </div>
                 <p className={`mt-2 font-baloo text-3xl font-bold ${Number(wallet.balance) < 0 ? "text-clay-expense" : "text-clay-primary-dark"}`}>
-                  {formatWalletBalance(wallet.balance, wallet.currency)}
+                  {formatWalletBalance(wallet.balance, wallet.currency, intlLocale)}
                 </p>
                 <p className="mt-1 font-nunito text-xs font-bold uppercase tracking-wider text-clay-text-muted">{wallet.currency}</p>
                 {wallet.description && <p className="clay-body mt-4 max-w-sm text-sm">{wallet.description}</p>}
@@ -124,31 +116,31 @@ const WalletDetailPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <h2 className="clay-title-h3 mb-4">Thông tin ví</h2>
+              <h2 className="clay-title-h3 mb-4">{t("wallet.info")}</h2>
               <dl className="divide-y divide-clay-text-muted/10">
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="clay-caption">Trạng thái</dt>
-                  <dd className="font-nunito text-sm font-bold text-clay-text">{wallet.isArchived ? "Đã lưu trữ" : "Đang hoạt động"}</dd>
+                  <dt className="clay-caption">{t("wallet.status")}</dt>
+                  <dd className="font-nunito text-sm font-bold text-clay-text">{wallet.isArchived ? t("common.archived") : t("common.active")}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="clay-caption">Ngày tạo</dt>
-                  <dd className="text-right font-nunito text-sm font-semibold text-clay-text">{formatDate(wallet.createdAt)}</dd>
+                  <dt className="clay-caption">{t("wallet.createdAt")}</dt>
+                  <dd className="text-right font-nunito text-sm font-semibold text-clay-text">{formatDate(wallet.createdAt, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="clay-caption">Cập nhật gần nhất</dt>
-                  <dd className="text-right font-nunito text-sm font-semibold text-clay-text">{formatDate(wallet.updatedAt)}</dd>
+                  <dt className="clay-caption">{t("wallet.updatedAt")}</dt>
+                  <dd className="text-right font-nunito text-sm font-semibold text-clay-text">{formatDate(wallet.updatedAt, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</dd>
                 </div>
               </dl>
             </Card>
 
             <Card className="flex flex-col gap-3 p-5">
-              <h2 className="clay-title-h3">Quản lý ví</h2>
+              <h2 className="clay-title-h3">{t("wallet.management")}</h2>
               {!wallet.isArchived && (
                 <>
-                  <Button fullWidth onClick={() => setIsEditOpen(true)}>Chỉnh sửa thông tin</Button>
+                  <Button fullWidth onClick={() => setIsEditOpen(true)}>{t("wallet.edit")}</Button>
                   {!wallet.isDefault && (
                     <Button variant="secondary" fullWidth disabled={setDefaultMutation.isPending} onClick={handleSetDefault}>
-                      {setDefaultMutation.isPending ? "Đang cập nhật..." : "Đặt làm ví mặc định"}
+                      {setDefaultMutation.isPending ? t("common.updating") : t("wallet.setDefault")}
                     </Button>
                   )}
                   <Button
@@ -158,19 +150,19 @@ const WalletDetailPage: React.FC = () => {
                     onClick={() => setIsArchiveOpen(true)}
                     className="text-clay-expense"
                   >
-                    Lưu trữ ví
+                    {t("wallet.archive")}
                   </Button>
                   {wallet.isDefault && (
-                    <p className="clay-caption text-center">Hãy đặt một ví khác làm mặc định trước khi lưu trữ ví này.</p>
+                    <p className="clay-caption text-center">{t("wallet.archiveDefaultHint")}</p>
                   )}
                 </>
               )}
               {wallet.isArchived && (
                 <>
                   <Button fullWidth disabled={restoreMutation.isPending} onClick={handleRestore}>
-                    {restoreMutation.isPending ? "Đang khôi phục..." : "Khôi phục ví"}
+                    {restoreMutation.isPending ? t("wallet.restoring") : t("wallet.restore")}
                   </Button>
-                  <p className="clay-caption text-center">Nếu chưa có ví hoạt động mặc định, ví này sẽ tự động được chọn sau khi khôi phục.</p>
+                  <p className="clay-caption text-center">{t("wallet.restoreHint")}</p>
                 </>
               )}
             </Card>
@@ -191,17 +183,17 @@ const WalletDetailPage: React.FC = () => {
       <Modal
         isOpen={isArchiveOpen}
         onClose={() => setIsArchiveOpen(false)}
-        title="Lưu trữ ví?"
+        title={t("wallet.archiveTitle")}
         footer={(
           <>
-            <Button variant="ghost" className="text-sm" disabled={archiveMutation.isPending} onClick={() => setIsArchiveOpen(false)}>Hủy</Button>
+            <Button variant="ghost" className="text-sm" disabled={archiveMutation.isPending} onClick={() => setIsArchiveOpen(false)}>{t("common.cancel")}</Button>
             <Button className="bg-clay-expense text-sm" disabled={archiveMutation.isPending} onClick={handleArchive}>
-              {archiveMutation.isPending ? "Đang lưu trữ..." : "Xác nhận lưu trữ"}
+              {archiveMutation.isPending ? t("wallet.archiving") : t("wallet.archiveConfirm")}
             </Button>
           </>
         )}
       >
-        <p className="clay-body text-sm">Ví sẽ không còn dùng được cho giao dịch mới, nhưng toàn bộ lịch sử giao dịch và số dư vẫn được bảo toàn. Bạn có thể khôi phục ví bất cứ lúc nào.</p>
+        <p className="clay-body text-sm">{t("wallet.archiveDescription")}</p>
       </Modal>
     </Page>
   );

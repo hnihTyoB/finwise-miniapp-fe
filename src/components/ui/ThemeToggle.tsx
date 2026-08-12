@@ -1,5 +1,6 @@
 import React from "react";
 import { ThemeMode } from "@/stores/theme-store";
+import { useI18n } from "@/i18n";
 
 export interface ThemeToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> {
   theme: ThemeMode;
@@ -28,8 +29,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   onClick,
   ...props
 }) => {
+  const { t } = useI18n();
   const isDark = theme === "dark";
-  const nextThemeLabel = isDark ? "giao diện sáng" : "giao diện tối";
+  const nextThemeLabel = t(isDark ? "theme.switchToLight" : "theme.switchToDark");
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     onChange(isDark ? "light" : "dark");
     onClick?.(event);
@@ -41,8 +43,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         type="button"
         role="switch"
         aria-checked={isDark}
-        aria-label={`Chuyển sang ${nextThemeLabel}`}
-        title={`Chuyển sang ${nextThemeLabel}`}
+        aria-label={nextThemeLabel}
+        title={nextThemeLabel}
         {...props}
         className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-clay-border bg-clay-surface text-clay-primary shadow-clay-raised transition-all duration-200 ease-in-out active:shadow-clay-pressed focus:outline-none focus:ring-2 focus:ring-clay-primary/35 ${className}`}
         onClick={handleClick}
@@ -57,8 +59,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label={`Chuyển sang ${nextThemeLabel}`}
-      title={`Chuyển sang ${nextThemeLabel}`}
+      aria-label={nextThemeLabel}
+      title={nextThemeLabel}
       className={`relative inline-flex h-8 w-14 flex-none items-center rounded-full border border-clay-border bg-clay-surface p-1 text-clay-text-muted shadow-clay-pressed transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-clay-primary/35 ${className}`}
       {...props}
       onClick={handleClick}

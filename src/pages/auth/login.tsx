@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +10,7 @@ import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
 import { EyeIcon, EyeOffIcon, IconGradients } from "@/components/ui/icons";
 import { getErrorMessage } from "@/lib/error-message";
+import { TranslationFunction, useI18n } from "@/i18n";
 
 const REMEMBERED_EMAIL_KEY = "finwise.rememberedEmail";
 
@@ -33,13 +34,13 @@ const updateRememberedEmail = (email: string, shouldRemember: boolean): void => 
   }
 };
 
-const loginSchema = z.object({
-  email: z.string().min(1, "Email không được để trống").email("Email không hợp lệ"),
-  password: z.string().min(8, "Mật khẩu phải từ 8 ký tự trở lên"),
+const createLoginSchema = (t: TranslationFunction) => z.object({
+  email: z.string().min(1, t("validation.emailRequired")).email(t("validation.emailInvalid")),
+  password: z.string().min(8, t("validation.passwordMin")),
   rememberMe: z.boolean(),
 });
 
-type LoginFormValues = z.infer<typeof loginSchema>;
+type LoginFormValues = z.infer<ReturnType<typeof createLoginSchema>>;
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -48,6 +49,8 @@ const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [rememberedEmail] = useState(getRememberedEmail);
+  const { t } = useI18n();
+  const loginSchema = useMemo(() => createLoginSchema(t), [t]);
 
   const {
     register,
@@ -74,19 +77,19 @@ const LoginPage: React.FC = () => {
         setAuth(response.data.user, "", "");
         openSnackbar({
           type: "success",
-          text: "Đăng nhập thành công! 🎉",
+          text: t("auth.login.success"),
         });
         navigate("/", { replace: true });
       } else {
         openSnackbar({
           type: "error",
-          text: response.message || "Đăng nhập thất bại",
+          text: t("auth.login.failed"),
         });
       }
     } catch (error: unknown) {
       openSnackbar({
         type: "error",
-        text: getErrorMessage(error, "Đăng nhập thất bại, vui lòng kiểm tra lại thông tin."),
+        text: getErrorMessage(error, t("auth.login.failedDetail")),
       });
     } finally {
       setIsLoading(false);
@@ -95,19 +98,19 @@ const LoginPage: React.FC = () => {
 
   return (
     <Page className="page flex flex-col justify-center py-12">
-      <Header title="Đăng Nhập" showBackIcon={false} />
+      <Header title={t("auth.login.header")} showBackIcon={false} />
       <IconGradients />
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
         <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">Chào Mừng!</h1>
-          <p className="clay-caption">Đăng nhập tài khoản FinWise của bạn để bắt đầu</p>
+          <h1 className="clay-title-h1 text-clay-primary">{t("auth.login.title")}</h1>
+          <p className="clay-caption">{t("auth.login.subtitle")}</p>
         </div>
 
         <Card>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <Input
-              label="Email"
+              label={t("auth.email")}
               placeholder="user@gmail.com"
               type="email"
               autoComplete="email"
@@ -117,7 +120,7 @@ const LoginPage: React.FC = () => {
             />
 
             <Input
-              label="Mật khẩu"
+              label={t("auth.password")}
               placeholder="••••••••"
               type={isPasswordVisible ? "text" : "password"}
               autoComplete="current-password"
@@ -127,7 +130,7 @@ const LoginPage: React.FC = () => {
               endAdornment={
                 <button
                   type="button"
-                  aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-label={t(isPasswordVisible ? "auth.login.hidePassword" : "auth.login.showPassword")}
                   aria-pressed={isPasswordVisible}
                   onClick={() => setIsPasswordVisible((visible) => !visible)}
                   disabled={isLoading}
@@ -146,13 +149,13 @@ const LoginPage: React.FC = () => {
                   disabled={isLoading}
                   className="h-4 w-4 cursor-pointer rounded border-clay-text-muted accent-clay-primary transition-all duration-200 ease-in-out focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
                 />
-                <span>Ghi nhớ email</span>
+                <span>{t("auth.login.rememberEmail")}</span>
               </label>
               <span
                 onClick={() => navigate("/forgot-password")}
                 className="font-nunito text-xs text-clay-primary font-semibold hover:underline cursor-pointer"
               >
-                Quên mật khẩu?
+                {t("auth.login.forgotPassword")}
               </span>
             </div>
 
@@ -160,22 +163,22 @@ const LoginPage: React.FC = () => {
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
-                  <span>Đang đăng nhập...</span>
+                  <span>{t("auth.login.submitting")}</span>
                 </div>
               ) : (
-                "Đăng Nhập"
+                t("auth.login.submit")
               )}
             </Button>
           </form>
         </Card>
 
         <div className="text-center text-sm font-nunito text-clay-text-muted">
-          Chưa có tài khoản?{" "}
+          {t("auth.login.noAccount")}{" "}
           <span
             onClick={() => navigate("/register")}
             className="text-clay-primary font-bold hover:underline cursor-pointer"
           >
-            Đăng ký ngay
+            {t("auth.login.registerNow")}
           </span>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,18 +8,22 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth.service";
 import { IconGradients } from "@/components/ui/icons";
+import { TranslationFunction, useI18n } from "@/i18n";
+import { getErrorMessage } from "@/lib/error-message";
 
-const forgotPasswordSchema = z.object({
-  email: z.string().min(1, "Email không được để trống").email("Email không hợp lệ"),
+const createForgotPasswordSchema = (t: TranslationFunction) => z.object({
+  email: z.string().min(1, t("validation.emailRequired")).email(t("validation.emailInvalid")),
 });
 
-type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordSchema>>;
 
 const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const [isLoading, setIsLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
+  const { t } = useI18n();
+  const forgotPasswordSchema = useMemo(() => createForgotPasswordSchema(t), [t]);
 
   const {
     register,
@@ -36,19 +40,19 @@ const ForgotPasswordPage: React.FC = () => {
       if (response.success) {
         openSnackbar({
           type: "success",
-          text: "Liên kết khôi phục mật khẩu đã được gửi đến email của bạn! ✉️",
+          text: t("auth.forgot.successToast"),
         });
         setIsSent(true);
       } else {
         openSnackbar({
           type: "error",
-          text: response.message || "Gửi yêu cầu thất bại",
+          text: t("auth.forgot.failed"),
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Gửi yêu cầu thất bại, vui lòng thử lại.",
+        text: getErrorMessage(error, t("auth.forgot.failedDetail")),
       });
     } finally {
       setIsLoading(false);
@@ -57,13 +61,13 @@ const ForgotPasswordPage: React.FC = () => {
 
   return (
     <Page className="page flex flex-col justify-center py-12">
-      <Header title="Quên Mật Khẩu" showBackIcon={true} onBackClick={() => navigate("/login")} />
+      <Header title={t("auth.forgot.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
         <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">Quên Mật Khẩu?</h1>
-          <p className="clay-caption">Đừng lo lắng, hãy nhập email của bạn để bắt đầu khôi phục</p>
+          <h1 className="clay-title-h1 text-clay-primary">{t("auth.forgot.title")}</h1>
+          <p className="clay-caption">{t("auth.forgot.subtitle")}</p>
         </div>
 
         {isSent ? (
@@ -73,12 +77,12 @@ const ForgotPasswordPage: React.FC = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <h3 className="clay-title-h3 text-clay-primary">Đã gửi Email thành công</h3>
+            <h3 className="clay-title-h3 text-clay-primary">{t("auth.forgot.sentTitle")}</h3>
             <p className="clay-body text-sm">
-              Chúng tôi đã gửi hướng dẫn đặt lại mật khẩu đến email của bạn. Vui lòng kiểm tra hộp thư đến (và cả hộp thư rác).
+              {t("auth.forgot.sentDescription")}
             </p>
             <Button variant="primary" fullWidth onClick={() => navigate("/reset-password")}>
-              Nhập mã đặt lại mật khẩu
+              {t("auth.forgot.enterResetCode")}
             </Button>
           </Card>
         ) : (
@@ -86,7 +90,7 @@ const ForgotPasswordPage: React.FC = () => {
             <Card>
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                 <Input
-                  label="Email liên kết"
+                  label={t("auth.forgot.linkedEmail")}
                   placeholder="user@gmail.com"
                   type="email"
                   error={errors.email?.message}
@@ -98,22 +102,22 @@ const ForgotPasswordPage: React.FC = () => {
                   {isLoading ? (
                     <div className="flex items-center gap-2">
                   <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
-                      <span>Đang gửi...</span>
+                      <span>{t("auth.forgot.submitting")}</span>
                     </div>
                   ) : (
-                    "Gửi Yêu Cầu"
+                    t("auth.forgot.submit")
                   )}
                 </Button>
               </form>
             </Card>
 
             <div className="text-center text-sm font-nunito text-clay-text-muted">
-              Nhớ mật khẩu?{" "}
+              {t("auth.forgot.rememberPassword")}{" "}
               <span
                 onClick={() => navigate("/login")}
                 className="text-clay-primary font-bold hover:underline cursor-pointer"
               >
-                Đăng nhập
+                {t("auth.forgot.login")}
               </span>
             </div>
           </>

@@ -14,6 +14,8 @@ import { AuthGuard } from "@/components/shared/AuthGuard";
 import { DocumentTitle } from "@/components/shared/DocumentTitle";
 import { ThemeControl } from "@/components/shared/ThemeControl";
 import { applyTheme, useThemeStore } from "@/stores/theme-store";
+import { I18nProvider } from "@/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitcher";
 
 import HomePage from "@/pages/index";
 import StyleGuidePage from "@/pages/style-guide";
@@ -59,32 +61,39 @@ const Layout = () => {
   }, [theme]);
 
   return (
-    <App theme={theme}>
-      <QueryClientProvider client={queryClient}>
-        <SnackbarProvider>
-          <ThemeControl />
-          <ZMPRouter>
-            <DocumentTitle />
-            <AuthInitializer>
-              <AnimationRoutes>
-                {/* Public Auth Routes */}
-                <Route path="/login" element={<LoginPage />}></Route>
-                <Route path="/register" element={<RegisterPage />}></Route>
-                <Route path="/forgot-password" element={<ForgotPasswordPage />}></Route>
-                <Route path="/reset-password" element={<ResetPasswordPage />}></Route>
+    <I18nProvider>
+      <App theme={theme}>
+        <QueryClientProvider client={queryClient}>
+          <SnackbarProvider>
+            <div
+              className="finwise-header-controls fixed z-[1001] flex items-center gap-2"
+            >
+              <ThemeControl />
+              <LanguageSwitcher />
+            </div>
+            <ZMPRouter>
+              <DocumentTitle />
+              <AuthInitializer>
+                <AnimationRoutes>
+                  {/* Public Auth Routes */}
+                  <Route path="/login" element={<LoginPage />}></Route>
+                  <Route path="/register" element={<RegisterPage />}></Route>
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />}></Route>
+                  <Route path="/reset-password" element={<ResetPasswordPage />}></Route>
 
-                {/* Private Protected Routes */}
-                <Route path="/" element={<AuthGuard><HomePage /></AuthGuard>}></Route>
-                <Route path="/profile" element={<AuthGuard><ProfilePage /></AuthGuard>}></Route>
-                <Route path="/wallets" element={<AuthGuard><WalletsPage /></AuthGuard>}></Route>
-                <Route path="/wallets/:id" element={<AuthGuard><WalletDetailPage /></AuthGuard>}></Route>
-                <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
-              </AnimationRoutes>
-            </AuthInitializer>
-          </ZMPRouter>
-        </SnackbarProvider>
-      </QueryClientProvider>
-    </App>
+                  {/* Private Protected Routes */}
+                  <Route path="/" element={<AuthGuard><HomePage /></AuthGuard>}></Route>
+                  <Route path="/profile" element={<AuthGuard><ProfilePage /></AuthGuard>}></Route>
+                  <Route path="/wallets" element={<AuthGuard><WalletsPage /></AuthGuard>}></Route>
+                  <Route path="/wallets/:id" element={<AuthGuard><WalletDetailPage /></AuthGuard>}></Route>
+                  <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
+                </AnimationRoutes>
+              </AuthInitializer>
+            </ZMPRouter>
+          </SnackbarProvider>
+        </QueryClientProvider>
+      </App>
+    </I18nProvider>
   );
 };
 export default Layout;

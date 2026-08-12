@@ -5,6 +5,7 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 import { formatWalletBalance } from "@/lib/wallet-format";
 import { Wallet } from "@/types/wallet";
 import { WalletArtwork } from "./WalletArtwork";
+import { useI18n } from "@/i18n";
 
 interface WalletCardProps {
   wallet: Wallet;
@@ -18,7 +19,10 @@ export const WalletCard: React.FC<WalletCardProps> = ({
   onClick,
   onSetDefault,
   isSettingDefault = false,
-}) => (
+}) => {
+  const { intlLocale, t } = useI18n();
+
+  return (
   <Card
     hoverable
     className={`p-4 ${wallet.isArchived ? "opacity-75" : ""}`}
@@ -36,11 +40,11 @@ export const WalletCard: React.FC<WalletCardProps> = ({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="font-baloo text-lg font-bold text-clay-text truncate">{wallet.name}</h3>
-          {wallet.isDefault && <Badge type="primary">Mặc định</Badge>}
-          {wallet.isArchived && <Badge type="warning">Đã lưu trữ</Badge>}
+          {wallet.isDefault && <Badge type="primary">{t("common.default")}</Badge>}
+          {wallet.isArchived && <Badge type="warning">{t("common.archived")}</Badge>}
         </div>
         <p className="font-baloo text-xl font-bold text-clay-primary-dark truncate">
-          {formatWalletBalance(wallet.balance, wallet.currency)}
+          {formatWalletBalance(wallet.balance, wallet.currency, intlLocale)}
         </p>
         {wallet.description && <p className="clay-caption truncate mt-0.5">{wallet.description}</p>}
       </div>
@@ -57,8 +61,9 @@ export const WalletCard: React.FC<WalletCardProps> = ({
           onSetDefault();
         }}
       >
-        {isSettingDefault ? "Đang cập nhật..." : "Đặt làm ví mặc định"}
+        {isSettingDefault ? t("common.updating") : t("wallet.setDefault")}
       </button>
     )}
   </Card>
-);
+  );
+};
