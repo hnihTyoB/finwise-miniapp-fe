@@ -12,27 +12,28 @@ import { formatWalletBalance, groupBalancesByCurrency } from "@/lib/wallet-forma
 import { SortOrder, WalletInput, WalletQuery, WalletSortField } from "@/types/wallet";
 import { WalletFormModal } from "./components/WalletFormModal";
 import { WalletSkeleton } from "./components/WalletSkeleton";
+import { useI18n } from "@/i18n";
 
 const PAGE_SIZE = 6;
-
-const sortOptions = [
-  { value: "createdAt:desc", label: "Mới tạo gần đây" },
-  { value: "updatedAt:desc", label: "Mới cập nhật" },
-  { value: "name:asc", label: "Tên A → Z" },
-  { value: "name:desc", label: "Tên Z → A" },
-  { value: "balance:desc", label: "Số dư cao nhất" },
-  { value: "balance:asc", label: "Số dư thấp nhất" },
-];
 
 const WalletsPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const [search, setSearch] = useState("");
-  const deferredSearch = useDeferredValue(search.trim().toLocaleLowerCase("vi"));
+  const { intlLocale, t } = useI18n();
+  const deferredSearch = useDeferredValue(search.trim().toLocaleLowerCase(intlLocale));
   const [includeArchived, setIncludeArchived] = useState(false);
   const [sort, setSort] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const sortOptions = useMemo(() => [
+    { value: "createdAt:desc", label: t("wallet.sort.createdDesc") },
+    { value: "updatedAt:desc", label: t("wallet.sort.updatedDesc") },
+    { value: "name:asc", label: t("wallet.sort.nameAsc") },
+    { value: "name:desc", label: t("wallet.sort.nameDesc") },
+    { value: "balance:desc", label: t("wallet.sort.balanceDesc") },
+    { value: "balance:asc", label: t("wallet.sort.balanceAsc") },
+  ], [t]);
 
   const [sortBy, order] = sort.split(":") as [WalletSortField, SortOrder];
   const query = useMemo<WalletQuery>(() => ({
@@ -72,8 +73,8 @@ const WalletsPage: React.FC = () => {
     }
 
     return wallets.filter((wallet) => [wallet.name, wallet.description || "", wallet.currency]
-      .some((value) => value.toLocaleLowerCase("vi").includes(deferredSearch)));
-  }, [deferredSearch, walletsQuery.data?.data]);
+      .some((value) => value.toLocaleLowerCase(intlLocale).includes(deferredSearch)));
+  }, [deferredSearch, intlLocale, walletsQuery.data?.data]);
 
   const visibleWallets = deferredSearch
     ? filteredWallets.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -97,24 +98,24 @@ const WalletsPage: React.FC = () => {
     createMutation.mutate(input, {
       onSuccess: () => {
         setIsCreateOpen(false);
-        openSnackbar({ type: "success", text: "Đã tạo ví mới thành công." });
+        openSnackbar({ type: "success", text: t("wallet.createSuccess") });
       },
       onError: (error) => {
-        openSnackbar({ type: "error", text: getErrorMessage(error, "Không thể tạo ví. Vui lòng thử lại.") });
+        openSnackbar({ type: "error", text: getErrorMessage(error, t("wallet.createFailed")) });
       },
     });
   };
 
   const handleSetDefault = (id: string) => {
     setDefaultMutation.mutate(id, {
-      onSuccess: () => openSnackbar({ type: "success", text: "Đã cập nhật ví mặc định." }),
-      onError: (error) => openSnackbar({ type: "error", text: getErrorMessage(error, "Không thể đặt ví mặc định.") }),
+      onSuccess: () => openSnackbar({ type: "success", text: t("wallet.defaultUpdated") }),
+      onError: (error) => openSnackbar({ type: "error", text: getErrorMessage(error, t("wallet.defaultFailed")) }),
     });
   };
 
   return (
     <Page className="page">
-      <Header title="Ví của tôi" showBackIcon onBackClick={() => navigate("/")} />
+      <Header title={t("wallet.header")} showBackIcon onBackClick={() => navigate("/")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">
@@ -123,21 +124,21 @@ const WalletsPage: React.FC = () => {
           <div className="absolute -bottom-9 right-16 h-24 w-24 rounded-full bg-clay-primary-dark/25" />
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="font-nunito text-sm font-bold text-clay-on-primary">Tổng số dư theo tiền tệ</p>
+              <p className="font-nunito text-sm font-bold text-clay-on-primary">{t("wallet.summary")}</p>
               {summary.isLoading ? (
                 <div className="mt-3 h-8 w-40 animate-pulse rounded-full bg-clay-on-primary/20" />
               ) : balances.length > 0 ? (
                 <div className="mt-2 flex flex-col gap-1">
                   {balances.map((item) => (
                     <p key={item.currency} className="font-baloo text-2xl font-bold text-clay-on-primary">
-                      {formatWalletBalance(item.balance, item.currency)}
+                      {formatWalletBalance(item.balance, item.currency, intlLocale)}
                     </p>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 font-baloo text-2xl font-bold text-clay-on-primary">Chưa có số dư</p>
+                <p className="mt-2 font-baloo text-2xl font-bold text-clay-on-primary">{t("wallet.noBalance")}</p>
               )}
-              <p className="mt-2 font-nunito text-xs font-semibold text-clay-on-primary">{activeWalletCount} ví đang hoạt động</p>
+              <p className="mt-2 font-nunito text-xs font-semibold text-clay-on-primary">{t("wallet.activeCount", { count: activeWalletCount })}</p>
             </div>
             <div className="rounded-clay bg-clay-on-primary/20 p-3 shadow-clay-pressed"><WalletIcon size={30} /></div>
           </div>
@@ -145,11 +146,11 @@ const WalletsPage: React.FC = () => {
 
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="clay-title-h2">Danh sách ví</h1>
-            <p className="clay-caption">{walletsQuery.isFetching ? "Đang đồng bộ..." : `${totalItems} kết quả`}</p>
+            <h1 className="clay-title-h2">{t("wallet.list")}</h1>
+            <p className="clay-caption">{walletsQuery.isFetching ? t("wallet.syncing") : t("common.results", { count: totalItems })}</p>
           </div>
           <Button shape="pill" className="gap-2 px-4 text-sm" onClick={() => setIsCreateOpen(true)}>
-            <PlusIcon size={18} /> Tạo ví
+            <PlusIcon size={18} /> {t("wallet.create")}
           </Button>
         </div>
 
@@ -159,24 +160,24 @@ const WalletsPage: React.FC = () => {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             </span>
             <Input
-              aria-label="Tìm kiếm ví"
-              placeholder="Tìm theo tên, mô tả, tiền tệ..."
+              aria-label={t("wallet.searchLabel")}
+              placeholder={t("wallet.searchPlaceholder")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="pl-11"
             />
           </div>
           <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-            <Select aria-label="Sắp xếp ví" options={sortOptions} value={sort} onChange={(event) => setSort(event.target.value)} />
+            <Select aria-label={t("wallet.sortLabel")} options={sortOptions} value={sort} onChange={(event) => setSort(event.target.value)} />
             <label className="flex h-[50px] cursor-pointer items-center gap-2 rounded-clay-sm bg-clay-bg px-3 shadow-clay-pressed transition-all duration-200 ease-in-out">
               <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} className="h-4 w-4 accent-clay-primary" />
-              <span className="whitespace-nowrap font-nunito text-xs font-bold text-clay-text">Đã lưu trữ</span>
+              <span className="whitespace-nowrap font-nunito text-xs font-bold text-clay-text">{t("wallet.includeArchived")}</span>
             </label>
           </div>
         </Card>
 
         {walletsQuery.isLoading && (
-          <div className="flex flex-col gap-4" aria-label="Đang tải danh sách ví">
+          <div className="flex flex-col gap-4" aria-label={t("wallet.loadingList")}>
             {Array.from({ length: 3 }, (_, index) => <WalletSkeleton key={index} />)}
           </div>
         )}
@@ -185,10 +186,10 @@ const WalletsPage: React.FC = () => {
           <Card className="flex flex-col items-center gap-3 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-clay bg-clay-expense/15 text-clay-expense shadow-clay-pressed">!</div>
             <div>
-              <h2 className="clay-title-h3">Không thể tải danh sách ví</h2>
-              <p className="clay-caption mt-1">{getErrorMessage(walletsQuery.error, "Vui lòng kiểm tra kết nối và thử lại.")}</p>
+              <h2 className="clay-title-h3">{t("wallet.loadFailed")}</h2>
+              <p className="clay-caption mt-1">{getErrorMessage(walletsQuery.error, t("wallet.connectionFailed"))}</p>
             </div>
-            <Button variant="secondary" className="text-sm" onClick={() => walletsQuery.refetch()}>Thử lại</Button>
+            <Button variant="secondary" className="text-sm" onClick={() => walletsQuery.refetch()}>{t("common.retry")}</Button>
           </Card>
         )}
 
@@ -196,10 +197,10 @@ const WalletsPage: React.FC = () => {
           <Card className="flex flex-col items-center gap-3 py-9 text-center">
             <div className="rounded-clay-lg bg-clay-info/15 p-4 shadow-clay-pressed"><WalletIcon size={42} /></div>
             <div>
-              <h2 className="clay-title-h3">{deferredSearch ? "Không tìm thấy ví phù hợp" : includeArchived ? "Chưa có ví nào" : "Bắt đầu với ví đầu tiên"}</h2>
-              <p className="clay-caption mt-1 max-w-xs">{deferredSearch ? "Thử một từ khóa khác hoặc bật danh sách đã lưu trữ." : "Tạo ví để theo dõi số dư và quản lý tài chính của bạn."}</p>
+              <h2 className="clay-title-h3">{deferredSearch ? t("wallet.notFound") : includeArchived ? t("wallet.empty") : t("wallet.first")}</h2>
+              <p className="clay-caption mt-1 max-w-xs">{deferredSearch ? t("wallet.searchHint") : t("wallet.emptyHint")}</p>
             </div>
-            {!deferredSearch && <Button className="gap-2 text-sm" onClick={() => setIsCreateOpen(true)}><PlusIcon size={18} /> Tạo ví mới</Button>}
+            {!deferredSearch && <Button className="gap-2 text-sm" onClick={() => setIsCreateOpen(true)}><PlusIcon size={18} /> {t("wallet.createNew")}</Button>}
           </Card>
         )}
 
@@ -218,10 +219,10 @@ const WalletsPage: React.FC = () => {
         )}
 
         {totalPages > 1 && (
-          <nav className="flex items-center justify-between gap-3" aria-label="Phân trang ví">
-            <Button variant="secondary" className="px-4 text-sm" disabled={page <= 1 || walletsQuery.isFetching} onClick={() => setPage((current) => current - 1)}>Trước</Button>
-            <span className="rounded-full bg-clay-surface px-4 py-2 font-nunito text-sm font-bold text-clay-text shadow-clay-pressed">{page} / {totalPages}</span>
-            <Button variant="secondary" className="px-4 text-sm" disabled={page >= totalPages || walletsQuery.isFetching} onClick={() => setPage((current) => current + 1)}>Sau</Button>
+          <nav className="flex items-center justify-between gap-3" aria-label={t("wallet.paginationLabel")}>
+            <Button variant="secondary" className="px-4 text-sm" disabled={page <= 1 || walletsQuery.isFetching} onClick={() => setPage((current) => current - 1)}>{t("common.previous")}</Button>
+            <span className="rounded-full bg-clay-surface px-4 py-2 font-nunito text-sm font-bold text-clay-text shadow-clay-pressed">{t("common.pageOf", { page, total: totalPages })}</span>
+            <Button variant="secondary" className="px-4 text-sm" disabled={page >= totalPages || walletsQuery.isFetching} onClick={() => setPage((current) => current + 1)}>{t("common.next")}</Button>
           </nav>
         )}
       </main>

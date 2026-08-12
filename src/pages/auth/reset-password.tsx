@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,30 +8,34 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth.service";
 import { IconGradients } from "@/components/ui/icons";
+import { TranslationFunction, useI18n } from "@/i18n";
+import { getErrorMessage } from "@/lib/error-message";
 
-const resetPasswordSchema = z
+const createResetPasswordSchema = (t: TranslationFunction) => z
   .object({
-    token: z.string().uuid("Mã khôi phục không hợp lệ (phải ở định dạng UUID)"),
+    token: z.string().uuid(t("validation.resetTokenInvalid")),
     newPassword: z
       .string()
-      .min(8, "Mật khẩu phải từ 8 ký tự trở lên")
+      .min(8, t("validation.passwordMin"))
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        "Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số"
+        t("validation.passwordStrength")
       ),
-    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
+    confirmPassword: z.string().min(1, t("validation.confirmPassword")),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Mật khẩu xác nhận không khớp",
+    message: t("validation.passwordMismatch"),
     path: ["confirmPassword"],
   });
 
-type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+type ResetPasswordFormValues = z.infer<ReturnType<typeof createResetPasswordSchema>>;
 
 const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const [isLoading, setIsLoading] = useState(false);
+  const { t } = useI18n();
+  const resetPasswordSchema = useMemo(() => createResetPasswordSchema(t), [t]);
 
   const {
     register,
@@ -52,19 +56,19 @@ const ResetPasswordPage: React.FC = () => {
       if (response.success) {
         openSnackbar({
           type: "success",
-          text: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay.",
+          text: t("auth.reset.success"),
         });
         navigate("/login", { replace: true });
       } else {
         openSnackbar({
           type: "error",
-          text: response.message || "Đặt lại mật khẩu thất bại",
+          text: t("auth.reset.failed"),
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       openSnackbar({
         type: "error",
-        text: error.response?.data?.message || "Mã token không hợp lệ hoặc đã hết hạn.",
+        text: getErrorMessage(error, t("auth.reset.expired")),
       });
     } finally {
       setIsLoading(false);
@@ -73,19 +77,19 @@ const ResetPasswordPage: React.FC = () => {
 
   return (
     <Page className="page flex flex-col justify-center py-12">
-      <Header title="Đặt Lại Mật Khẩu" showBackIcon={true} onBackClick={() => navigate("/login")} />
+      <Header title={t("auth.reset.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
         <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">Đặt Lại Mật Khẩu</h1>
-          <p className="clay-caption">Nhập mã đặt lại nhận được trong email và mật khẩu mới của bạn</p>
+          <h1 className="clay-title-h1 text-clay-primary">{t("auth.reset.title")}</h1>
+          <p className="clay-caption">{t("auth.reset.subtitle")}</p>
         </div>
 
         <Card>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <Input
-              label="Mã khôi phục (Token UUID)"
+              label={t("auth.reset.token")}
               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
               type="text"
               error={errors.token?.message}
@@ -94,7 +98,7 @@ const ResetPasswordPage: React.FC = () => {
             />
 
             <Input
-              label="Mật khẩu mới"
+              label={t("auth.reset.newPassword")}
               placeholder="••••••••"
               type="password"
               error={errors.newPassword?.message}
@@ -103,7 +107,7 @@ const ResetPasswordPage: React.FC = () => {
             />
 
             <Input
-              label="Xác nhận mật khẩu mới"
+              label={t("auth.reset.confirmNewPassword")}
               placeholder="••••••••"
               type="password"
               error={errors.confirmPassword?.message}
@@ -115,22 +119,22 @@ const ResetPasswordPage: React.FC = () => {
               {isLoading ? (
                 <div className="flex items-center gap-2">
                 <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
-                  <span>Đang xử lý...</span>
+                  <span>{t("common.processing")}</span>
                 </div>
               ) : (
-                "Xác Nhận Đổi Mật Khẩu"
+                t("auth.reset.submit")
               )}
             </Button>
           </form>
         </Card>
 
         <div className="text-center text-sm font-nunito text-clay-text-muted">
-          Quay lại{" "}
+          {t("auth.reset.back")}{" "}
           <span
             onClick={() => navigate("/login")}
             className="text-clay-primary font-bold hover:underline cursor-pointer"
           >
-            Đăng nhập
+            {t("auth.reset.login")}
           </span>
         </div>
       </div>

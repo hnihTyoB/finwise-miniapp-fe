@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Text } from "zmp-ui";
+import { useI18n } from "@/i18n";
 
 function Clock() {
+  const { intlLocale } = useI18n();
   const [time, setTime] = useState("");
 
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      const formattedTime = now.toLocaleString("vi-VN", {
+      const formattedTime = now.toLocaleString(intlLocale, {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
@@ -21,7 +23,7 @@ function Clock() {
     updateClock();
     const intervalId = setInterval(updateClock, 1000);
     return () => clearInterval(intervalId);
-  }, []);
+  }, [intlLocale]);
 
   return <Text className="font-mono">{time}</Text>;
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { useI18n } from "@/i18n";
 
 export interface AvatarProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   size?: "sm" | "md" | "lg";
@@ -10,12 +11,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   size = "md",
   className = "",
   src,
-  alt = "User Avatar",
+  alt,
   positionX = 50,
   positionY = 50,
   style,
   ...props
 }) => {
+  const { t } = useI18n();
   const sizeStyles = {
     sm: "w-10 h-10 border-2",
     md: "w-14 h-14 border-[3px]",
@@ -34,7 +36,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     >
       <img
         src={src || defaultAvatar}
-        alt={alt}
+        alt={alt || t("accessibility.userAvatar")}
         className="w-full h-full object-cover rounded-full"
         style={{
           ...style,

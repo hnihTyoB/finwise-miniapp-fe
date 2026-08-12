@@ -2,6 +2,7 @@ import React, { PointerEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useI18n } from "@/i18n";
 
 export interface AvatarPosition {
   x: number;
@@ -62,7 +63,10 @@ const AvatarAdjustmentControl: React.FC<AvatarAdjustmentControlProps> = ({
   decreaseLabel,
   increaseLabel,
   onChange,
-}) => (
+}) => {
+  const { t } = useI18n();
+
+  return (
   <div
     className={`grid w-full grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 transition-all duration-200 ease-in-out ${locked ? "opacity-55" : ""}`}
     title={locked ? lockedMessage : undefined}
@@ -71,7 +75,7 @@ const AvatarAdjustmentControl: React.FC<AvatarAdjustmentControlProps> = ({
       {label}
       {locked && (
         <svg
-          aria-label="Đang khóa"
+          aria-label={t("avatarEditor.locked")}
           viewBox="0 0 24 24"
           className="h-3.5 w-3.5 text-clay-text-muted"
           fill="none"
@@ -121,7 +125,8 @@ const AvatarAdjustmentControl: React.FC<AvatarAdjustmentControlProps> = ({
       {displayValue}
     </span>
   </div>
-);
+  );
+};
 
 export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
   isOpen,
@@ -135,6 +140,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
   onSave,
   onDelete,
 }) => {
+  const { t } = useI18n();
   const dragStart = useRef<DragStart | null>(null);
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const canAdjustHorizontal = imageSize !== null
@@ -185,7 +191,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={isSaving ? () => undefined : onClose}
-      title="Chỉnh ảnh đại diện"
+      title={t("avatarEditor.title")}
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           {hasStoredAvatar && (
@@ -196,7 +202,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
               onClick={onDelete}
               className="mr-auto px-3 text-sm text-clay-expense"
             >
-              Xóa ảnh
+              {t("avatarEditor.delete")}
             </Button>
           )}
           <Button
@@ -206,7 +212,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             onClick={onClose}
             className="px-3 text-sm"
           >
-            Hủy
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -215,7 +221,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             onClick={onSave}
             className="px-4 text-sm"
           >
-            {isSaving ? "Đang lưu..." : "Lưu ảnh"}
+            {isSaving ? t("common.saving") : t("avatarEditor.save")}
           </Button>
         </div>
       }
@@ -223,7 +229,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
       <div className="flex flex-col items-center gap-4">
         <div
           role="application"
-          aria-label="Kéo để chọn vùng ảnh đại diện"
+          aria-label={t("avatarEditor.dragLabel")}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={stopDragging}
@@ -233,7 +239,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
           {imageUrl ? (
             <img
               src={imageUrl}
-              alt="Xem trước ảnh đại diện"
+              alt={t("avatarEditor.previewAlt")}
               draggable={false}
               className="h-full w-full pointer-events-none rounded-full object-cover"
               style={{
@@ -246,19 +252,19 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center px-8 text-center font-nunito text-sm font-semibold text-clay-text-muted">
-              Chọn một ảnh để bắt đầu
+              {t("avatarEditor.selectToStart")}
             </div>
           )}
         </div>
 
         <p className="clay-caption text-center">
-          Kéo ảnh trong khung tròn hoặc dùng thanh trượt để chọn vùng hiển thị.
+          {t("avatarEditor.instruction")}
         </p>
 
         <div className="flex w-full flex-col gap-3">
           <AvatarAdjustmentControl
             id="avatar-position-x"
-            label="Ngang"
+            label={t("avatarEditor.horizontal")}
             value={position.x}
             displayValue={`${position.x}%`}
             min={0}
@@ -267,14 +273,14 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             buttonStep={5}
             disabled={!imageUrl || isSaving || !canAdjustHorizontal}
             locked={Boolean(imageUrl && imageSize && !canAdjustHorizontal)}
-            lockedMessage="Tỷ lệ ảnh không có vùng dư để chỉnh theo chiều ngang."
-            decreaseLabel="Dịch ảnh sang trái"
-            increaseLabel="Dịch ảnh sang phải"
+            lockedMessage={t("avatarEditor.horizontalLocked")}
+            decreaseLabel={t("avatarEditor.moveLeft")}
+            increaseLabel={t("avatarEditor.moveRight")}
             onChange={(x) => onPositionChange({ ...position, x })}
           />
           <AvatarAdjustmentControl
             id="avatar-position-y"
-            label="Dọc"
+            label={t("avatarEditor.vertical")}
             value={position.y}
             displayValue={`${position.y}%`}
             min={0}
@@ -283,15 +289,15 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             buttonStep={5}
             disabled={!imageUrl || isSaving || !canAdjustVertical}
             locked={Boolean(imageUrl && imageSize && !canAdjustVertical)}
-            lockedMessage="Tỷ lệ ảnh không có vùng dư để chỉnh theo chiều dọc."
-            decreaseLabel="Dịch ảnh lên trên"
-            increaseLabel="Dịch ảnh xuống dưới"
+            lockedMessage={t("avatarEditor.verticalLocked")}
+            decreaseLabel={t("avatarEditor.moveUp")}
+            increaseLabel={t("avatarEditor.moveDown")}
             onChange={(y) => onPositionChange({ ...position, y })}
           />
         </div>
 
         <label className="inline-flex cursor-pointer items-center rounded-full bg-clay-surface px-5 py-2.5 font-nunito text-sm font-bold text-clay-primary shadow-clay-raised transition-all duration-200 ease-in-out active:shadow-clay-pressed">
-          {imageUrl ? "Chọn ảnh khác" : "Chọn ảnh"}
+          {imageUrl ? t("avatarEditor.chooseAnother") : t("avatarEditor.choose")}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -304,7 +310,7 @@ export const AvatarEditorModal: React.FC<AvatarEditorModalProps> = ({
             }}
           />
         </label>
-        <span className="clay-caption">JPEG, PNG, WebP · tối đa 5 MB</span>
+        <span className="clay-caption">{t("avatarEditor.fileHint")}</span>
       </div>
     </Modal>
   );
