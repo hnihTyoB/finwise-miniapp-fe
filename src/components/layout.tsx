@@ -11,6 +11,7 @@ import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { AuthGuard } from "@/components/shared/AuthGuard";
+import { DocumentTitle } from "@/components/shared/DocumentTitle";
 import { ThemeControl } from "@/components/shared/ThemeControl";
 import { applyTheme, useThemeStore } from "@/stores/theme-store";
 
@@ -63,6 +64,7 @@ const Layout = () => {
         <SnackbarProvider>
           <ThemeControl />
           <ZMPRouter>
+            <DocumentTitle />
             <AuthInitializer>
               <AnimationRoutes>
                 {/* Public Auth Routes */}
