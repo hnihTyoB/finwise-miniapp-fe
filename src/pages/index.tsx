@@ -63,6 +63,13 @@ function HomePage() {
         <Button
           variant="secondary"
           fullWidth
+          onClick={() => navigate("/categories")}
+        >
+          {t("home.categories")}
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
           onClick={() => navigate("/profile")}
         >
           {t("home.profile")}

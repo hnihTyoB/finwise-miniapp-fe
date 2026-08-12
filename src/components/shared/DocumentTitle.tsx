@@ -16,6 +16,7 @@ const PAGE_TITLES: ReadonlyArray<{
   { matches: (pathname) => pathname === "/profile", key: "document.profile" },
   { matches: (pathname) => pathname === "/wallets", key: "document.wallets" },
   { matches: (pathname) => pathname.startsWith("/wallets/"), key: "document.walletDetail" },
+  { matches: (pathname) => pathname === "/categories", key: "document.categories" },
   { matches: (pathname) => pathname === "/style-guide", key: "document.styleGuide" },
 ];
 
