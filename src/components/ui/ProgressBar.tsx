@@ -19,11 +19,11 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   // Gradient styles corresponding to semantic types
   const gradientStyles = {
-    primary: "bg-gradient-to-r from-[#A78BFA] to-[#8B7CF6] border-r border-white/30",
-    income: "bg-gradient-to-r from-[#6EE7B7] to-[#34D399] border-r border-white/30",
-    expense: "bg-gradient-to-r from-[#FDA4AF] to-[#FB7185] border-r border-white/30",
-    warning: "bg-gradient-to-r from-[#FDE047] to-[#FBBF24] border-r border-white/30",
-    info: "bg-gradient-to-r from-[#93C5FD] to-[#60A5FA] border-r border-white/30",
+    primary: "bg-gradient-to-r from-clay-primary-soft to-clay-primary border-r border-clay-highlight/30",
+    income: "bg-gradient-to-r from-clay-income-soft to-clay-income border-r border-clay-highlight/30",
+    expense: "bg-gradient-to-r from-clay-expense-soft to-clay-expense border-r border-clay-highlight/30",
+    warning: "bg-gradient-to-r from-clay-warning-soft to-clay-warning border-r border-clay-highlight/30",
+    info: "bg-gradient-to-r from-clay-info-soft to-clay-info border-r border-clay-highlight/30",
   };
 
   return (
@@ -36,7 +36,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       >
         <div
           className={`
-            h-full rounded-full transition-all duration-300 ease-out shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.15)]
+            h-full rounded-full transition-all duration-300 ease-out shadow-clay-progress
             ${gradientStyles[type]}
           `}
           style={{ width: `${percentage}%` }}

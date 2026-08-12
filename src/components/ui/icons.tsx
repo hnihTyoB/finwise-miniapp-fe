@@ -9,29 +9,29 @@ export const IconGradients: React.FC = () => (
   <svg className="absolute w-0 h-0" width="0" height="0">
     <defs>
       <linearGradient id="clay-grad-primary" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#A78BFA" />
-        <stop offset="100%" stopColor="#8B7CF6" />
+        <stop offset="0%" stopColor="rgb(var(--color-clay-primary-soft))" />
+        <stop offset="100%" stopColor="rgb(var(--color-clay-primary))" />
       </linearGradient>
       <linearGradient id="clay-grad-income" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#6EE7B7" />
-        <stop offset="100%" stopColor="#34D399" />
+        <stop offset="0%" stopColor="rgb(var(--color-clay-income-soft))" />
+        <stop offset="100%" stopColor="rgb(var(--color-clay-income))" />
       </linearGradient>
       <linearGradient id="clay-grad-expense" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FDA4AF" />
-        <stop offset="100%" stopColor="#FB7185" />
+        <stop offset="0%" stopColor="rgb(var(--color-clay-expense-soft))" />
+        <stop offset="100%" stopColor="rgb(var(--color-clay-expense))" />
       </linearGradient>
       <linearGradient id="clay-grad-warning" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FDE047" />
-        <stop offset="100%" stopColor="#FBBF24" />
+        <stop offset="0%" stopColor="rgb(var(--color-clay-warning-soft))" />
+        <stop offset="100%" stopColor="rgb(var(--color-clay-warning))" />
       </linearGradient>
       <linearGradient id="clay-grad-info" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#93C5FD" />
-        <stop offset="100%" stopColor="#60A5FA" />
+        <stop offset="0%" stopColor="rgb(var(--color-clay-info-soft))" />
+        <stop offset="100%" stopColor="rgb(var(--color-clay-info))" />
       </linearGradient>
       
       {/* 3D clay shadow filter */}
       <filter id="clay-3d-shadow" x="-10%" y="-10%" width="120%" height="120%">
-        <feDropShadow dx="1" dy="2" stdDeviation="1.5" floodColor="#2D2A45" floodOpacity="0.15" />
+        <feDropShadow dx="1" dy="2" stdDeviation="1.5" floodColor="rgb(var(--color-clay-overlay))" floodOpacity="0.2" />
       </filter>
     </defs>
   </svg>
@@ -40,28 +40,28 @@ export const IconGradients: React.FC = () => (
 // Home (Dashboard)
 export const HomeIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="url(#clay-grad-primary)" stroke="#6D5BD0" />
-    <polyline points="9 22 9 12 15 12 15 22" stroke="#2D2A45" />
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary-dark))" />
+    <polyline points="9 22 9 12 15 12 15 22" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );
 
 // Wallet (Ví)
 export const WalletIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <rect x="2" y="4" width="20" height="16" rx="4" fill="url(#clay-grad-info)" stroke="#60A5FA" />
-    <path d="M16 11h6v2h-6z" fill="#FFF" stroke="#2D2A45" />
-    <circle cx="18" cy="12" r="2" fill="#FBBF24" stroke="#2D2A45" />
+    <rect x="2" y="4" width="20" height="16" rx="4" fill="url(#clay-grad-info)" stroke="rgb(var(--color-clay-info))" />
+    <path d="M16 11h6v2h-6z" fill="rgb(var(--color-clay-on-primary))" stroke="rgb(var(--color-clay-text))" />
+    <circle cx="18" cy="12" r="2" fill="rgb(var(--color-clay-warning))" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );
 
 // Transactions (Giao dịch)
 export const TransactionIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <rect x="3" y="4" width="18" height="18" rx="4" fill="url(#clay-grad-primary)" stroke="#6D5BD0" />
-    <line x1="16" y1="2" x2="16" y2="6" stroke="#2D2A45" />
-    <line x1="8" y1="2" x2="8" y2="6" stroke="#2D2A45" />
-    <line x1="3" y1="10" x2="21" y2="10" stroke="#2D2A45" />
-    <path d="M8 14h8M8 18h5" stroke="#2D2A45" />
+    <rect x="3" y="4" width="18" height="18" rx="4" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary-dark))" />
+    <line x1="16" y1="2" x2="16" y2="6" stroke="rgb(var(--color-clay-text))" />
+    <line x1="8" y1="2" x2="8" y2="6" stroke="rgb(var(--color-clay-text))" />
+    <line x1="3" y1="10" x2="21" y2="10" stroke="rgb(var(--color-clay-text))" />
+    <path d="M8 14h8M8 18h5" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );
 
@@ -69,23 +69,23 @@ export const TransactionIcon: React.FC<IconProps> = ({ size = 24, ...props }) =>
 export const TransferIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
     <path d="M17 10H3l4-4M7 14h14l-4 4" stroke="currentColor" />
-    <circle cx="12" cy="12" r="9" fill="url(#clay-grad-warning)" fillOpacity="0.2" stroke="#FBBF24" />
+    <circle cx="12" cy="12" r="9" fill="url(#clay-grad-warning)" fillOpacity="0.2" stroke="rgb(var(--color-clay-warning))" />
   </svg>
 );
 
 // Budget (Ngân sách)
 export const BudgetIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <circle cx="12" cy="12" r="10" fill="url(#clay-grad-warning)" stroke="#FBBF24" />
-    <path d="M12 6v12M15 9H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9" stroke="#2D2A45" />
+    <circle cx="12" cy="12" r="10" fill="url(#clay-grad-warning)" stroke="rgb(var(--color-clay-warning))" />
+    <path d="M12 6v12M15 9H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );
 
 // Saving Goal (Mục tiêu tiết kiệm)
 export const SavingGoalIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <path d="M12 2L2 7l10 5 10-5-10-5z" fill="url(#clay-grad-income)" stroke="#34D399" />
-    <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#2D2A45" />
+    <path d="M12 2L2 7l10 5 10-5-10-5z" fill="url(#clay-grad-income)" stroke="rgb(var(--color-clay-income))" />
+    <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );
 
@@ -93,34 +93,34 @@ export const SavingGoalIcon: React.FC<IconProps> = ({ size = 24, ...props }) => 
 export const ReportIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
     <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" />
-    <rect x="2" y="2" width="20" height="20" rx="4" fill="url(#clay-grad-info)" fillOpacity="0.25" stroke="#60A5FA" />
+    <rect x="2" y="2" width="20" height="20" rx="4" fill="url(#clay-grad-info)" fillOpacity="0.25" stroke="rgb(var(--color-clay-info))" />
   </svg>
 );
 
 // AI Assistant
 export const AIAssistantIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <rect x="3" y="11" width="18" height="10" rx="4" fill="url(#clay-grad-primary)" stroke="#8B7CF6" />
-    <circle cx="12" cy="5" r="3" fill="url(#clay-grad-warning)" stroke="#FBBF24" />
-    <path d="M12 8v3" stroke="#2D2A45" />
-    <line x1="8" y1="16" x2="9" y2="16" stroke="#FFF" />
-    <line x1="15" y1="16" x2="16" y2="16" stroke="#FFF" />
-    <path d="M9 19s1.5 1.5 3 1.5 3-1.5 3-1.5" stroke="#FFF" />
+    <rect x="3" y="11" width="18" height="10" rx="4" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary))" />
+    <circle cx="12" cy="5" r="3" fill="url(#clay-grad-warning)" stroke="rgb(var(--color-clay-warning))" />
+    <path d="M12 8v3" stroke="rgb(var(--color-clay-text))" />
+    <line x1="8" y1="16" x2="9" y2="16" stroke="rgb(var(--color-clay-on-primary))" />
+    <line x1="15" y1="16" x2="16" y2="16" stroke="rgb(var(--color-clay-on-primary))" />
+    <path d="M9 19s1.5 1.5 3 1.5 3-1.5 3-1.5" stroke="rgb(var(--color-clay-on-primary))" />
   </svg>
 );
 
 // Notification
 export const NotificationIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" fill="url(#clay-grad-warning)" stroke="#FBBF24" />
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" fill="url(#clay-grad-warning)" stroke="rgb(var(--color-clay-warning))" />
   </svg>
 );
 
 // User Profile
 export const UserIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="url(#clay-grad-primary)" fillOpacity="0.3" stroke="#8B7CF6" />
-    <circle cx="12" cy="7" r="4" fill="url(#clay-grad-primary)" stroke="#8B7CF6" />
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="url(#clay-grad-primary)" fillOpacity="0.3" stroke="rgb(var(--color-clay-primary))" />
+    <circle cx="12" cy="7" r="4" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary))" />
   </svg>
 );
 
@@ -181,7 +181,7 @@ export const EyeOffIcon: React.FC<IconProps> = ({ size = 20, ...props }) => (
 // Income Category Icon Example (Food, Shopping, etc.)
 export const FoodIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
-    <circle cx="12" cy="12" r="10" fill="url(#clay-grad-expense)" stroke="#FB7185" />
-    <path d="M12 6v6h6" stroke="#2D2A45" />
+    <circle cx="12" cy="12" r="10" fill="url(#clay-grad-expense)" stroke="rgb(var(--color-clay-expense))" />
+    <path d="M12 6v6h6" stroke="rgb(var(--color-clay-text))" />
   </svg>
 );

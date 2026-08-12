@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/Input";
 import { Avatar } from "@/components/ui/Avatar";
 import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuthStore } from "@/stores/auth-store";
+import { useThemeStore } from "@/stores/theme-store";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
 import { IconGradients } from "@/components/ui/icons";
@@ -58,6 +60,7 @@ const ProfilePage: React.FC = () => {
   const { openSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
   const { user, setUser, clearAuth } = useAuthStore();
+  const { theme, setTheme } = useThemeStore();
   const [activeTab, setActiveTab] = useState("profile");
   const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -347,7 +350,7 @@ const ProfilePage: React.FC = () => {
 
       <div className="flex flex-col gap-6 mt-4 pb-20">
         {/* User Card Header */}
-        <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-white/50">
+        <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/50">
           <button
             type="button"
             aria-label="Chỉnh ảnh đại diện"
@@ -361,7 +364,7 @@ const ProfilePage: React.FC = () => {
               positionY={user?.avatarPositionY}
               className="border-clay-primary shadow-clay-hover"
             />
-            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-clay-primary text-white shadow-clay-raised transition-all duration-200 ease-in-out group-active:shadow-clay-pressed">
+            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-clay-highlight bg-clay-primary text-clay-on-primary shadow-clay-raised transition-all duration-200 ease-in-out group-active:shadow-clay-pressed">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 4 20 9.5 9 20H4v-5Z" />
                 <path d="m12.5 6 5.5 5.5" />
@@ -376,6 +379,14 @@ const ProfilePage: React.FC = () => {
               {user?.isActive && <Badge type="income">Đang hoạt động</Badge>}
             </div>
           </div>
+        </Card>
+
+        <Card className="flex items-center justify-between gap-4 p-4">
+          <div className="min-w-0">
+            <h3 className="clay-title-h3">Giao diện</h3>
+            <p className="clay-caption">{theme === "dark" ? "Chế độ tối" : "Chế độ sáng"} · lựa chọn được lưu trên thiết bị</p>
+          </div>
+          <ThemeToggle theme={theme} onChange={setTheme} />
         </Card>
 
         {/* Navigation Tabs */}

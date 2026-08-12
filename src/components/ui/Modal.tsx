@@ -35,7 +35,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[#2D2A45]/45 backdrop-blur-[6px] transition-opacity"
+        className="absolute inset-0 bg-clay-overlay/55 backdrop-blur-[6px] transition-opacity"
         onClick={onClose}
       />
 
@@ -43,8 +43,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         className="
           relative w-full max-w-lg bg-clay-surface rounded-t-clay-lg sm:rounded-clay-lg 
-          shadow-[15px_15px_30px_rgba(163,150,208,0.55),-10px_-10px_20px_rgba(255,255,255,0.9)] 
-          border-t border-x sm:border border-white/60 p-6 flex flex-col gap-4
+          shadow-clay-modal border-t border-x sm:border border-clay-highlight/60 p-6 flex flex-col gap-4
           transform transition-all duration-300 ease-out translate-y-0 sm:scale-100
           animate-slide-up
         "

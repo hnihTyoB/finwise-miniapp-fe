@@ -36,7 +36,7 @@ export const WalletArtwork: React.FC<WalletArtworkProps> = ({
   archived = false,
 }) => (
   <div
-    className={`${dimensions[size]} shrink-0 flex items-center justify-center text-white shadow-clay-raised border-2 border-white/50 transition-all duration-200 ease-in-out ${archived ? "grayscale opacity-60" : ""}`}
+    className={`${dimensions[size]} shrink-0 flex items-center justify-center text-clay-on-primary shadow-clay-raised border-2 border-clay-highlight/50 transition-all duration-200 ease-in-out ${archived ? "grayscale opacity-60" : ""}`}
     style={{ backgroundColor: color || "#8B7CF6" }}
     aria-hidden="true"
   >

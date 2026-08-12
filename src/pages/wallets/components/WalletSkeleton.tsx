@@ -1,7 +1,7 @@
 import React from "react";
 
 export const WalletSkeleton: React.FC = () => (
-  <div className="animate-pulse rounded-clay-lg border border-white/40 bg-clay-surface p-4 shadow-clay-raised">
+  <div className="animate-pulse rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-4 shadow-clay-raised">
     <div className="flex items-center gap-3">
       <div className="h-14 w-14 rounded-clay bg-clay-primary/15" />
       <div className="flex-1 space-y-2">

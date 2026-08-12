@@ -27,7 +27,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       className={`
-        rounded-full bg-clay-surface border-white shadow-clay-raised overflow-hidden inline-block flex-shrink-0
+        rounded-full bg-clay-surface border-clay-highlight shadow-clay-raised overflow-hidden inline-block flex-shrink-0
         ${sizeStyles[size]}
         ${className}
       `}

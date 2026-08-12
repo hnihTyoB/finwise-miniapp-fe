@@ -114,7 +114,7 @@ const ResetPasswordPage: React.FC = () => {
             <Button variant="primary" type="submit" fullWidth disabled={isLoading}>
               {isLoading ? (
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
                   <span>Đang xử lý...</span>
                 </div>
               ) : (

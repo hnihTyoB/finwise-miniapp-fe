@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -10,6 +10,45 @@ import { Wallet, WalletInput } from "@/types/wallet";
 import { WalletArtwork } from "@/components/shared/WalletArtwork";
 
 const balancePattern = /^-?(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
+
+function formatBalanceInput(value: string): string {
+  if (!value || value === "-") {
+    return value;
+  }
+
+  const isNegative = value.startsWith("-");
+  const [integerPart, decimalPart] = value.replace("-", "").split(".");
+  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  return `${isNegative ? "-" : ""}${groupedInteger}${decimalPart !== undefined ? `,${decimalPart}` : ""}`;
+}
+
+function parseBalanceInput(value: string): string {
+  const trimmedValue = value.trim();
+  if (!trimmedValue) {
+    return "";
+  }
+
+  const isNegative = trimmedValue.startsWith("-");
+  const unsignedValue = trimmedValue.replace(/-/g, "");
+  let integerDisplay = unsignedValue;
+  let decimalDisplay: string | undefined;
+
+  if (unsignedValue.includes(",")) {
+    [integerDisplay, decimalDisplay] = unsignedValue.split(",", 2);
+  } else if (/^\d+\.\d{0,2}$/.test(unsignedValue)) {
+    // Also accept a decimal point when users paste values such as 1200.50.
+    const separatorIndex = unsignedValue.lastIndexOf(".");
+    integerDisplay = unsignedValue.slice(0, separatorIndex);
+    decimalDisplay = unsignedValue.slice(separatorIndex + 1);
+  }
+
+  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
+  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
+  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
+
+  return `${isNegative ? "-" : ""}${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
+}
 
 const walletFormSchema = z.object({
   name: z.string().trim().min(1, "Vui lòng nhập tên ví").max(100, "Tên ví tối đa 100 ký tự"),
@@ -52,6 +91,7 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
 }) => {
   const formId = wallet ? `edit-wallet-${wallet.id}` : "create-wallet";
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -112,7 +152,23 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
         <Input label="Tên ví *" placeholder="Ví dụ: Tiền mặt" error={errors.name?.message} disabled={isSubmitting} {...register("name")} />
 
         <div className="grid grid-cols-[1fr_96px] gap-3">
-          <Input label="Số dư *" inputMode="decimal" placeholder="0" error={errors.balance?.message} disabled={isSubmitting} {...register("balance")} />
+          <Controller
+            name="balance"
+            control={control}
+            render={({ field }) => (
+              <Input
+                {...field}
+                label="Số dư *"
+                inputMode="decimal"
+                placeholder="0"
+                error={errors.balance?.message}
+                disabled={isSubmitting}
+                className="text-right tabular-nums"
+                value={formatBalanceInput(field.value)}
+                onChange={(event) => field.onChange(parseBalanceInput(event.target.value))}
+              />
+            )}
+          />
           <Input label="Tiền tệ *" maxLength={3} placeholder="VND" error={errors.currency?.message} disabled={isSubmitting} className="uppercase" {...register("currency")} />
         </div>
 
@@ -144,7 +200,7 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
                 type="button"
                 aria-label={`Chọn màu ${color}`}
                 aria-pressed={selectedColor === color}
-                className={`h-9 w-9 rounded-full border-2 transition-all duration-200 ease-in-out ${selectedColor === color ? "scale-110 border-clay-text shadow-clay-raised" : "border-white/70"}`}
+                className={`h-9 w-9 rounded-full border-2 transition-all duration-200 ease-in-out ${selectedColor === color ? "scale-110 border-clay-text shadow-clay-raised" : "border-clay-highlight/70"}`}
                 style={{ backgroundColor: color }}
                 onClick={() => setValue("color", color, { shouldValidate: true })}
               />

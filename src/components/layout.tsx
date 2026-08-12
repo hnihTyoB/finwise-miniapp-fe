@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { getSystemInfo } from "zmp-sdk";
 import {
   AnimationRoutes,
   App,
@@ -7,12 +6,13 @@ import {
   SnackbarProvider,
   ZMPRouter,
 } from "zmp-ui";
-import { AppProps } from "zmp-ui/app";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { AuthGuard } from "@/components/shared/AuthGuard";
+import { ThemeControl } from "@/components/shared/ThemeControl";
+import { applyTheme, useThemeStore } from "@/stores/theme-store";
 
 import HomePage from "@/pages/index";
 import StyleGuidePage from "@/pages/style-guide";
@@ -51,10 +51,17 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
 };
 
 const Layout = () => {
+  const theme = useThemeStore((state) => state.theme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
   return (
-    <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
+    <App theme={theme}>
       <QueryClientProvider client={queryClient}>
         <SnackbarProvider>
+          <ThemeControl />
           <ZMPRouter>
             <AuthInitializer>
               <AnimationRoutes>
