@@ -44,7 +44,8 @@
     "wallets": "Ví của tôi",
     "walletDetail": "Chi tiết ví",
     "categories": "Quản lý danh mục",
-    "styleGuide": "Style Guide"
+    "styleGuide": "Style Guide",
+    "transactions": "Quản lý giao dịch"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -69,7 +70,16 @@
     "descriptionMax": "Mô tả tối đa 500 ký tự",
     "categoryNameRequired": "Vui lòng nhập tên danh mục",
     "categoryNameMax": "Tên danh mục tối đa 100 ký tự",
-    "colorInvalid": "Vui lòng chọn màu danh mục hợp lệ"
+    "colorInvalid": "Vui lòng chọn màu danh mục hợp lệ",
+    "transactionAmountRequired": "Vui lòng nhập số tiền giao dịch",
+    "transactionAmountInvalid": "Số tiền phải là số lớn hơn 0 và tối đa 2 chữ số thập phân",
+    "transactionWalletRequired": "Vui lòng chọn ví thực hiện giao dịch",
+    "transactionCategoryRequired": "Vui lòng chọn danh mục giao dịch",
+    "transactionDateRequired": "Vui lòng chọn ngày giao dịch",
+    "transactionDescriptionMax": "Ghi chú tối đa 500 ký tự",
+    "transactionLocationMax": "Địa điểm tối đa 200 ký tự",
+    "receiptSizeLimit": "Hóa đơn phải nhỏ hơn 5 MB",
+    "receiptTypeInvalid": "Hóa đơn chỉ chấp nhận JPEG, PNG, WebP hoặc PDF"
   },
   "auth": {
     "email": "Email",
@@ -150,7 +160,8 @@
     "wallets": "Quản lý ví",
     "categories": "Quản lý danh mục thu chi",
     "profile": "Trang cá nhân của tôi",
-    "styleGuide": "Khám phá Style Guide"
+    "styleGuide": "Khám phá Style Guide",
+    "transactions": "Quản lý giao dịch thu chi"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -506,5 +517,78 @@
   "accessibility": {
     "closeModal": "Đóng hộp thoại",
     "userAvatar": "Ảnh đại diện người dùng"
+  },
+  "transaction": {
+    "header": "Quản lý giao dịch",
+    "create": "Tạo giao dịch",
+    "edit": "Chỉnh sửa giao dịch",
+    "detail": "Chi tiết giao dịch",
+    "amount": "Số tiền",
+    "type": "Loại giao dịch",
+    "wallet": "Ví sử dụng",
+    "category": "Danh mục",
+    "date": "Ngày giao dịch",
+    "description": "Ghi chú",
+    "location": "Địa điểm",
+    "receipt": "Hóa đơn đính kèm",
+    "uploadReceipt": "Tải hóa đơn lên",
+    "changeReceipt": "Thay đổi hóa đơn",
+    "deleteReceipt": "Xóa hóa đơn",
+    "noReceipt": "Chưa có hóa đơn nào",
+    "receiptSizeHint": "Chấp nhận ảnh (JPEG, PNG, WebP) hoặc PDF dưới 5MB.",
+    "locationPlaceholder": "Ví dụ: Siêu thị, Cửa hàng tiện lợi...",
+    "descriptionPlaceholder": "Nhập ghi chú chi tiết...",
+    "amountPlaceholder": "Nhập số tiền...",
+    "selectWallet": "Chọn ví...",
+    "selectCategory": "Chọn danh mục...",
+    "filterTitle": "Bộ lọc nâng cao",
+    "filterSearchPlaceholder": "Tìm theo ghi chú, địa điểm, ví, danh mục...",
+    "filterWallet": "Lọc theo ví",
+    "filterCategory": "Lọc theo danh mục",
+    "filterType": "Lọc theo loại",
+    "filterMinAmount": "Số tiền tối thiểu",
+    "filterMaxAmount": "Số tiền tối đa",
+    "filterDateFrom": "Từ ngày",
+    "filterDateTo": "Đến ngày",
+    "allTypes": "Tất cả các loại",
+    "allWallets": "Tất cả các ví",
+    "allCategories": "Tất cả danh mục",
+    "sortBy": "Sắp xếp theo",
+    "resetFilters": "Đặt lại",
+    "clearFilters": "Xóa bộ lọc",
+    "sortOptions": {
+      "dateDesc": "Ngày giao dịch (Mới nhất)",
+      "dateAsc": "Ngày giao dịch (Cũ nhất)",
+      "amountDesc": "Số tiền (Lớn nhất)",
+      "amountAsc": "Số tiền (Nhỏ nhất)",
+      "createdAtDesc": "Mới tạo gần đây"
+    },
+    "summary": {
+      "title": "Báo cáo trang này",
+      "income": "Tổng thu",
+      "expense": "Tổng chi",
+      "net": "Thu nhập ròng"
+    },
+    "empty": "Không tìm thấy giao dịch phù hợp",
+    "emptyHint": "Hãy tạo giao dịch đầu tiên hoặc thử thay đổi điều kiện lọc của bạn.",
+    "loading": "Đang tải danh sách giao dịch...",
+    "loadFailed": "Tải giao dịch thất bại",
+    "createSuccess": "Tạo giao dịch thành công! 🎉",
+    "createFailed": "Không thể tạo giao dịch. Vui lòng thử lại.",
+    "updateSuccess": "Cập nhật giao dịch thành công! 🎉",
+    "updateFailed": "Không thể cập nhật giao dịch. Vui lòng thử lại.",
+    "deleteSuccess": "Xóa giao dịch thành công!",
+    "deleteFailed": "Không thể xóa giao dịch. Vui lòng thử lại.",
+    "deleteTitle": "Xóa giao dịch?",
+    "deleteConfirm": "Xác nhận xóa",
+    "deleteDescription": "Bạn có chắc chắn muốn xóa giao dịch này? Số dư ví sẽ được cập nhật tự động bằng cách hoàn tác số tiền giao dịch này.",
+    "receiptUploadSuccess": "Đã tải hóa đơn lên thành công!",
+    "receiptUploadFailed": "Tải hóa đơn lên thất bại.",
+    "receiptDeleteSuccess": "Đã xóa hóa đơn thành công!",
+    "receiptDeleteFailed": "Xóa hóa đơn thất bại.",
+    "typeIncome": "Thu nhập (+)",
+    "typeExpense": "Chi tiêu (-)",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua"
   }
 }
