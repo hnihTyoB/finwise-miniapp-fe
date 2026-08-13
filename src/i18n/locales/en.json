@@ -44,7 +44,8 @@
     "wallets": "My Wallets",
     "walletDetail": "Wallet Details",
     "categories": "Categories",
-    "styleGuide": "Style Guide"
+    "styleGuide": "Style Guide",
+    "transactions": "Transactions"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -69,7 +70,16 @@
     "descriptionMax": "Description cannot exceed 500 characters",
     "categoryNameRequired": "Enter a category name",
     "categoryNameMax": "Category name cannot exceed 100 characters",
-    "colorInvalid": "Choose a valid category color"
+    "colorInvalid": "Choose a valid category color",
+    "transactionAmountRequired": "Please enter the transaction amount",
+    "transactionAmountInvalid": "Amount must be a positive number with at most 2 decimal places",
+    "transactionWalletRequired": "Please select a wallet for this transaction",
+    "transactionCategoryRequired": "Please select a category for this transaction",
+    "transactionDateRequired": "Please select a transaction date",
+    "transactionDescriptionMax": "Description must not exceed 500 characters",
+    "transactionLocationMax": "Location must not exceed 200 characters",
+    "receiptSizeLimit": "Receipt file must be smaller than 5 MB",
+    "receiptTypeInvalid": "Receipt must be JPEG, PNG, WebP, or PDF"
   },
   "auth": {
     "email": "Email",
@@ -150,7 +160,8 @@
     "wallets": "Manage wallets",
     "categories": "Manage categories",
     "profile": "My profile",
-    "styleGuide": "Explore Style Guide"
+    "styleGuide": "Explore Style Guide",
+    "transactions": "Manage transactions"
   },
   "profile": {
     "header": "Account",
@@ -497,5 +508,78 @@
   "accessibility": {
     "closeModal": "Close dialog",
     "userAvatar": "User profile picture"
+  },
+  "transaction": {
+    "header": "Transaction Management",
+    "create": "Create transaction",
+    "edit": "Edit transaction",
+    "detail": "Transaction Details",
+    "amount": "Amount",
+    "type": "Transaction Type",
+    "wallet": "Wallet",
+    "category": "Category",
+    "date": "Transaction Date",
+    "description": "Description",
+    "location": "Location",
+    "receipt": "Attached Receipt",
+    "uploadReceipt": "Upload receipt",
+    "changeReceipt": "Change receipt",
+    "deleteReceipt": "Delete receipt",
+    "noReceipt": "No receipt attached",
+    "receiptSizeHint": "JPEG, PNG, WebP or PDF under 5MB are accepted.",
+    "locationPlaceholder": "E.g., Supermarket, Restaurant...",
+    "descriptionPlaceholder": "Enter detailed description...",
+    "amountPlaceholder": "Enter amount...",
+    "selectWallet": "Select wallet...",
+    "selectCategory": "Select category...",
+    "filterTitle": "Advanced Filters",
+    "filterSearchPlaceholder": "Search by note, location, wallet, category...",
+    "filterWallet": "Filter by wallet",
+    "filterCategory": "Filter by category",
+    "filterType": "Filter by type",
+    "filterMinAmount": "Min amount",
+    "filterMaxAmount": "Max amount",
+    "filterDateFrom": "Date from",
+    "filterDateTo": "Date to",
+    "allTypes": "All types",
+    "allWallets": "All wallets",
+    "allCategories": "All categories",
+    "sortBy": "Sort by",
+    "resetFilters": "Reset",
+    "clearFilters": "Clear Filters",
+    "sortOptions": {
+      "dateDesc": "Transaction Date (Newest)",
+      "dateAsc": "Transaction Date (Oldest)",
+      "amountDesc": "Amount (Highest)",
+      "amountAsc": "Amount (Lowest)",
+      "createdAtDesc": "Recently Created"
+    },
+    "summary": {
+      "title": "Page Summary",
+      "income": "Total Income",
+      "expense": "Total Expense",
+      "net": "Net Cashflow"
+    },
+    "empty": "No transactions found",
+    "emptyHint": "Create your first transaction or try adjusting your active filters.",
+    "loading": "Loading transactions...",
+    "loadFailed": "Failed to load transactions",
+    "createSuccess": "Transaction created successfully! 🎉",
+    "createFailed": "Failed to create transaction. Please try again.",
+    "updateSuccess": "Transaction updated successfully! 🎉",
+    "updateFailed": "Failed to update transaction. Please try again.",
+    "deleteSuccess": "Transaction deleted successfully!",
+    "deleteFailed": "Failed to delete transaction. Please try again.",
+    "deleteTitle": "Delete transaction?",
+    "deleteConfirm": "Confirm Delete",
+    "deleteDescription": "Are you sure you want to delete this transaction? The wallet balance will be adjusted automatically by reversing this transaction's amount.",
+    "receiptUploadSuccess": "Receipt uploaded successfully!",
+    "receiptUploadFailed": "Failed to upload receipt.",
+    "receiptDeleteSuccess": "Receipt deleted successfully!",
+    "receiptDeleteFailed": "Failed to delete receipt.",
+    "typeIncome": "Income (+)",
+    "typeExpense": "Expense (-)",
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

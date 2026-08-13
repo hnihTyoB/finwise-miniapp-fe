@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Page, Header } from "zmp-ui";
+import { Page, Header, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -28,6 +28,7 @@ import {
 import { useI18n } from "@/i18n";
 
 const StyleGuidePage: React.FC = () => {
+  const navigate = useNavigate();
   const { t } = useI18n();
   // State for interactive tab component
   const [activeTab, setActiveTab] = useState("tab-1");
@@ -52,7 +53,7 @@ const StyleGuidePage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("styleGuide.header")} showBackIcon={false} />
+      <Header title={t("styleGuide.header")} showBackIcon={true} onBackClick={() => navigate("/")} />
       
       {/* Load SVG Gradients for Claymorphism Icons */}
       <IconGradients />

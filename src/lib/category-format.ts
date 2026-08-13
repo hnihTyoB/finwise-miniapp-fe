@@ -18,10 +18,14 @@ const SYSTEM_CATEGORY_NAME_KEYS: Readonly<Record<string, string>> = {
 };
 
 export function getCategoryDisplayName(
-  category: Pick<Category, "isSystem" | "name">,
+  category: { isSystem?: boolean; name: string },
   t: TranslationFunction,
 ): string {
-  if (!category.isSystem) return category.name;
+  const isSystemCategory =
+    category.isSystem ||
+    (category.isSystem === undefined && category.name in SYSTEM_CATEGORY_NAME_KEYS);
+
+  if (!isSystemCategory) return category.name;
 
   const translationKey = SYSTEM_CATEGORY_NAME_KEYS[category.name];
   return translationKey ? t(translationKey) : category.name;
