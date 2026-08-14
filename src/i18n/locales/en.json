@@ -45,7 +45,8 @@
     "walletDetail": "Wallet Details",
     "categories": "Categories",
     "styleGuide": "Style Guide",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "transfers": "Transfers"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -79,7 +80,16 @@
     "transactionDescriptionMax": "Description must not exceed 500 characters",
     "transactionLocationMax": "Location must not exceed 200 characters",
     "receiptSizeLimit": "Receipt file must be smaller than 5 MB",
-    "receiptTypeInvalid": "Receipt must be JPEG, PNG, WebP, or PDF"
+    "receiptTypeInvalid": "Receipt must be JPEG, PNG, WebP, or PDF",
+    "transferSourceRequired": "Please select a source wallet",
+    "transferDestinationRequired": "Please select a destination wallet",
+    "transferAmountRequired": "Please enter the transfer amount",
+    "transferAmountInvalid": "Amount must be greater than zero with at most 2 decimal places",
+    "transferNoteMax": "Note must not exceed 500 characters",
+    "transferDateRequired": "Please select the transfer date and time",
+    "transferWalletsDifferent": "Source and destination wallets must be different",
+    "transferInsufficientBalance": "The source wallet does not have enough balance",
+    "transferCurrencyMismatch": "Source and destination wallets must use the same currency"
   },
   "auth": {
     "email": "Email",
@@ -161,7 +171,8 @@
     "categories": "Manage categories",
     "profile": "My profile",
     "styleGuide": "Explore Style Guide",
-    "transactions": "Manage transactions"
+    "transactions": "Manage transactions",
+    "transfers": "Transfer between wallets"
   },
   "profile": {
     "header": "Account",
@@ -581,5 +592,65 @@
     "typeExpense": "Expense (-)",
     "today": "Today",
     "yesterday": "Yesterday"
+  },
+  "transfer": {
+    "header": "Transfer Management",
+    "create": "New transfer",
+    "createShort": "Transfer",
+    "review": "Review transfer",
+    "sourceWallet": "Source wallet",
+    "destinationWallet": "Destination wallet",
+    "selectSource": "Select source wallet...",
+    "selectDestination": "Select destination wallet...",
+    "swapWallets": "Swap source and destination wallets",
+    "amount": "Amount",
+    "amountPlaceholder": "Enter amount...",
+    "availableBalance": "Available balance",
+    "currencyNotice": "Transfers between {{source}} and {{destination}} are not supported. Choose wallets with the same currency.",
+    "transferredAt": "Transfer date and time",
+    "note": "Note",
+    "notePlaceholder": "For example: Move money to savings...",
+    "noNote": "No note",
+    "confirmTitle": "Confirm transfer",
+    "backToEdit": "Back to edit",
+    "confirmAction": "Confirm transfer",
+    "transferring": "Transferring...",
+    "confirmBalanceNotice": "The source and destination wallet balances will be updated by the backend after confirmation.",
+    "createSuccess": "Transfer completed successfully!",
+    "createFailed": "Could not complete the transfer. Please check the balance and try again.",
+    "deleteTitle": "Delete transfer?",
+    "deleteConfirm": "Confirm delete",
+    "deleteDescription": "Deleting this transfer will ask the backend to reverse its balance changes for both wallets.",
+    "deleteSuccess": "Transfer deleted and wallet balances synchronized.",
+    "deleteFailed": "Could not delete the transfer. Please try again.",
+    "deleteAria": "Delete transfer from {{source}} to {{destination}}",
+    "searchLabel": "Search transfer history",
+    "searchPlaceholder": "Search by note or wallet name...",
+    "filterTitle": "Filters",
+    "filterWallet": "Related wallet",
+    "allWallets": "All wallets",
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "sortBy": "Sort by",
+    "resetFilters": "Reset",
+    "clearFilters": "Clear filters",
+    "sortOptions": {
+      "dateDesc": "Transfer date (Newest)",
+      "dateAsc": "Transfer date (Oldest)",
+      "amountDesc": "Amount (Highest)",
+      "amountAsc": "Amount (Lowest)",
+      "createdDesc": "Recently created"
+    },
+    "syncing": "Syncing...",
+    "loading": "Loading transfer history...",
+    "loadFailed": "Failed to load transfer history",
+    "connectionFailed": "Could not connect to the transfer service.",
+    "empty": "No transfers found",
+    "emptyHint": "Transfer money between two wallets to see the history here.",
+    "emptyFilteredHint": "Try changing or clearing the current search and filters.",
+    "walletLoadFailed": "Could not load wallet balances",
+    "needTwoWallets": "You need at least two active wallets to make a transfer.",
+    "needTwoWalletsAction": "Create at least two active wallets before making a transfer. Tap to manage wallets.",
+    "paginationLabel": "Transfer history pagination"
   }
 }
