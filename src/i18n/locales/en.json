@@ -491,6 +491,8 @@
     "progress": "8. Progress Bar",
     "progressHint": "Use for budgets and saving goals. Adjust the slider to preview updates.",
     "adjustProgress": "Adjust progress:",
+    "decreaseProgress": "Decrease progress",
+    "increaseProgress": "Increase progress",
     "defaultBudget": "Primary (Default budget):",
     "saving": "Income (Savings):",
     "spent": "Expense (Spent):",

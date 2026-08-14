@@ -500,6 +500,8 @@
     "progress": "8. Thanh tiến độ",
     "progressHint": "Dùng cho quản lý ngân sách & mục tiêu tiết kiệm. Điều chỉnh thanh trượt để xem cập nhật trực quan.",
     "adjustProgress": "Chỉnh tiến độ:",
+    "decreaseProgress": "Giảm tiến độ",
+    "increaseProgress": "Tăng tiến độ",
     "defaultBudget": "Chính (Ngân sách mặc định):",
     "saving": "Thu nhập (Tiết kiệm):",
     "spent": "Chi tiêu (Đã chi):",
