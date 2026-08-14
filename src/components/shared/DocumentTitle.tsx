@@ -19,6 +19,8 @@ const PAGE_TITLES: ReadonlyArray<{
   { matches: (pathname) => pathname === "/categories", key: "document.categories" },
   { matches: (pathname) => pathname === "/transactions", key: "document.transactions" },
   { matches: (pathname) => pathname === "/transfers", key: "document.transfers" },
+  { matches: (pathname) => pathname === "/budgets", key: "document.budgets" },
+  { matches: (pathname) => pathname.startsWith("/budgets/"), key: "document.budgetDetail" },
   { matches: (pathname) => pathname === "/style-guide", key: "document.styleGuide" },
 ];
 

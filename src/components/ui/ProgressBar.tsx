@@ -11,11 +11,12 @@ export interface ProgressBarProps {
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   value,
   type = "primary",
-  height = "h-4.5",
+  height = "h-4",
   className = "",
 }) => {
-  // Cap value between 0 and 100
-  const percentage = Math.max(0, Math.min(100, value));
+  // Keep malformed API values from producing an invalid inline width.
+  const normalizedValue = Number.isFinite(value) ? value : 0;
+  const percentage = Math.max(0, Math.min(100, normalizedValue));
 
   // Gradient styles corresponding to semantic types
   const gradientStyles = {
@@ -29,6 +30,10 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   return (
     <div className={`w-full flex flex-col gap-1.5 ${className}`}>
       <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage}
         className={`
           w-full bg-clay-bg rounded-full shadow-clay-pressed overflow-hidden p-0.5 border border-clay-text/5
           ${height}
