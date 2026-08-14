@@ -28,6 +28,7 @@ import WalletsPage from "@/pages/wallets/index";
 import WalletDetailPage from "@/pages/wallets/detail";
 import CategoriesPage from "@/pages/categories/index";
 import TransactionsPage from "@/pages/transactions/index";
+import TransfersPage from "@/pages/transfers/index";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -90,6 +91,7 @@ const Layout = () => {
                   <Route path="/wallets/:id" element={<AuthGuard><WalletDetailPage /></AuthGuard>}></Route>
                   <Route path="/categories" element={<AuthGuard><CategoriesPage /></AuthGuard>}></Route>
                   <Route path="/transactions" element={<AuthGuard><TransactionsPage /></AuthGuard>}></Route>
+                  <Route path="/transfers" element={<AuthGuard><TransfersPage /></AuthGuard>}></Route>
                   <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
                 </AnimationRoutes>
               </AuthInitializer>

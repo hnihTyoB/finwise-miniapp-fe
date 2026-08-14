@@ -45,7 +45,8 @@
     "walletDetail": "Chi tiết ví",
     "categories": "Quản lý danh mục",
     "styleGuide": "Style Guide",
-    "transactions": "Quản lý giao dịch"
+    "transactions": "Quản lý giao dịch",
+    "transfers": "Quản lý chuyển tiền"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -79,7 +80,16 @@
     "transactionDescriptionMax": "Ghi chú tối đa 500 ký tự",
     "transactionLocationMax": "Địa điểm tối đa 200 ký tự",
     "receiptSizeLimit": "Hóa đơn phải nhỏ hơn 5 MB",
-    "receiptTypeInvalid": "Hóa đơn chỉ chấp nhận JPEG, PNG, WebP hoặc PDF"
+    "receiptTypeInvalid": "Hóa đơn chỉ chấp nhận JPEG, PNG, WebP hoặc PDF",
+    "transferSourceRequired": "Vui lòng chọn ví nguồn",
+    "transferDestinationRequired": "Vui lòng chọn ví đích",
+    "transferAmountRequired": "Vui lòng nhập số tiền chuyển",
+    "transferAmountInvalid": "Số tiền phải lớn hơn 0 và có tối đa 2 chữ số thập phân",
+    "transferNoteMax": "Ghi chú tối đa 500 ký tự",
+    "transferDateRequired": "Vui lòng chọn ngày giờ chuyển tiền",
+    "transferWalletsDifferent": "Ví nguồn và ví đích phải khác nhau",
+    "transferInsufficientBalance": "Số dư ví nguồn không đủ để thực hiện giao dịch",
+    "transferCurrencyMismatch": "Ví nguồn và ví đích phải sử dụng cùng loại tiền tệ"
   },
   "auth": {
     "email": "Email",
@@ -161,7 +171,8 @@
     "categories": "Quản lý danh mục thu chi",
     "profile": "Trang cá nhân của tôi",
     "styleGuide": "Khám phá Style Guide",
-    "transactions": "Quản lý giao dịch thu chi"
+    "transactions": "Quản lý giao dịch thu chi",
+    "transfers": "Chuyển tiền giữa các ví"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -590,5 +601,65 @@
     "typeExpense": "Chi tiêu (-)",
     "today": "Hôm nay",
     "yesterday": "Hôm qua"
+  },
+  "transfer": {
+    "header": "Quản lý chuyển tiền",
+    "create": "Tạo lệnh chuyển tiền",
+    "createShort": "Chuyển tiền",
+    "review": "Kiểm tra thông tin",
+    "sourceWallet": "Ví nguồn",
+    "destinationWallet": "Ví đích",
+    "selectSource": "Chọn ví nguồn...",
+    "selectDestination": "Chọn ví đích...",
+    "swapWallets": "Đổi vị trí ví nguồn và ví đích",
+    "amount": "Số tiền",
+    "amountPlaceholder": "Nhập số tiền...",
+    "availableBalance": "Số dư khả dụng",
+    "currencyNotice": "Chưa hỗ trợ chuyển từ {{source}} sang {{destination}}. Hãy chọn hai ví cùng loại tiền tệ.",
+    "transferredAt": "Thời gian chuyển tiền",
+    "note": "Ghi chú",
+    "notePlaceholder": "Ví dụ: Chuyển sang ví tiết kiệm...",
+    "noNote": "Không có ghi chú",
+    "confirmTitle": "Xác nhận chuyển tiền",
+    "backToEdit": "Quay lại chỉnh sửa",
+    "confirmAction": "Xác nhận chuyển",
+    "transferring": "Đang chuyển tiền...",
+    "confirmBalanceNotice": "Số dư ví nguồn và ví đích sẽ được Backend cập nhật sau khi xác nhận.",
+    "createSuccess": "Chuyển tiền thành công!",
+    "createFailed": "Không thể chuyển tiền. Vui lòng kiểm tra số dư và thử lại.",
+    "deleteTitle": "Xóa giao dịch chuyển tiền?",
+    "deleteConfirm": "Xác nhận xóa",
+    "deleteDescription": "Khi xóa, Backend sẽ hoàn tác thay đổi số dư của cả hai ví từ giao dịch chuyển tiền này.",
+    "deleteSuccess": "Đã xóa giao dịch và đồng bộ lại số dư ví.",
+    "deleteFailed": "Không thể xóa giao dịch chuyển tiền. Vui lòng thử lại.",
+    "deleteAria": "Xóa giao dịch chuyển từ {{source}} đến {{destination}}",
+    "searchLabel": "Tìm kiếm lịch sử chuyển tiền",
+    "searchPlaceholder": "Tìm theo ghi chú hoặc tên ví...",
+    "filterTitle": "Bộ lọc",
+    "filterWallet": "Ví liên quan",
+    "allWallets": "Tất cả các ví",
+    "dateFrom": "Từ ngày",
+    "dateTo": "Đến ngày",
+    "sortBy": "Sắp xếp theo",
+    "resetFilters": "Đặt lại",
+    "clearFilters": "Xóa bộ lọc",
+    "sortOptions": {
+      "dateDesc": "Thời gian chuyển (Mới nhất)",
+      "dateAsc": "Thời gian chuyển (Cũ nhất)",
+      "amountDesc": "Số tiền (Lớn nhất)",
+      "amountAsc": "Số tiền (Nhỏ nhất)",
+      "createdDesc": "Mới tạo gần đây"
+    },
+    "syncing": "Đang đồng bộ...",
+    "loading": "Đang tải lịch sử chuyển tiền...",
+    "loadFailed": "Tải lịch sử chuyển tiền thất bại",
+    "connectionFailed": "Không thể kết nối dịch vụ chuyển tiền.",
+    "empty": "Không tìm thấy giao dịch chuyển tiền",
+    "emptyHint": "Hãy chuyển tiền giữa hai ví để xem lịch sử tại đây.",
+    "emptyFilteredHint": "Thử thay đổi hoặc xóa điều kiện tìm kiếm và bộ lọc hiện tại.",
+    "walletLoadFailed": "Không thể tải số dư ví",
+    "needTwoWallets": "Bạn cần ít nhất hai ví đang hoạt động để chuyển tiền.",
+    "needTwoWalletsAction": "Tạo ít nhất hai ví đang hoạt động trước khi chuyển tiền. Chạm để quản lý ví.",
+    "paginationLabel": "Phân trang lịch sử chuyển tiền"
   }
 }
