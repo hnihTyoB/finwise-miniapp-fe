@@ -344,26 +344,28 @@ const ProfilePage: React.FC = () => {
       <div className="flex flex-col gap-6 mt-4 pb-20">
         {/* User Card Header */}
         <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/50">
-          <button
-            type="button"
-            aria-label={t("profile.editAvatar")}
-            onClick={openAvatarEditor}
-            className="group relative rounded-full transition-all duration-200 ease-in-out focus:outline-none focus:ring-4 focus:ring-clay-primary/25 active:scale-95"
-          >
-            <Avatar
-              size="lg"
-              src={currentAvatarUrl || ""}
-              positionX={user?.avatarPositionX}
-              positionY={user?.avatarPositionY}
-              className="border-clay-primary shadow-clay-hover"
-            />
-            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-clay-highlight bg-clay-primary text-clay-on-primary shadow-clay-raised transition-all duration-200 ease-in-out group-active:shadow-clay-pressed">
+          <div className="relative h-20 w-20 flex-none">
+            <button
+              type="button"
+              aria-label={t("profile.editAvatar")}
+              onClick={openAvatarEditor}
+              className="flex h-20 w-20 items-center justify-center rounded-full p-0 leading-none transition-all duration-200 ease-in-out focus:outline-none focus:ring-4 focus:ring-clay-primary/25 active:scale-95"
+            >
+              <Avatar
+                size="lg"
+                src={currentAvatarUrl || ""}
+                positionX={user?.avatarPositionX}
+                positionY={user?.avatarPositionY}
+                className="pointer-events-none border-clay-primary shadow-clay-hover"
+              />
+            </button>
+            <span className="pointer-events-none absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-clay-highlight bg-clay-primary text-clay-on-primary shadow-clay-raised transition-all duration-200 ease-in-out">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 4 20 9.5 9 20H4v-5Z" />
                 <path d="m12.5 6 5.5 5.5" />
               </svg>
             </span>
-          </button>
+          </div>
           <div className="flex-1 min-w-0">
             <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || t("profile.notSet")}</h2>
             <p className="clay-caption truncate">{user?.email}</p>

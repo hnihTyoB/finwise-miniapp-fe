@@ -37,6 +37,7 @@ export function applyTheme(theme: ThemeMode): void {
 
   document.documentElement.dataset.theme = theme;
   document.documentElement.setAttribute("zaui-theme", theme);
+  document.body?.setAttribute("zaui-theme", theme);
   document.documentElement.style.colorScheme = theme;
 
   const themeColor = theme === "dark" ? "#181726" : "#F3F0FA";

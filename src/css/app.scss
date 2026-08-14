@@ -170,6 +170,69 @@ body {
   color: rgb(var(--color-clay-text-muted));
 }
 
+/* Native range control aligned with the shared Claymorphism tokens. */
+.clay-slider {
+  height: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border: 1px solid rgb(var(--color-clay-text) / 0.05);
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--color-clay-primary)) 0 var(--clay-slider-progress),
+    rgb(var(--color-clay-bg)) var(--clay-slider-progress) 100%
+  );
+  box-shadow: var(--shadow-clay-pressed);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider:focus {
+  outline: none;
+}
+
+.clay-slider:focus-visible {
+  outline: 2px solid rgb(var(--color-clay-primary) / 0.55);
+  outline-offset: 4px;
+}
+
+.clay-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.clay-slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 3px solid rgb(var(--color-clay-highlight));
+  border-radius: 9999px;
+  background: rgb(var(--color-clay-primary));
+  box-shadow: var(--shadow-clay-raised);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgb(var(--color-clay-highlight));
+  border-radius: 9999px;
+  background: rgb(var(--color-clay-primary));
+  box-shadow: var(--shadow-clay-raised);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider:active::-webkit-slider-thumb {
+  box-shadow: var(--shadow-clay-pressed);
+  transform: scale(0.94);
+}
+
+.clay-slider:active::-moz-range-thumb {
+  box-shadow: var(--shadow-clay-pressed);
+  transform: scale(0.94);
+}
+
 /* Custom scrollbars inside Claymorphism components */
 ::-webkit-scrollbar {
   width: 6px;
@@ -197,8 +260,10 @@ body {
 }
 
 .zaui-header .zaui-header-title,
-.zaui-header .zaui-header-back-icon {
+.zaui-header .zaui-header-back-btn,
+.zaui-header .zaui-header-back-btn .zaui-icon {
   color: rgb(var(--color-clay-text));
+  transition: color 200ms ease-in-out;
 }
 
 /* Keep app controls clear of Zalo's native `right-buttons` area. */

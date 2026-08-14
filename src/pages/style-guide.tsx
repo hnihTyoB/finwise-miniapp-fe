@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
 import { Tabs } from "@/components/ui/Tabs";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { Slider } from "@/components/ui/Slider";
 import {
   IconGradients,
   HomeIcon,
@@ -27,9 +28,55 @@ import {
 } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 
+function getNumberSeparators(locale: string): { group: string; decimal: string } {
+  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
+  return {
+    group: parts.find((part) => part.type === "group")?.value || ",",
+    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
+  };
+}
+
+function formatAmountInput(value: string, locale: string): string {
+  if (!value) return "";
+
+  const [integerPart, decimalPart] = value.split(".");
+  const { group, decimal } = getNumberSeparators(locale);
+  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
+
+  return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
+}
+
+function parseAmountInput(value: string, locale: string): string {
+  const trimmedValue = value.trim();
+  if (!trimmedValue) return "";
+
+  const { group, decimal } = getNumberSeparators(locale);
+  let integerDisplay = trimmedValue;
+  let decimalDisplay: string | undefined;
+
+  if (trimmedValue.includes(decimal)) {
+    const localeNormalized = trimmedValue.split(group).join("");
+    [integerDisplay, decimalDisplay] = localeNormalized.split(decimal, 2);
+  } else if (/^\d+[.,]\d{0,2}$/.test(trimmedValue)) {
+    const separatorIndex = Math.max(trimmedValue.lastIndexOf("."), trimmedValue.lastIndexOf(","));
+    integerDisplay = trimmedValue.slice(0, separatorIndex);
+    decimalDisplay = trimmedValue.slice(separatorIndex + 1);
+  } else {
+    integerDisplay = trimmedValue.split(group).join("");
+  }
+
+  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
+  if (!integerDigits && decimalDisplay === undefined) return "";
+
+  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
+  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
+
+  return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
+}
+
 const StyleGuidePage: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, intlLocale } = useI18n();
   // State for interactive tab component
   const [activeTab, setActiveTab] = useState("tab-1");
   const tabItems = [
@@ -43,6 +90,10 @@ const StyleGuidePage: React.FC = () => {
 
   // State for interactive progress bar values
   const [progressVal, setProgressVal] = useState(65);
+
+  // Normalized amount values; formatting follows the active locale.
+  const [amountValue, setAmountValue] = useState("");
+  const [modalAmountValue, setModalAmountValue] = useState("");
 
   // Options for select component
   const selectOptions = [
@@ -176,7 +227,10 @@ const StyleGuidePage: React.FC = () => {
             <Input
               label={t("styleGuide.amount")}
               placeholder={t("styleGuide.amountPlaceholder")}
-              type="number"
+              inputMode="decimal"
+              className="text-right font-semibold tabular-nums"
+              value={formatAmountInput(amountValue, intlLocale)}
+              onChange={(event) => setAmountValue(parseAmountInput(event.target.value, intlLocale))}
             />
             
             {/* TextInput with error */}
@@ -282,17 +336,29 @@ const StyleGuidePage: React.FC = () => {
           
           <div className="flex flex-col gap-4">
             {/* Interactive Control */}
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-xs font-semibold text-clay-text">{t("styleGuide.adjustProgress")}</span>
-              <input
-                type="range"
-                min="0"
-                max="100"
+            <div className="mb-2 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3 px-1">
+                <label htmlFor="style-guide-progress" className="text-xs font-semibold text-clay-text">
+                  {t("styleGuide.adjustProgress")}
+                </label>
+                <output
+                  htmlFor="style-guide-progress"
+                  className="w-12 text-right font-baloo text-base font-bold tabular-nums text-clay-primary"
+                >
+                  {progressVal}%
+                </output>
+              </div>
+              <Slider
+                id="style-guide-progress"
+                min={0}
+                max={100}
+                step={5}
                 value={progressVal}
-                onChange={(e) => setProgressVal(Number(e.target.value))}
-                className="w-full accent-clay-primary"
+                decreaseLabel={t("styleGuide.decreaseProgress")}
+                increaseLabel={t("styleGuide.increaseProgress")}
+                onValueChange={setProgressVal}
+                aria-valuetext={`${progressVal}%`}
               />
-              <span className="text-sm font-bold text-clay-primary w-10 text-right">{progressVal}%</span>
             </div>
 
             {/* Variations */}
@@ -342,7 +408,14 @@ const StyleGuidePage: React.FC = () => {
                 {t("styleGuide.modalHint")}
               </p>
               <Input label={t("styleGuide.transactionName")} placeholder={t("styleGuide.namePlaceholder")} />
-              <Input label={t("styleGuide.amount")} type="number" placeholder="0" />
+              <Input
+                label={t("styleGuide.amount")}
+                inputMode="decimal"
+                placeholder={t("styleGuide.amountPlaceholder")}
+                className="text-right font-semibold tabular-nums"
+                value={formatAmountInput(modalAmountValue, intlLocale)}
+                onChange={(event) => setModalAmountValue(parseAmountInput(event.target.value, intlLocale))}
+              />
             </div>
           </Modal>
         </Card>

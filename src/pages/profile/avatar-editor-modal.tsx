@@ -2,6 +2,7 @@ import React, { PointerEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Slider } from "@/components/ui/Slider";
 import { useI18n } from "@/i18n";
 
 export interface AvatarPosition {
@@ -67,64 +68,50 @@ const AvatarAdjustmentControl: React.FC<AvatarAdjustmentControlProps> = ({
   const { t } = useI18n();
 
   return (
-  <div
-    className={`grid w-full grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 transition-all duration-200 ease-in-out ${locked ? "opacity-55" : ""}`}
-    title={locked ? lockedMessage : undefined}
-  >
-    <label htmlFor={id} className="flex items-center gap-1 font-nunito text-sm font-bold text-clay-text">
-      {label}
-      {locked && (
-        <svg
-          aria-label={t("avatarEditor.locked")}
-          viewBox="0 0 24 24"
-          className="h-3.5 w-3.5 text-clay-text-muted"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <div
+      className={`flex w-full flex-col gap-2 transition-all duration-200 ease-in-out ${locked ? "opacity-55" : ""}`}
+      title={locked ? lockedMessage : undefined}
+    >
+      <div className="flex items-center justify-between gap-3 px-1">
+        <label htmlFor={id} className="flex items-center gap-1 font-nunito text-sm font-bold text-clay-text">
+          {label}
+          {locked && (
+            <svg
+              aria-label={t("avatarEditor.locked")}
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5 text-clay-text-muted"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="5" y="10" width="14" height="10" rx="3" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+          )}
+        </label>
+        <output
+          htmlFor={id}
+          className="w-12 text-right font-baloo text-base font-bold tabular-nums text-clay-primary"
         >
-          <rect x="5" y="10" width="14" height="10" rx="3" />
-          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-        </svg>
-      )}
-    </label>
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        aria-label={decreaseLabel}
-        disabled={disabled || value <= min}
-        onClick={() => onChange(Math.max(min, value - buttonStep))}
-        className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-clay-surface font-baloo text-lg font-bold text-clay-primary shadow-clay-raised transition-all duration-200 ease-in-out active:shadow-clay-pressed disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-      >
-        −
-      </button>
-      <input
+          {displayValue}
+        </output>
+      </div>
+      <Slider
         id={id}
-        aria-label={label}
-        type="range"
         min={min}
         max={max}
         step={sliderStep}
+        buttonStep={buttonStep}
         value={value}
         disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="min-w-0 flex-1 cursor-pointer accent-clay-primary disabled:cursor-not-allowed disabled:opacity-50"
+        decreaseLabel={decreaseLabel}
+        increaseLabel={increaseLabel}
+        onValueChange={onChange}
+        aria-valuetext={displayValue}
       />
-      <button
-        type="button"
-        aria-label={increaseLabel}
-        disabled={disabled || value >= max}
-        onClick={() => onChange(Math.min(max, value + buttonStep))}
-        className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-clay-surface font-baloo text-lg font-bold text-clay-primary shadow-clay-raised transition-all duration-200 ease-in-out active:shadow-clay-pressed disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-      >
-        +
-      </button>
     </div>
-    <span className="text-right font-nunito text-xs font-bold text-clay-text-muted">
-      {displayValue}
-    </span>
-  </div>
   );
 };
 
