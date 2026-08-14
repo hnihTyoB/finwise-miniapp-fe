@@ -23,6 +23,7 @@ const PAGE_TITLES: ReadonlyArray<{
   { matches: (pathname) => pathname.startsWith("/budgets/"), key: "document.budgetDetail" },
   { matches: (pathname) => pathname === "/saving-goals", key: "document.savingGoals" },
   { matches: (pathname) => pathname.startsWith("/saving-goals/"), key: "document.savingGoalDetail" },
+  { matches: (pathname) => pathname === "/reports", key: "document.reports" },
   { matches: (pathname) => pathname === "/style-guide", key: "document.styleGuide" },
 ];
 

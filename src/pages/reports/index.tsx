@@ -1,0 +1,247 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Header, Page, useNavigate } from "zmp-ui";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { IconGradients, ReportIcon } from "@/components/ui/icons";
+import {
+  useBudgetPerformanceReport,
+  useCashFlowReport,
+  useReportOverview,
+  useSpendingReport,
+} from "@/hooks/use-reports";
+import { useWalletSearch } from "@/hooks/use-wallets";
+import { useI18n } from "@/i18n";
+import { ReportPeriodPreset, ReportQuery } from "@/types/report";
+import { AIInsightsPreview } from "./components/AIInsightsPreview";
+import { BudgetAnalytics } from "./components/BudgetAnalytics";
+import { CashFlowChart } from "./components/CashFlowChart";
+import { CategoryDistribution } from "./components/CategoryDistribution";
+import { OverviewMetrics } from "./components/OverviewMetrics";
+import { ReportFilters } from "./components/ReportFilters";
+import { ReportEmptyState, ReportErrorState, ReportSectionSkeleton } from "./components/ReportState";
+import { SavingGoalsAnalytics } from "./components/SavingGoalsAnalytics";
+
+function localDateValue(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+function initialCustomDates(): { from: string; to: string } {
+  const now = new Date();
+  return {
+    from: localDateValue(new Date(now.getFullYear(), now.getMonth(), 1)),
+    to: localDateValue(now),
+  };
+}
+
+function toInclusiveBoundary(value: string, endBoundary: boolean): string {
+  const date = new Date(`${value}T00:00:00`);
+  if (endBoundary) date.setDate(date.getDate() + 1);
+  return date.toISOString();
+}
+
+const ReportsPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { t, formatDate } = useI18n();
+  const initialDates = useMemo(initialCustomDates, []);
+  const [period, setPeriod] = useState<ReportPeriodPreset>("MONTH");
+  const [dateFrom, setDateFrom] = useState(initialDates.from);
+  const [dateTo, setDateTo] = useState(initialDates.to);
+  const [walletId, setWalletId] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [activeCurrency, setActiveCurrency] = useState("");
+
+  const walletsQuery = useWalletSearch({ includeArchived: false, sortBy: "name", order: "asc" }, true);
+  const wallets = walletsQuery.data?.data || [];
+  const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
+  const customDatesComplete = Boolean(dateFrom && dateTo);
+  const customDateOrderValid = customDatesComplete && dateFrom <= dateTo;
+  const queryEnabled = period !== "CUSTOM" || customDateOrderValid;
+  const dateError = period === "CUSTOM" && (!customDatesComplete || !customDateOrderValid)
+    ? t(customDatesComplete ? "report.filters.invalidRange" : "report.filters.requiredRange")
+    : undefined;
+
+  const reportQuery = useMemo<ReportQuery>(() => ({
+    period,
+    ...(period === "CUSTOM" && customDateOrderValid ? {
+      dateFrom: toInclusiveBoundary(dateFrom, false),
+      dateTo: toInclusiveBoundary(dateTo, true),
+    } : {}),
+    timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
+    ...(walletId ? { walletId } : {}),
+    ...(!walletId && currency ? { currency } : {}),
+    granularity: "AUTO",
+  }), [currency, customDateOrderValid, dateFrom, dateTo, period, walletId]);
+
+  const overviewQuery = useReportOverview(reportQuery, queryEnabled);
+  const cashFlowQuery = useCashFlowReport(reportQuery, queryEnabled);
+  const spendingQuery = useSpendingReport(reportQuery, queryEnabled);
+  const budgetQuery = useBudgetPerformanceReport(reportQuery, queryEnabled);
+  const overview = overviewQuery.data?.data;
+  const availableCurrencies = useMemo(() => {
+    if (!overview) return [];
+    return Array.from(new Set([
+      ...overview.metricsByCurrency.map((item) => item.currency),
+      ...overview.budgets.byType.map((item) => item.currency),
+      ...overview.savingGoals.byCurrency.map((item) => item.currency),
+    ])).sort();
+  }, [overview]);
+
+  useEffect(() => {
+    if (currency && availableCurrencies.includes(currency)) {
+      setActiveCurrency(currency);
+      return;
+    }
+    if (selectedWallet && availableCurrencies.includes(selectedWallet.currency)) {
+      setActiveCurrency(selectedWallet.currency);
+      return;
+    }
+    if (activeCurrency && availableCurrencies.includes(activeCurrency)) return;
+    const defaultCurrency = wallets.find((wallet) => wallet.isDefault)?.currency;
+    setActiveCurrency((defaultCurrency && availableCurrencies.includes(defaultCurrency)) ? defaultCurrency : (availableCurrencies[0] || ""));
+  }, [activeCurrency, availableCurrencies.join("|"), currency, selectedWallet, wallets]);
+
+  const metric = overview?.metricsByCurrency.find((item) => item.currency === activeCurrency);
+  const currencyWallets = overview?.wallets.items.filter((wallet) => wallet.currency === activeCurrency) || [];
+  const cashFlow = cashFlowQuery.data?.data;
+  const cashFlowTotal = cashFlow?.totalsByCurrency.find((item) => item.currency === activeCurrency);
+  const categoryData = spendingQuery.data?.data.currencies.find((item) => item.currency === activeCurrency);
+  const currencyBudgets = budgetQuery.data?.data.budgets.filter((item) => item.currency === activeCurrency) || [];
+  const isRefreshing = [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].some((query) => query.isFetching && !query.isLoading);
+
+  const handleWalletChange = (value: string) => {
+    setWalletId(value);
+    const wallet = wallets.find((item) => item.id === value);
+    if (wallet) {
+      setCurrency("");
+      setActiveCurrency(wallet.currency);
+    }
+  };
+
+  const resetFilters = () => {
+    setPeriod("MONTH");
+    setDateFrom(initialDates.from);
+    setDateTo(initialDates.to);
+    setWalletId("");
+    setCurrency("");
+  };
+
+  const retryAll = () => {
+    void overviewQuery.refetch();
+    void cashFlowQuery.refetch();
+    void spendingQuery.refetch();
+    void budgetQuery.refetch();
+  };
+
+  const periodLabel = overview
+    ? `${formatDate(overview.period.from, { day: "2-digit", month: "short", year: "numeric" })} – ${formatDate(new Date(new Date(overview.period.to).getTime() - 1), { day: "2-digit", month: "short", year: "numeric" })}`
+    : t(`report.period.${period.toLowerCase()}`);
+
+  return (
+    <Page className="page">
+      <Header title={t("report.header")} showBackIcon onBackClick={() => navigate("/")} />
+      <IconGradients />
+
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
+        <Card className="relative overflow-hidden !bg-clay-primary-dark p-5 !text-clay-on-primary">
+          <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-clay-info/25" />
+          <div className="absolute -bottom-16 left-1/3 h-36 w-36 rounded-full bg-clay-warning/15" />
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-clay bg-clay-info shadow-clay-raised">
+                <ReportIcon size={29} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-nunito text-sm font-bold text-clay-on-primary/80">{t("report.hero.eyebrow")}</p>
+                <h1 className="font-baloo text-2xl font-bold leading-tight text-clay-on-primary sm:text-3xl">{t("report.hero.title")}</h1>
+                <p className="mt-1 font-nunito text-xs font-semibold text-clay-on-primary/80">{periodLabel}</p>
+              </div>
+            </div>
+            {isRefreshing && <span className="shrink-0 animate-pulse rounded-full bg-clay-on-primary/10 px-3 py-1 text-xs font-bold text-clay-on-primary">{t("report.syncing")}</span>}
+          </div>
+        </Card>
+
+        <ReportFilters
+          period={period}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          walletId={walletId}
+          currency={currency}
+          wallets={wallets}
+          isLoadingWallets={walletsQuery.isLoading}
+          dateError={dateError}
+          onPeriodChange={setPeriod}
+          onDateFromChange={setDateFrom}
+          onDateToChange={setDateTo}
+          onWalletChange={handleWalletChange}
+          onCurrencyChange={(value) => { setCurrency(value); setActiveCurrency(value); }}
+          onReset={resetFilters}
+        />
+
+        {availableCurrencies.length > 1 && !currency && !walletId && (
+          <div className="flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label={t("report.currencyTabs")}> 
+            {availableCurrencies.map((code) => (
+              <Button key={code} variant={activeCurrency === code ? "primary" : "secondary"} shape="pill" className="shrink-0 px-5 py-2 text-sm" onClick={() => setActiveCurrency(code)}>
+                {code}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {!queryEnabled && (
+          <Card className="py-8 text-center">
+            <h2 className="clay-title-h3">{t("report.filters.waitingTitle")}</h2>
+            <p className="clay-caption mt-1">{t("report.filters.waitingHint")}</p>
+          </Card>
+        )}
+
+        {queryEnabled && overviewQuery.isLoading && <ReportSectionSkeleton rows={4} />}
+        {queryEnabled && overviewQuery.isError && <ReportErrorState onRetry={() => void overviewQuery.refetch()} />}
+        {queryEnabled && overview && metric && (
+          <OverviewMetrics metric={metric} wallets={currencyWallets} budgetSummaries={overview.budgets.byType} />
+        )}
+        {queryEnabled && overview && !metric && <ReportEmptyState />}
+
+        {queryEnabled && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <div>
+              {cashFlowQuery.isLoading && <ReportSectionSkeleton />}
+              {cashFlowQuery.isError && <ReportErrorState onRetry={() => void cashFlowQuery.refetch()} />}
+              {cashFlow && activeCurrency && cashFlowTotal && cashFlowTotal.transactionCount > 0 && <CashFlowChart report={cashFlow} currency={activeCurrency} />}
+              {cashFlow && (!cashFlowTotal || cashFlowTotal.transactionCount === 0) && <ReportEmptyState title={t("report.cashFlow.empty")} hint={t("report.cashFlow.emptyHint")} />}
+            </div>
+            <div>
+              {spendingQuery.isLoading && <ReportSectionSkeleton />}
+              {spendingQuery.isError && <ReportErrorState onRetry={() => void spendingQuery.refetch()} />}
+              {categoryData && categoryData.categories.length > 0 && <CategoryDistribution data={categoryData} />}
+              {spendingQuery.data && (!categoryData || categoryData.categories.length === 0) && <ReportEmptyState title={t("report.categories.empty")} hint={t("report.categories.emptyHint")} />}
+            </div>
+          </div>
+        )}
+
+        {queryEnabled && (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div>
+              {budgetQuery.isLoading && <ReportSectionSkeleton />}
+              {budgetQuery.isError && <ReportErrorState onRetry={() => void budgetQuery.refetch()} />}
+              {budgetQuery.data && currencyBudgets.length > 0 && <BudgetAnalytics budgets={currencyBudgets} currency={activeCurrency} onOpenBudget={(id) => navigate(`/budgets/${id}`)} />}
+              {budgetQuery.data && currencyBudgets.length === 0 && <ReportEmptyState title={t("report.budgets.empty")} hint={t("report.budgets.emptyHint")} />}
+            </div>
+            <div>
+              {overviewQuery.isLoading && <ReportSectionSkeleton />}
+              {overview && overview.savingGoals.totalGoals > 0 && <SavingGoalsAnalytics summary={overview.savingGoals} currency={activeCurrency} onOpenGoals={() => navigate("/saving-goals")} />}
+              {overview && overview.savingGoals.totalGoals === 0 && <ReportEmptyState title={t("report.goals.empty")} hint={t("report.goals.emptyHint")} />}
+            </div>
+          </div>
+        )}
+
+        {queryEnabled && activeCurrency && <AIInsightsPreview context={{ period, currency: activeCurrency, ...(walletId ? { walletId } : {}) }} />}
+
+        {queryEnabled && [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].every((query) => query.isError) && (
+          <Button variant="secondary" fullWidth onClick={retryAll}>{t("report.retryAll")}</Button>
+        )}
+      </main>
+    </Page>
+  );
+};
+
+export default ReportsPage;
