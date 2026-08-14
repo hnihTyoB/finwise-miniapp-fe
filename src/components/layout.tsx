@@ -31,6 +31,8 @@ import TransactionsPage from "@/pages/transactions/index";
 import TransfersPage from "@/pages/transfers/index";
 import BudgetsPage from "@/pages/budgets/index";
 import BudgetDetailPage from "@/pages/budgets/detail";
+import SavingGoalsPage from "@/pages/saving-goals/index";
+import SavingGoalDetailPage from "@/pages/saving-goals/detail";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -96,6 +98,8 @@ const Layout = () => {
                   <Route path="/transfers" element={<AuthGuard><TransfersPage /></AuthGuard>}></Route>
                   <Route path="/budgets" element={<AuthGuard><BudgetsPage /></AuthGuard>}></Route>
                   <Route path="/budgets/:id" element={<AuthGuard><BudgetDetailPage /></AuthGuard>}></Route>
+                  <Route path="/saving-goals" element={<AuthGuard><SavingGoalsPage /></AuthGuard>}></Route>
+                  <Route path="/saving-goals/:id" element={<AuthGuard><SavingGoalDetailPage /></AuthGuard>}></Route>
                   <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
                 </AnimationRoutes>
               </AuthInitializer>
