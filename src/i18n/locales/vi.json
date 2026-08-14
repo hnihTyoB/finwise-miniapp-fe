@@ -46,7 +46,9 @@
     "categories": "Quản lý danh mục",
     "styleGuide": "Style Guide",
     "transactions": "Quản lý giao dịch",
-    "transfers": "Quản lý chuyển tiền"
+    "transfers": "Quản lý chuyển tiền",
+    "budgets": "Quản lý ngân sách",
+    "budgetDetail": "Chi tiết ngân sách"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -89,7 +91,15 @@
     "transferDateRequired": "Vui lòng chọn ngày giờ chuyển tiền",
     "transferWalletsDifferent": "Ví nguồn và ví đích phải khác nhau",
     "transferInsufficientBalance": "Số dư ví nguồn không đủ để thực hiện giao dịch",
-    "transferCurrencyMismatch": "Ví nguồn và ví đích phải sử dụng cùng loại tiền tệ"
+    "transferCurrencyMismatch": "Ví nguồn và ví đích phải sử dụng cùng loại tiền tệ",
+    "budgetNameRequired": "Vui lòng nhập tên ngân sách",
+    "budgetNameMax": "Tên ngân sách tối đa 100 ký tự",
+    "budgetAmountRequired": "Vui lòng nhập hạn mức ngân sách",
+    "budgetAmountInvalid": "Hạn mức phải lớn hơn 0 và có tối đa 2 chữ số thập phân",
+    "budgetCategoryRequired": "Vui lòng chọn danh mục chi tiêu",
+    "budgetStartDateRequired": "Vui lòng chọn ngày bắt đầu",
+    "budgetEndDateRequired": "Vui lòng chọn ngày kết thúc",
+    "budgetEndDateAfterStart": "Ngày kết thúc phải sau ngày bắt đầu"
   },
   "auth": {
     "email": "Email",
@@ -172,7 +182,8 @@
     "profile": "Trang cá nhân của tôi",
     "styleGuide": "Khám phá Style Guide",
     "transactions": "Quản lý giao dịch thu chi",
-    "transfers": "Chuyển tiền giữa các ví"
+    "transfers": "Chuyển tiền giữa các ví",
+    "budgets": "Quản lý ngân sách chi tiêu"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -424,6 +435,135 @@
       "entertainment": "Giải trí",
       "education": "Giáo dục",
       "otherExpense": "Chi tiêu khác"
+    }
+  },
+  "budget": {
+    "header": "Quản lý ngân sách",
+    "detailHeader": "Chi tiết ngân sách",
+    "overview": "Tổng quan ngân sách",
+    "resultCount": "ngân sách theo bộ lọc hiện tại",
+    "alertCount": "{{count}} cảnh báo trên trang này",
+    "list": "Danh sách ngân sách",
+    "syncing": "Đang đồng bộ...",
+    "loading": "Đang tải danh sách ngân sách",
+    "loadFailed": "Không thể tải ngân sách",
+    "connectionFailed": "Kiểm tra kết nối và thử lại.",
+    "detailLoadFailed": "Không thể tải chi tiết ngân sách",
+    "missing": "Ngân sách không tồn tại hoặc kết nối bị gián đoạn.",
+    "notFound": "Không tìm thấy ngân sách phù hợp",
+    "empty": "Chưa có ngân sách",
+    "filteredHint": "Hãy thử từ khóa, danh mục hoặc khoảng thời gian khác.",
+    "emptyHint": "Tạo ngân sách đầu tiên để chủ động kiểm soát chi tiêu.",
+    "create": "Tạo ngân sách",
+    "createShort": "Tạo mới",
+    "createFirst": "Tạo ngân sách đầu tiên",
+    "createSuccess": "Đã tạo ngân sách thành công.",
+    "createFailed": "Không thể tạo ngân sách. Vui lòng kiểm tra thông tin và thử lại.",
+    "updateSuccess": "Đã lưu thay đổi ngân sách.",
+    "updateFailed": "Không thể cập nhật ngân sách.",
+    "overall": "Toàn bộ chi tiêu",
+    "limit": "Hạn mức",
+    "spent": "Đã chi",
+    "remaining": "Còn lại",
+    "usage": "Tỷ lệ sử dụng",
+    "alertThreshold": "Cảnh báo từ {{threshold}}% hạn mức",
+    "status": "Trạng thái thời gian",
+    "dateRange": "Khoảng thời gian",
+    "transactionCount": "Số giao dịch chi",
+    "lastExpense": "Chi tiêu gần nhất",
+    "noExpense": "Chưa có",
+    "info": "Thông tin ngân sách",
+    "management": "Quản lý ngân sách",
+    "edit": "Chỉnh sửa ngân sách",
+    "archive": "Lưu trữ ngân sách",
+    "restore": "Khôi phục ngân sách",
+    "archiveHint": "Lưu trữ là thao tác xóa mềm: dữ liệu và lịch sử chi tiêu vẫn được giữ lại.",
+    "restoreHint": "Ngân sách sẽ trở lại danh sách hoạt động và tiếp tục theo dõi chi tiêu.",
+    "archiveTitle": "Lưu trữ ngân sách?",
+    "archiveConfirm": "Xác nhận lưu trữ",
+    "archiveDescription": "“{{name}}” sẽ bị xóa khỏi danh sách hoạt động nhưng vẫn giữ nguyên dữ liệu để báo cáo và có thể khôi phục bất cứ lúc nào.",
+    "archiveSuccess": "Đã lưu trữ ngân sách; dữ liệu lịch sử vẫn được bảo toàn.",
+    "archiveFailed": "Không thể lưu trữ ngân sách.",
+    "restoreTitle": "Khôi phục ngân sách?",
+    "restoreConfirm": "Xác nhận khôi phục",
+    "restoreDescription": "“{{name}}” sẽ tiếp tục theo dõi chi tiêu. Danh mục liên kết phải còn hoạt động.",
+    "restoreSuccess": "Đã khôi phục ngân sách.",
+    "restoreFailed": "Không thể khôi phục ngân sách. Hãy kiểm tra danh mục liên kết.",
+    "listButton": "Danh sách ngân sách",
+    "paginationLabel": "Phân trang ngân sách",
+    "type": {
+      "all": "Tất cả",
+      "category": "Theo danh mục",
+      "overall": "Tổng chi tiêu"
+    },
+    "period": {
+      "all": "Mọi chu kỳ",
+      "weekly": "Hàng tuần",
+      "monthly": "Hàng tháng",
+      "yearly": "Hàng năm",
+      "custom": "Tùy chỉnh"
+    },
+    "usageStatus": {
+      "on_track": "Trong hạn mức",
+      "near_limit": "Sắp chạm hạn mức",
+      "exceeded": "Vượt hạn mức"
+    },
+    "timeStatus": {
+      "upcoming": "Sắp bắt đầu",
+      "active": "Đang diễn ra",
+      "ended": "Đã kết thúc"
+    },
+    "alert": {
+      "nearTitle": "Ngân sách sắp đạt giới hạn",
+      "nearDescription": "Chi tiêu đã đạt ngưỡng cảnh báo {{threshold}}%. Hãy cân nhắc các khoản chi tiếp theo.",
+      "exceededTitle": "Ngân sách đã vượt giới hạn",
+      "exceededDescription": "Chi tiêu đã vượt hạn mức. Hãy kiểm tra các giao dịch hoặc điều chỉnh kế hoạch ngân sách."
+    },
+    "filters": {
+      "searchLabel": "Tìm kiếm ngân sách",
+      "searchPlaceholder": "Tìm theo tên ngân sách hoặc danh mục...",
+      "period": "Chu kỳ",
+      "category": "Danh mục chi tiêu",
+      "allCategories": "Tất cả danh mục",
+      "time": "Thời gian hiệu lực",
+      "allTime": "Mọi thời gian",
+      "current": "Đang hiệu lực hiện tại",
+      "specificDate": "Hiệu lực tại một ngày",
+      "activeDate": "Ngày cần kiểm tra",
+      "sort": "Sắp xếp",
+      "includeArchived": "Hiển thị ngân sách đã lưu trữ",
+      "includeArchivedHint": "Ngân sách lưu trữ chỉ đọc cho đến khi được khôi phục.",
+      "reset": "Xóa bộ lọc"
+    },
+    "sort": {
+      "startDesc": "Bắt đầu gần nhất",
+      "endAsc": "Sắp kết thúc",
+      "amountDesc": "Hạn mức cao nhất",
+      "amountAsc": "Hạn mức thấp nhất",
+      "nameAsc": "Tên A → Z",
+      "updatedDesc": "Mới cập nhật"
+    },
+    "form": {
+      "createTitle": "Tạo ngân sách",
+      "editTitle": "Chỉnh sửa ngân sách",
+      "saveChanges": "Lưu thay đổi",
+      "name": "Tên ngân sách *",
+      "namePlaceholder": "Ví dụ: Ăn uống tháng này",
+      "amount": "Hạn mức *",
+      "amountPlaceholder": "Nhập số tiền...",
+      "currency": "Tiền tệ *",
+      "type": "Loại ngân sách *",
+      "period": "Chu kỳ *",
+      "category": "Danh mục chi tiêu *",
+      "selectCategory": "Chọn danh mục...",
+      "categoryLoadFailed": "Không thể tải danh mục. Vui lòng đóng biểu mẫu và thử lại.",
+      "startDate": "Ngày bắt đầu *",
+      "endDate": "Ngày kết thúc *",
+      "autoEndDateHint": "Ngày kết thúc sẽ được hệ thống tự tính theo chu kỳ đã chọn.",
+      "alertThreshold": "Ngưỡng cảnh báo",
+      "alertThresholdHint": "Dùng cho cảnh báo và thông báo ngân sách.",
+      "decreaseThreshold": "Giảm ngưỡng cảnh báo",
+      "increaseThreshold": "Tăng ngưỡng cảnh báo"
     }
   },
   "styleGuide": {

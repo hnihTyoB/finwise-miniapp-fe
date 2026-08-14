@@ -1,0 +1,324 @@
+import React, { useEffect, useMemo } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
+import { Slider } from "@/components/ui/Slider";
+import { useCategoryTree } from "@/hooks/use-categories";
+import { TranslationFunction, useI18n } from "@/i18n";
+import { getCategoryDisplayName } from "@/lib/category-format";
+import { Budget, BudgetPeriod, BudgetType, CreateBudgetInput } from "@/types/budget";
+import { CategoryTreeNode } from "@/types/category";
+
+const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
+
+function getNumberSeparators(locale: string): { group: string; decimal: string } {
+  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
+  return {
+    group: parts.find((part) => part.type === "group")?.value || ",",
+    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
+  };
+}
+
+function formatAmountInput(value: string, locale: string): string {
+  if (!value) return value;
+  const [integerPart, decimalPart] = value.split(".");
+  const { group, decimal } = getNumberSeparators(locale);
+  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
+}
+
+function parseAmountInput(value: string, locale: string): string {
+  const trimmedValue = value.trim();
+  if (!trimmedValue) return "";
+
+  const { group, decimal } = getNumberSeparators(locale);
+  let integerDisplay = trimmedValue;
+  let decimalDisplay: string | undefined;
+
+  if (trimmedValue.includes(decimal)) {
+    [integerDisplay, decimalDisplay] = trimmedValue.split(group).join("").split(decimal, 2);
+  } else if (/^\d+[.,]\d{0,2}$/.test(trimmedValue)) {
+    const separatorIndex = Math.max(trimmedValue.lastIndexOf("."), trimmedValue.lastIndexOf(","));
+    integerDisplay = trimmedValue.slice(0, separatorIndex);
+    decimalDisplay = trimmedValue.slice(separatorIndex + 1);
+  } else {
+    integerDisplay = trimmedValue.split(group).join("");
+  }
+
+  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
+  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
+  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
+  return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
+}
+
+function localDate(value?: string): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+function toIsoDate(value: string): string {
+  return new Date(`${value}T00:00:00`).toISOString();
+}
+
+function flattenExpenseCategories(nodes: CategoryTreeNode[], depth = 0): Array<{ category: CategoryTreeNode; depth: number }> {
+  return nodes.flatMap((node) => [
+    ...(node.type === "EXPENSE" && !node.isArchived ? [{ category: node, depth }] : []),
+    ...flattenExpenseCategories(node.children, depth + 1),
+  ]);
+}
+
+const createSchema = (t: TranslationFunction) => z.object({
+  name: z.string().trim().min(1, t("validation.budgetNameRequired")).max(100, t("validation.budgetNameMax")),
+  amount: z.string().trim().min(1, t("validation.budgetAmountRequired"))
+    .regex(amountPattern, t("validation.budgetAmountInvalid"))
+    .refine((value) => Number(value) > 0, t("validation.budgetAmountInvalid")),
+  currency: z.string()
+    .length(3, t("validation.currencyLength"))
+    .regex(/^[A-Za-z]{3}$/, t("validation.currencyLetters")),
+  type: z.enum(["OVERALL", "CATEGORY"]),
+  period: z.enum(["CUSTOM", "WEEKLY", "MONTHLY", "YEARLY"]),
+  categoryId: z.string(),
+  startDate: z.string().min(1, t("validation.budgetStartDateRequired")),
+  endDate: z.string(),
+  alertThreshold: z.number().min(1).max(100),
+}).superRefine((values, context) => {
+  if (values.type === "CATEGORY" && !values.categoryId) {
+    context.addIssue({ code: "custom", path: ["categoryId"], message: t("validation.budgetCategoryRequired") });
+  }
+  if (values.period === "CUSTOM" && !values.endDate) {
+    context.addIssue({ code: "custom", path: ["endDate"], message: t("validation.budgetEndDateRequired") });
+  }
+  if (values.endDate && values.startDate && values.endDate <= values.startDate) {
+    context.addIssue({ code: "custom", path: ["endDate"], message: t("validation.budgetEndDateAfterStart") });
+  }
+});
+
+type BudgetFormValues = z.infer<ReturnType<typeof createSchema>>;
+
+interface BudgetFormModalProps {
+  isOpen: boolean;
+  budget?: Budget;
+  isSubmitting: boolean;
+  onClose: () => void;
+  onSubmit: (input: CreateBudgetInput) => void;
+}
+
+export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
+  isOpen,
+  budget,
+  isSubmitting,
+  onClose,
+  onSubmit,
+}) => {
+  const { intlLocale, t } = useI18n();
+  const categoriesQuery = useCategoryTree({ type: "EXPENSE", source: "ALL", includeArchived: false });
+  const schema = useMemo(() => createSchema(t), [t]);
+  const defaultValues = useMemo<BudgetFormValues>(() => ({
+    name: budget?.name || "",
+    amount: budget?.amount || "",
+    currency: budget?.currency || "VND",
+    type: budget?.type || "CATEGORY",
+    period: budget?.period || "MONTHLY",
+    categoryId: budget?.categoryId || "",
+    startDate: localDate(budget?.startDate),
+    endDate: budget?.period === "CUSTOM" ? localDate(budget.endDate) : "",
+    alertThreshold: Number(budget?.alertThreshold || 80),
+  }), [budget]);
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<BudgetFormValues>({ resolver: zodResolver(schema), defaultValues });
+
+  useEffect(() => {
+    if (isOpen) reset(defaultValues);
+  }, [defaultValues, isOpen, reset]);
+
+  const selectedType = watch("type") as BudgetType;
+  const selectedPeriod = watch("period") as BudgetPeriod;
+
+  useEffect(() => {
+    if (selectedType === "OVERALL") {
+      setValue("categoryId", "", { shouldValidate: false });
+    }
+  }, [selectedType, setValue]);
+
+  useEffect(() => {
+    if (selectedPeriod !== "CUSTOM") {
+      setValue("endDate", "", { shouldValidate: false });
+    }
+  }, [selectedPeriod, setValue]);
+
+  const categoryOptions = useMemo(() => {
+    const options = flattenExpenseCategories(categoriesQuery.data?.data || []);
+    const mapped = options.map(({ category, depth }) => ({
+      value: category.id,
+      label: `${"— ".repeat(Math.min(depth, 3))}${getCategoryDisplayName(category, t)}`,
+    }));
+
+    if (budget?.category && !mapped.some((option) => option.value === budget.category?.id)) {
+      mapped.unshift({ value: budget.category.id, label: getCategoryDisplayName(budget.category, t) });
+    }
+
+    return [{ value: "", label: t("budget.form.selectCategory") }, ...mapped];
+  }, [budget, categoriesQuery.data?.data, t]);
+
+  const submitForm = (values: BudgetFormValues) => {
+    onSubmit({
+      name: values.name.trim(),
+      amount: values.amount,
+      currency: values.currency.toUpperCase(),
+      type: values.type,
+      period: values.period,
+      categoryId: values.type === "CATEGORY" ? values.categoryId : null,
+      startDate: toIsoDate(values.startDate),
+      ...(values.period === "CUSTOM" ? { endDate: toIsoDate(values.endDate) } : {}),
+      alertThreshold: String(values.alertThreshold),
+    });
+  };
+
+  const formId = budget ? `edit-budget-${budget.id}` : "create-budget";
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={budget ? t("budget.form.editTitle") : t("budget.form.createTitle")}
+      footer={(
+        <>
+          <Button variant="ghost" className="px-4 text-sm" disabled={isSubmitting} onClick={onClose}>{t("common.cancel")}</Button>
+          <Button type="submit" form={formId} className="px-4 text-sm" disabled={isSubmitting || (selectedType === "CATEGORY" && categoriesQuery.isLoading)}>
+            {isSubmitting ? t("common.saving") : budget ? t("budget.form.saveChanges") : t("budget.create")}
+          </Button>
+        </>
+      )}
+    >
+      <form id={formId} className="flex flex-col gap-4" onSubmit={handleSubmit(submitForm)} noValidate>
+        <Input
+          label={t("budget.form.name")}
+          placeholder={t("budget.form.namePlaceholder")}
+          maxLength={100}
+          error={errors.name?.message}
+          {...register("name")}
+        />
+
+        <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3">
+          <Controller
+            name="amount"
+            control={control}
+            render={({ field }) => (
+              <Input
+                label={t("budget.form.amount")}
+                inputMode="decimal"
+                placeholder={t("budget.form.amountPlaceholder")}
+                value={formatAmountInput(field.value, intlLocale)}
+                onBlur={field.onBlur}
+                onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                error={errors.amount?.message}
+              />
+            )}
+          />
+          <Controller
+            name="currency"
+            control={control}
+            render={({ field }) => (
+              <Input
+                label={t("budget.form.currency")}
+                value={field.value}
+                maxLength={3}
+                autoCapitalize="characters"
+                placeholder="VND"
+                error={errors.currency?.message}
+                onBlur={field.onBlur}
+                onChange={(event) => field.onChange(event.target.value.replace(/[^A-Za-z]/g, "").toUpperCase())}
+              />
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Select
+            label={t("budget.form.type")}
+            options={[
+              { value: "CATEGORY", label: t("budget.type.category") },
+              { value: "OVERALL", label: t("budget.type.overall") },
+            ]}
+            error={errors.type?.message}
+            {...register("type")}
+          />
+          <Select
+            label={t("budget.form.period")}
+            options={[
+              { value: "WEEKLY", label: t("budget.period.weekly") },
+              { value: "MONTHLY", label: t("budget.period.monthly") },
+              { value: "YEARLY", label: t("budget.period.yearly") },
+              { value: "CUSTOM", label: t("budget.period.custom") },
+            ]}
+            error={errors.period?.message}
+            {...register("period")}
+          />
+        </div>
+
+        {selectedType === "CATEGORY" && (
+          <div>
+            <Select
+              label={t("budget.form.category")}
+              options={categoryOptions}
+              disabled={categoriesQuery.isLoading}
+              error={errors.categoryId?.message}
+              {...register("categoryId")}
+            />
+            {categoriesQuery.isError && <p className="mt-2 px-1 font-nunito text-xs text-clay-expense">{t("budget.form.categoryLoadFailed")}</p>}
+          </div>
+        )}
+
+        <div className={`grid grid-cols-1 gap-3 ${selectedPeriod === "CUSTOM" ? "sm:grid-cols-2" : ""}`}>
+          <Input type="date" label={t("budget.form.startDate")} error={errors.startDate?.message} {...register("startDate")} />
+          {selectedPeriod === "CUSTOM" && (
+            <Input type="date" label={t("budget.form.endDate")} error={errors.endDate?.message} {...register("endDate")} />
+          )}
+        </div>
+        {selectedPeriod !== "CUSTOM" && <p className="-mt-2 px-1 clay-caption">{t("budget.form.autoEndDateHint")}</p>}
+
+        <Controller
+          name="alertThreshold"
+          control={control}
+          render={({ field }) => (
+            <div className="rounded-clay-sm bg-clay-bg p-4 shadow-clay-pressed">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <label htmlFor={`${formId}-threshold`} className="font-nunito text-sm font-bold text-clay-text">{t("budget.form.alertThreshold")}</label>
+                  <p className="clay-caption">{t("budget.form.alertThresholdHint")}</p>
+                </div>
+                <span className="font-baloo text-xl font-bold text-clay-warning">{field.value}%</span>
+              </div>
+              <Slider
+                id={`${formId}-threshold`}
+                min={1}
+                max={100}
+                step={1}
+                buttonStep={5}
+                value={field.value}
+                disabled={isSubmitting}
+                decreaseLabel={t("budget.form.decreaseThreshold")}
+                increaseLabel={t("budget.form.increaseThreshold")}
+                onValueChange={field.onChange}
+              />
+            </div>
+          )}
+        />
+      </form>
+    </Modal>
+  );
+};

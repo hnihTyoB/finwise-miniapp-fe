@@ -46,7 +46,9 @@
     "categories": "Categories",
     "styleGuide": "Style Guide",
     "transactions": "Transactions",
-    "transfers": "Transfers"
+    "transfers": "Transfers",
+    "budgets": "Budget Management",
+    "budgetDetail": "Budget Details"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -89,7 +91,15 @@
     "transferDateRequired": "Please select the transfer date and time",
     "transferWalletsDifferent": "Source and destination wallets must be different",
     "transferInsufficientBalance": "The source wallet does not have enough balance",
-    "transferCurrencyMismatch": "Source and destination wallets must use the same currency"
+    "transferCurrencyMismatch": "Source and destination wallets must use the same currency",
+    "budgetNameRequired": "Please enter a budget name",
+    "budgetNameMax": "Budget name cannot exceed 100 characters",
+    "budgetAmountRequired": "Please enter a budget limit",
+    "budgetAmountInvalid": "Limit must be greater than zero with at most 2 decimal places",
+    "budgetCategoryRequired": "Please select an expense category",
+    "budgetStartDateRequired": "Please select a start date",
+    "budgetEndDateRequired": "Please select an end date",
+    "budgetEndDateAfterStart": "End date must be after start date"
   },
   "auth": {
     "email": "Email",
@@ -172,7 +182,8 @@
     "profile": "My profile",
     "styleGuide": "Explore Style Guide",
     "transactions": "Manage transactions",
-    "transfers": "Transfer between wallets"
+    "transfers": "Transfer between wallets",
+    "budgets": "Manage spending budgets"
   },
   "profile": {
     "header": "Account",
@@ -415,6 +426,135 @@
       "entertainment": "Entertainment",
       "education": "Education",
       "otherExpense": "Other Expense"
+    }
+  },
+  "budget": {
+    "header": "Budget Management",
+    "detailHeader": "Budget Details",
+    "overview": "Budget overview",
+    "resultCount": "budgets in the current view",
+    "alertCount": "{{count}} alerts on this page",
+    "list": "Budget list",
+    "syncing": "Syncing...",
+    "loading": "Loading budget list",
+    "loadFailed": "Could not load budgets",
+    "connectionFailed": "Check your connection and try again.",
+    "detailLoadFailed": "Could not load budget details",
+    "missing": "The budget does not exist or the connection was interrupted.",
+    "notFound": "No matching budgets found",
+    "empty": "No budgets yet",
+    "filteredHint": "Try a different keyword, category, or date range.",
+    "emptyHint": "Create your first budget to take control of spending.",
+    "create": "Create budget",
+    "createShort": "New budget",
+    "createFirst": "Create first budget",
+    "createSuccess": "Budget created successfully.",
+    "createFailed": "Could not create the budget. Check the details and try again.",
+    "updateSuccess": "Budget changes saved.",
+    "updateFailed": "Could not update the budget.",
+    "overall": "All expenses",
+    "limit": "Limit",
+    "spent": "Spent",
+    "remaining": "Remaining",
+    "usage": "Budget usage",
+    "alertThreshold": "Alerts from {{threshold}}% of the limit",
+    "status": "Time status",
+    "dateRange": "Date range",
+    "transactionCount": "Expense transactions",
+    "lastExpense": "Latest expense",
+    "noExpense": "None yet",
+    "info": "Budget information",
+    "management": "Manage budget",
+    "edit": "Edit budget",
+    "archive": "Archive budget",
+    "restore": "Restore budget",
+    "archiveHint": "Archiving is a soft delete: budget data and spending history remain available.",
+    "restoreHint": "The budget will return to the active list and resume tracking spending.",
+    "archiveTitle": "Archive budget?",
+    "archiveConfirm": "Confirm archive",
+    "archiveDescription": "“{{name}}” will be removed from the active list, while its data remains available for reports and can be restored at any time.",
+    "archiveSuccess": "Budget archived; historical data remains available.",
+    "archiveFailed": "Could not archive the budget.",
+    "restoreTitle": "Restore budget?",
+    "restoreConfirm": "Confirm restore",
+    "restoreDescription": "“{{name}}” will resume tracking spending. Its linked category must still be active.",
+    "restoreSuccess": "Budget restored successfully.",
+    "restoreFailed": "Could not restore the budget. Check its linked category.",
+    "listButton": "Budget list",
+    "paginationLabel": "Budget pagination",
+    "type": {
+      "all": "All",
+      "category": "By category",
+      "overall": "Overall spending"
+    },
+    "period": {
+      "all": "All periods",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "custom": "Custom"
+    },
+    "usageStatus": {
+      "on_track": "On track",
+      "near_limit": "Near limit",
+      "exceeded": "Over limit"
+    },
+    "timeStatus": {
+      "upcoming": "Upcoming",
+      "active": "Active",
+      "ended": "Ended"
+    },
+    "alert": {
+      "nearTitle": "Budget is nearing its limit",
+      "nearDescription": "Spending has reached the {{threshold}}% alert threshold. Consider your next expenses carefully.",
+      "exceededTitle": "Budget limit exceeded",
+      "exceededDescription": "Spending is over the limit. Review recent transactions or adjust your budget plan."
+    },
+    "filters": {
+      "searchLabel": "Search budgets",
+      "searchPlaceholder": "Search by budget or category name...",
+      "period": "Period",
+      "category": "Expense category",
+      "allCategories": "All categories",
+      "time": "Active time",
+      "allTime": "Any time",
+      "current": "Active now",
+      "specificDate": "Active on a date",
+      "activeDate": "Date to check",
+      "sort": "Sort by",
+      "includeArchived": "Show archived budgets",
+      "includeArchivedHint": "Archived budgets are read-only until restored.",
+      "reset": "Clear filters"
+    },
+    "sort": {
+      "startDesc": "Latest start date",
+      "endAsc": "Ending soon",
+      "amountDesc": "Highest limit",
+      "amountAsc": "Lowest limit",
+      "nameAsc": "Name A → Z",
+      "updatedDesc": "Recently updated"
+    },
+    "form": {
+      "createTitle": "Create budget",
+      "editTitle": "Edit budget",
+      "saveChanges": "Save changes",
+      "name": "Budget name *",
+      "namePlaceholder": "For example: Dining this month",
+      "amount": "Limit *",
+      "amountPlaceholder": "Enter an amount...",
+      "currency": "Currency *",
+      "type": "Budget type *",
+      "period": "Period *",
+      "category": "Expense category *",
+      "selectCategory": "Select a category...",
+      "categoryLoadFailed": "Could not load categories. Close the form and try again.",
+      "startDate": "Start date *",
+      "endDate": "End date *",
+      "autoEndDateHint": "The system calculates the end date from the selected period.",
+      "alertThreshold": "Alert threshold",
+      "alertThresholdHint": "Used by budget alerts and notifications.",
+      "decreaseThreshold": "Decrease alert threshold",
+      "increaseThreshold": "Increase alert threshold"
     }
   },
   "styleGuide": {
