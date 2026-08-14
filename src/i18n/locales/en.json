@@ -50,7 +50,8 @@
     "budgets": "Budget Management",
     "budgetDetail": "Budget Details",
     "savingGoals": "Saving Goals",
-    "savingGoalDetail": "Saving Goal Details"
+    "savingGoalDetail": "Saving Goal Details",
+    "reports": "Financial Reports"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -197,7 +198,8 @@
     "transactions": "Manage transactions",
     "transfers": "Transfer between wallets",
     "budgets": "Manage spending budgets",
-    "savingGoals": "Manage saving goals"
+    "savingGoals": "Manage saving goals",
+    "reports": "Financial reports & analytics"
   },
   "profile": {
     "header": "Account",
@@ -910,6 +912,128 @@
     "typeExpense": "Expense (-)",
     "today": "Today",
     "yesterday": "Yesterday"
+  },
+  "report": {
+    "header": "Financial reports",
+    "syncing": "Updating",
+    "currencyTabs": "Choose a currency to view its report",
+    "retryAll": "Retry the full report",
+    "hero": {
+      "eyebrow": "Smart overview",
+      "title": "Your finances, made easy to understand"
+    },
+    "period": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "custom": "Custom"
+    },
+    "filters": {
+      "title": "Report scope",
+      "hint": "Filter by time, wallet, or currency",
+      "reset": "Reset",
+      "dateFrom": "From date",
+      "dateTo": "Through date",
+      "wallet": "Wallet",
+      "allWallets": "All wallets",
+      "currency": "Currency",
+      "allCurrencies": "All currencies",
+      "requiredRange": "Choose both a start and end date.",
+      "invalidRange": "The end date must be on or after the start date.",
+      "waitingTitle": "Choose a date range to view reports",
+      "waitingHint": "Data will load when the selected range is valid."
+    },
+    "overview": {
+      "title": "Key metrics",
+      "subtitle": "Figures are kept separate for {{currency}}"
+    },
+    "metrics": {
+      "balance": "Total balance",
+      "income": "Total income",
+      "expense": "Total expense",
+      "saving": "Net savings",
+      "budgetUsage": "Budget usage",
+      "budgetCount": "Combined from {{count}} budgets",
+      "noBudget": "No budgets in this period",
+      "spent": "Spent",
+      "limit": "Limit",
+      "financialHealth": "Financial health",
+      "healthHint": "Savings as a share of total income",
+      "savingsRate": "Savings rate",
+      "transactions": "Transactions"
+    },
+    "wallets": {
+      "title": "Balance by wallet",
+      "subtitle": "Wallets using {{currency}}",
+      "default": "Default wallet"
+    },
+    "cashFlow": {
+      "title": "Cash-flow trend",
+      "subtitle": "Compare income and spending over time",
+      "income": "Income",
+      "expense": "Expense",
+      "net": "Net",
+      "expenseTrend": "Latest period expense: {{value}}",
+      "chartAria": "Cash-flow chart in {{currency}}",
+      "totalIncome": "Total income",
+      "totalExpense": "Total expense",
+      "totalNet": "Net cash flow",
+      "empty": "No cash flow in this period",
+      "emptyHint": "Record an income or expense transaction to start tracking trends."
+    },
+    "categories": {
+      "title": "Spending by category",
+      "subtitle": "The categories taking the largest share of spending",
+      "chartAria": "Spending distribution chart in {{currency}}",
+      "total": "Total spent",
+      "transactionCount": "{{count}} transactions",
+      "itemTransactions": "{{count}} expenses",
+      "empty": "No category spending yet",
+      "emptyHint": "Categories appear after expense transactions occur in the selected range."
+    },
+    "budgets": {
+      "title": "Budget performance",
+      "subtitle": "Compare limits with actual spending",
+      "count": "{{count}} budgets",
+      "status": {
+        "on_track": "On track",
+        "near_limit": "Near limit",
+        "exceeded": "Exceeded"
+      },
+      "empty": "No matching budgets",
+      "emptyHint": "Create a budget to track usage directly in reports."
+    },
+    "goals": {
+      "title": "Saving goals",
+      "subtitle": "Progress toward the plans that matter to you",
+      "active": "{{count}} active",
+      "saved": "Saved so far",
+      "periodContribution": "Added this period",
+      "target": "Target",
+      "activeLabel": "Active",
+      "pausedLabel": "Paused",
+      "completedLabel": "Completed",
+      "empty": "No saving goals yet",
+      "emptyHint": "Create a goal to track saving progress here."
+    },
+    "ai": {
+      "title": "AI Financial Insights",
+      "comingSoon": "Coming soon",
+      "subtitle": "The data foundation is ready for personalized analysis in the next phase.",
+      "spending": "Spending signals",
+      "spendingHint": "Spot unusual category-level changes.",
+      "cashFlow": "Cash-flow outlook",
+      "cashFlowHint": "Analyze income, expense, and balance trends.",
+      "recommendation": "Suggested actions",
+      "recommendationHint": "Recommendations aligned with budgets and goals."
+    },
+    "states": {
+      "errorTitle": "This report section could not load",
+      "errorHint": "The data connection ran into a problem. Please try again.",
+      "emptyTitle": "No report data yet",
+      "emptyHint": "Try another range or add transactions to see analytics."
+    }
   },
   "transfer": {
     "header": "Transfer Management",

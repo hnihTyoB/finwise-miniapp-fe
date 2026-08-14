@@ -50,7 +50,8 @@
     "budgets": "Quản lý ngân sách",
     "budgetDetail": "Chi tiết ngân sách",
     "savingGoals": "Mục tiêu tiết kiệm",
-    "savingGoalDetail": "Chi tiết mục tiêu tiết kiệm"
+    "savingGoalDetail": "Chi tiết mục tiêu tiết kiệm",
+    "reports": "Báo cáo tài chính"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -197,7 +198,8 @@
     "transactions": "Quản lý giao dịch thu chi",
     "transfers": "Chuyển tiền giữa các ví",
     "budgets": "Quản lý ngân sách chi tiêu",
-    "savingGoals": "Quản lý mục tiêu tiết kiệm"
+    "savingGoals": "Quản lý mục tiêu tiết kiệm",
+    "reports": "Báo cáo & phân tích tài chính"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -919,6 +921,128 @@
     "typeExpense": "Chi tiêu (-)",
     "today": "Hôm nay",
     "yesterday": "Hôm qua"
+  },
+  "report": {
+    "header": "Báo cáo tài chính",
+    "syncing": "Đang cập nhật",
+    "currencyTabs": "Chọn loại tiền tệ để xem báo cáo",
+    "retryAll": "Thử tải lại toàn bộ báo cáo",
+    "hero": {
+      "eyebrow": "Tổng quan thông minh",
+      "title": "Tài chính của bạn, thật dễ hiểu"
+    },
+    "period": {
+      "day": "Ngày",
+      "week": "Tuần",
+      "month": "Tháng",
+      "year": "Năm",
+      "custom": "Tùy chọn"
+    },
+    "filters": {
+      "title": "Phạm vi báo cáo",
+      "hint": "Lọc theo thời gian, ví hoặc loại tiền tệ",
+      "reset": "Đặt lại",
+      "dateFrom": "Từ ngày",
+      "dateTo": "Đến hết ngày",
+      "wallet": "Ví",
+      "allWallets": "Tất cả ví",
+      "currency": "Tiền tệ",
+      "allCurrencies": "Tất cả tiền tệ",
+      "requiredRange": "Vui lòng chọn đủ ngày bắt đầu và kết thúc.",
+      "invalidRange": "Ngày kết thúc phải cùng hoặc sau ngày bắt đầu.",
+      "waitingTitle": "Chọn khoảng thời gian để xem báo cáo",
+      "waitingHint": "Dữ liệu sẽ được tải khi khoảng ngày hợp lệ."
+    },
+    "overview": {
+      "title": "Chỉ số tổng quan",
+      "subtitle": "Các số liệu được tách riêng theo {{currency}}"
+    },
+    "metrics": {
+      "balance": "Tổng số dư",
+      "income": "Tổng thu",
+      "expense": "Tổng chi",
+      "saving": "Tiết kiệm ròng",
+      "budgetUsage": "Sử dụng ngân sách",
+      "budgetCount": "Tổng hợp từ {{count}} ngân sách",
+      "noBudget": "Chưa có ngân sách trong kỳ",
+      "spent": "Đã chi",
+      "limit": "Hạn mức",
+      "financialHealth": "Sức khỏe tài chính",
+      "healthHint": "Tỷ lệ tiết kiệm trên tổng thu",
+      "savingsRate": "Tỷ lệ tiết kiệm",
+      "transactions": "Giao dịch"
+    },
+    "wallets": {
+      "title": "Số dư theo ví",
+      "subtitle": "Các ví sử dụng {{currency}}",
+      "default": "Ví mặc định"
+    },
+    "cashFlow": {
+      "title": "Xu hướng dòng tiền",
+      "subtitle": "So sánh thu nhập và chi tiêu theo thời gian",
+      "income": "Thu nhập",
+      "expense": "Chi tiêu",
+      "net": "Ròng",
+      "expenseTrend": "Chi tiêu kỳ gần nhất: {{value}}",
+      "chartAria": "Biểu đồ dòng tiền theo {{currency}}",
+      "totalIncome": "Tổng thu",
+      "totalExpense": "Tổng chi",
+      "totalNet": "Dòng tiền ròng",
+      "empty": "Chưa có dòng tiền trong kỳ",
+      "emptyHint": "Hãy ghi nhận giao dịch thu hoặc chi để bắt đầu theo dõi xu hướng."
+    },
+    "categories": {
+      "title": "Chi tiêu theo danh mục",
+      "subtitle": "Những nhóm đang chiếm phần lớn chi tiêu",
+      "chartAria": "Biểu đồ phân bổ chi tiêu theo {{currency}}",
+      "total": "Tổng chi",
+      "transactionCount": "{{count}} giao dịch",
+      "itemTransactions": "{{count}} lần chi",
+      "empty": "Chưa có chi tiêu theo danh mục",
+      "emptyHint": "Các danh mục sẽ xuất hiện khi có giao dịch chi trong phạm vi đã chọn."
+    },
+    "budgets": {
+      "title": "Hiệu suất ngân sách",
+      "subtitle": "So sánh hạn mức và chi tiêu thực tế",
+      "count": "{{count}} ngân sách",
+      "status": {
+        "on_track": "Đúng kế hoạch",
+        "near_limit": "Gần hạn mức",
+        "exceeded": "Vượt hạn mức"
+      },
+      "empty": "Chưa có ngân sách phù hợp",
+      "emptyHint": "Tạo ngân sách để theo dõi mức sử dụng ngay trong báo cáo."
+    },
+    "goals": {
+      "title": "Mục tiêu tiết kiệm",
+      "subtitle": "Tiến độ tích lũy cho các kế hoạch của bạn",
+      "active": "{{count}} đang chạy",
+      "saved": "Đã tích lũy",
+      "periodContribution": "Đóng góp trong kỳ",
+      "target": "Mục tiêu",
+      "activeLabel": "Đang chạy",
+      "pausedLabel": "Tạm dừng",
+      "completedLabel": "Hoàn thành",
+      "empty": "Chưa có mục tiêu tiết kiệm",
+      "emptyHint": "Tạo mục tiêu để theo dõi tiến độ tích lũy tại đây."
+    },
+    "ai": {
+      "title": "AI Financial Insights",
+      "comingSoon": "Sắp ra mắt",
+      "subtitle": "Nền tảng dữ liệu đã sẵn sàng cho các phân tích cá nhân hóa ở giai đoạn tiếp theo.",
+      "spending": "Phát hiện chi tiêu",
+      "spendingHint": "Nhận diện thay đổi bất thường theo danh mục.",
+      "cashFlow": "Dự báo dòng tiền",
+      "cashFlowHint": "Phân tích xu hướng thu, chi và số dư.",
+      "recommendation": "Gợi ý hành động",
+      "recommendationHint": "Đề xuất bám sát ngân sách và mục tiêu."
+    },
+    "states": {
+      "errorTitle": "Không thể tải phần báo cáo này",
+      "errorHint": "Kết nối dữ liệu đang gặp sự cố. Vui lòng thử lại.",
+      "emptyTitle": "Chưa có dữ liệu báo cáo",
+      "emptyHint": "Thử chọn phạm vi khác hoặc thêm giao dịch để xem phân tích."
+    }
   },
   "transfer": {
     "header": "Quản lý chuyển tiền",
