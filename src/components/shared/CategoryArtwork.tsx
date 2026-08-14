@@ -14,6 +14,12 @@ const dimensions = {
 };
 
 function CategoryGlyph({ icon }: { icon: string }) {
+  if (["laptop", "computer"].includes(icon)) {
+    return <><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M2 20h20M9 17v3m6-3v3" /></>;
+  }
+  if (["plane", "travel"].includes(icon)) {
+    return <><path d="M22 2 9 15M22 2l-7 20-4-9-9-4 20-7Z" /></>;
+  }
   if (["briefcase", "work"].includes(icon)) {
     return <><rect x="3" y="7" width="18" height="13" rx="3" /><path d="M9 7V5h6v2M3 12h18M10 12v2h4v-2" /></>;
   }

@@ -32,7 +32,7 @@ export const Tabs: React.FC<TabsProps> = ({
             key={tab.key}
             onClick={() => onChange(tab.key)}
             className={`
-              flex-1 text-center py-2 px-4 text-sm font-baloo font-semibold rounded-full
+              flex-1 text-center py-2 px-2 sm:px-4 text-xs sm:text-sm leading-tight font-baloo font-semibold rounded-full
               transition-all duration-200 ease-in-out focus:outline-none z-10
               ${
                 isActive
