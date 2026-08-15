@@ -12,6 +12,7 @@ import { useCategoryTree } from "@/hooks/use-categories";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { CategoryTreeNode, TransactionType } from "@/types/category";
 import { CreateTransactionInput, Transaction, UpdateTransactionInput } from "@/types/transaction";
+import { instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -103,11 +104,9 @@ function flattenTree(nodes: CategoryTreeNode[], depth = 0): FlatCategoryOption[]
 }
 
 const getLocalDateString = (dateInput?: string | Date) => {
-  const date = dateInput ? new Date(dateInput) : new Date();
-  if (isNaN(date.getTime())) return new Date().toISOString().split("T")[0];
-  const offset = date.getTimezoneOffset();
-  const localDate = new Date(date.getTime() - (offset * 60 * 1000));
-  return localDate.toISOString().split("T")[0];
+  if (!dateInput) return todayInBusinessTime();
+  if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) return dateInput;
+  return instantToBusinessDate(dateInput);
 };
 
 export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
@@ -318,16 +317,12 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   const submitForm = (values: TransactionFormValues) => {
     if (fileError) return;
 
-    // Construct local Date at noon to avoid timezone shift on backend parser
-    const localDate = new Date(values.date);
-    localDate.setHours(12, 0, 0, 0);
-
     const payload = {
       amount: values.amount,
       type: values.type,
       walletId: values.walletId,
       categoryId: values.categoryId,
-      date: localDate.toISOString(),
+      date: values.date,
       description: values.description?.trim() || null,
       location: values.location?.trim() || null,
     };

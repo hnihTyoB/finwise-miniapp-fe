@@ -20,17 +20,18 @@ import {
 import { SavingGoalCard } from "./components/SavingGoalCard";
 import { SavingGoalFormModal } from "./components/SavingGoalFormModal";
 import { SavingGoalSkeleton } from "./components/SavingGoalSkeleton";
+import { addCalendarDays, todayInBusinessTime } from "@/lib/business-time";
 
 const PAGE_SIZE = 6;
 type StatusFilter = "ALL" | SavingGoalStatus;
 type DueFilter = "ALL" | "OVERDUE" | "NEXT_30_DAYS" | "CUSTOM";
 
 function endOfLocalDay(value: string): string | undefined {
-  return value ? new Date(`${value}T23:59:59.999`).toISOString() : undefined;
+  return value || undefined;
 }
 
 function startOfLocalDay(value: string): string | undefined {
-  return value ? new Date(`${value}T00:00:00`).toISOString() : undefined;
+  return value || undefined;
 }
 
 const SavingGoalsPage: React.FC = () => {
@@ -50,11 +51,10 @@ const SavingGoalsPage: React.FC = () => {
   const [sortBy, order] = sort.split(":") as [SavingGoalSortField, SavingGoalSortOrder];
 
   const dueRange = useMemo(() => {
-    if (dueFilter === "OVERDUE") return { dueTo: new Date().toISOString() };
+    if (dueFilter === "OVERDUE") return { dueTo: addCalendarDays(todayInBusinessTime(), -1) };
     if (dueFilter === "NEXT_30_DAYS") {
-      const end = new Date();
-      end.setDate(end.getDate() + 30);
-      return { dueFrom: new Date().toISOString(), dueTo: end.toISOString() };
+      const today = todayInBusinessTime();
+      return { dueFrom: today, dueTo: addCalendarDays(today, 30) };
     }
     if (dueFilter === "CUSTOM") return { dueFrom: startOfLocalDay(dueFrom), dueTo: endOfLocalDay(dueTo) };
     return {};

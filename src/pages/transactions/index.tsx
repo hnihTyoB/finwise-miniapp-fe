@@ -32,15 +32,14 @@ import { TransactionFormModal } from "./components/TransactionFormModal";
 import { TransactionDetailModal } from "./components/TransactionDetailModal";
 import { TransactionSkeleton } from "./components/TransactionSkeleton";
 import { transactionService } from "@/services/transaction.service";
+import { addCalendarDays, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
 const PAGE_SIZE = 10;
 
 const getLocalDateString = (dateInput?: string | Date) => {
-  const date = dateInput ? new Date(dateInput) : new Date();
-  if (isNaN(date.getTime())) return new Date().toISOString().split("T")[0];
-  const offset = date.getTimezoneOffset();
-  const localDate = new Date(date.getTime() - (offset * 60 * 1000));
-  return localDate.toISOString().split("T")[0];
+  if (!dateInput) return todayInBusinessTime();
+  if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) return dateInput;
+  return instantToBusinessDate(dateInput);
 };
 
 function getNumberSeparators(locale: string): { group: string; decimal: string } {
@@ -152,14 +151,10 @@ const TransactionsPage: React.FC = () => {
     if (type) q.type = type;
 
     if (dateFrom) {
-      const from = new Date(dateFrom);
-      from.setHours(0, 0, 0, 0);
-      q.dateFrom = from.toISOString();
+      q.dateFrom = dateFrom;
     }
     if (dateTo) {
-      const to = new Date(dateTo);
-      to.setHours(23, 59, 59, 999);
-      q.dateTo = to.toISOString();
+      q.dateTo = dateTo;
     }
 
     if (minAmount) q.minAmount = minAmount;
@@ -208,8 +203,8 @@ const TransactionsPage: React.FC = () => {
     return Object.keys(groupedTransactions).sort((a, b) => {
       // Sort dates according to overall query sort order
       return order === "desc"
-        ? new Date(b).getTime() - new Date(a).getTime()
-        : new Date(a).getTime() - new Date(b).getTime();
+        ? b.localeCompare(a)
+        : a.localeCompare(b);
     });
   }, [groupedTransactions, order]);
 
@@ -242,10 +237,8 @@ const TransactionsPage: React.FC = () => {
 
   // Generate localized group header
   const getGroupHeaderLabel = (dateStr: string) => {
-    const todayStr = getLocalDateString(new Date());
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = getLocalDateString(yesterday);
+    const todayStr = todayInBusinessTime();
+    const yesterdayStr = addCalendarDays(todayStr, -1);
 
     if (dateStr === todayStr) {
       return t("transaction.today");
@@ -257,7 +250,7 @@ const TransactionsPage: React.FC = () => {
     try {
       return new Intl.DateTimeFormat(intlLocale, {
         dateStyle: "full",
-      }).format(new Date(dateStr));
+      }).format(new Date(`${dateStr}T00:00:00Z`));
     } catch {
       return dateStr;
     }

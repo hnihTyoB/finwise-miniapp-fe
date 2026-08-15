@@ -41,13 +41,11 @@ export function parseMoneyInput(value: string, locale: string): string {
 }
 
 export function toLocalDate(value?: string): string {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return "";
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  if (!value) return todayInBusinessTime();
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : instantToBusinessDate(value);
 }
 
 export function toLocalDateTime(value?: string): string {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return "";
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  return instantToBusinessDateTimeInput(value);
 }
+import { instantToBusinessDate, instantToBusinessDateTimeInput, todayInBusinessTime } from "./business-time";

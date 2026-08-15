@@ -20,23 +20,18 @@ import { OverviewMetrics } from "./components/OverviewMetrics";
 import { ReportFilters } from "./components/ReportFilters";
 import { ReportEmptyState, ReportErrorState, ReportSectionSkeleton } from "./components/ReportState";
 import { SavingGoalsAnalytics } from "./components/SavingGoalsAnalytics";
-
-function localDateValue(date: Date): string {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
+import { addCalendarDays, businessDateStartIso, todayInBusinessTime } from "@/lib/business-time";
 
 function initialCustomDates(): { from: string; to: string } {
-  const now = new Date();
+  const today = todayInBusinessTime();
   return {
-    from: localDateValue(new Date(now.getFullYear(), now.getMonth(), 1)),
-    to: localDateValue(now),
+    from: `${today.slice(0, 7)}-01`,
+    to: today,
   };
 }
 
 function toInclusiveBoundary(value: string, endBoundary: boolean): string {
-  const date = new Date(`${value}T00:00:00`);
-  if (endBoundary) date.setDate(date.getDate() + 1);
-  return date.toISOString();
+  return businessDateStartIso(endBoundary ? addCalendarDays(value, 1) : value);
 }
 
 const ReportsPage: React.FC = () => {
@@ -66,7 +61,6 @@ const ReportsPage: React.FC = () => {
       dateFrom: toInclusiveBoundary(dateFrom, false),
       dateTo: toInclusiveBoundary(dateTo, true),
     } : {}),
-    timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
     ...(walletId ? { walletId } : {}),
     ...(!walletId && currency ? { currency } : {}),
     granularity: "AUTO",

@@ -12,6 +12,7 @@ import { TranslationFunction, useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { Budget, BudgetPeriod, BudgetType, CreateBudgetInput } from "@/types/budget";
 import { CategoryTreeNode } from "@/types/category";
+import { instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -56,14 +57,12 @@ function parseAmountInput(value: string, locale: string): string {
 }
 
 function localDate(value?: string): string {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return "";
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
+  if (!value) return todayInBusinessTime();
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : instantToBusinessDate(value);
 }
 
 function toIsoDate(value: string): string {
-  return new Date(`${value}T00:00:00`).toISOString();
+  return value;
 }
 
 function flattenExpenseCategories(nodes: CategoryTreeNode[], depth = 0): Array<{ category: CategoryTreeNode; depth: number }> {
@@ -94,7 +93,7 @@ const createSchema = (t: TranslationFunction) => z.object({
   if (values.period === "CUSTOM" && !values.endDate) {
     context.addIssue({ code: "custom", path: ["endDate"], message: t("validation.budgetEndDateRequired") });
   }
-  if (values.endDate && values.startDate && values.endDate <= values.startDate) {
+  if (values.endDate && values.startDate && values.endDate < values.startDate) {
     context.addIssue({ code: "custom", path: ["endDate"], message: t("validation.budgetEndDateAfterStart") });
   }
 });

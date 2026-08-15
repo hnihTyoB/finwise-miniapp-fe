@@ -11,6 +11,7 @@ import { useWalletSearch } from "@/hooks/use-wallets";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
 import { formatWalletBalance } from "@/lib/wallet-format";
+import { addCalendarDays, businessDateStartIso } from "@/lib/business-time";
 import {
   CreateTransferInput,
   Transfer,
@@ -28,13 +29,13 @@ import { TransferSkeleton } from "./components/TransferSkeleton";
 const PAGE_SIZE = 10;
 
 function startOfLocalDay(value: string): string {
-  const date = new Date(`${value}T00:00:00`);
-  return date.toISOString();
+  return businessDateStartIso(value);
 }
 
 function endOfLocalDay(value: string): string {
-  const date = new Date(`${value}T23:59:59.999`);
-  return date.toISOString();
+  return new Date(
+    new Date(businessDateStartIso(addCalendarDays(value, 1))).getTime() - 1,
+  ).toISOString();
 }
 
 const TransfersPage: React.FC = () => {

@@ -10,7 +10,6 @@ export interface ReportQuery {
   period: ReportPeriodPreset;
   dateFrom?: string;
   dateTo?: string;
-  timezoneOffsetMinutes: number;
   walletId?: string;
   currency?: string;
   granularity: ReportGranularity;
@@ -20,7 +19,7 @@ export interface ReportPeriod {
   preset: ReportPeriodPreset;
   from: string;
   to: string;
-  timezoneOffsetMinutes: number;
+  timeZone: "Asia/Ho_Chi_Minh";
   generatedAt: string;
 }
 
