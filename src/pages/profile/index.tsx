@@ -16,7 +16,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
-import { IconGradients } from "@/components/ui/icons";
+import { EyeIcon, EyeOffIcon, IconGradients } from "@/components/ui/icons";
 import {
   AvatarEditorModal,
   AvatarPosition,
@@ -73,6 +73,13 @@ const ProfilePage: React.FC = () => {
   const [avatarPosition, setAvatarPosition] = useState<AvatarPosition>({
     x: user?.avatarPositionX ?? 50,
     y: user?.avatarPositionY ?? 50,
+  });
+  const [passwordVisibility, setPasswordVisibility] = useState<
+    Record<keyof PasswordFormValues, boolean>
+  >({
+    oldPassword: false,
+    newPassword: false,
+    confirmPassword: false,
   });
 
   const tabs = [
@@ -217,6 +224,11 @@ const ProfilePage: React.FC = () => {
         text: t("profile.passwordSuccess"),
       });
       resetPasswordForm();
+      setPasswordVisibility({
+        oldPassword: false,
+        newPassword: false,
+        confirmPassword: false,
+      });
     },
     onError: (error: unknown) => {
       openSnackbar({
@@ -336,6 +348,28 @@ const ProfilePage: React.FC = () => {
     });
   };
 
+  const renderPasswordVisibilityToggle = (field: keyof PasswordFormValues) => {
+    const isVisible = passwordVisibility[field];
+
+    return (
+      <button
+        type="button"
+        aria-label={t(isVisible ? "profile.hidePassword" : "profile.showPassword")}
+        aria-pressed={isVisible}
+        onClick={() =>
+          setPasswordVisibility((current) => ({
+            ...current,
+            [field]: !current[field],
+          }))
+        }
+        disabled={updatePasswordMutation.isPending}
+        className="flex h-8 w-8 items-center justify-center rounded-full text-clay-text-muted transition-all duration-200 ease-in-out hover:bg-clay-primary/10 hover:text-clay-primary focus:outline-none focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isVisible ? <EyeOffIcon /> : <EyeIcon />}
+      </button>
+    );
+  };
+
   return (
     <Page className="page">
       <Header title={t("profile.header")} showBackIcon={true} onBackClick={() => navigate("/")} />
@@ -430,28 +464,34 @@ const ProfilePage: React.FC = () => {
               <Input
                 label={t("profile.currentPassword")}
                 placeholder={t("profile.currentPasswordPlaceholder")}
-                type="password"
+                type={passwordVisibility.oldPassword ? "text" : "password"}
+                autoComplete="current-password"
                 error={passwordErrors.oldPassword?.message}
                 {...registerPassword("oldPassword")}
                 disabled={updatePasswordMutation.isPending}
+                endAdornment={renderPasswordVisibilityToggle("oldPassword")}
               />
 
               <Input
                 label={t("profile.newPassword")}
                 placeholder={t("profile.newPasswordPlaceholder")}
-                type="password"
+                type={passwordVisibility.newPassword ? "text" : "password"}
+                autoComplete="new-password"
                 error={passwordErrors.newPassword?.message}
                 {...registerPassword("newPassword")}
                 disabled={updatePasswordMutation.isPending}
+                endAdornment={renderPasswordVisibilityToggle("newPassword")}
               />
 
               <Input
                 label={t("profile.confirmNewPassword")}
                 placeholder={t("profile.confirmNewPasswordPlaceholder")}
-                type="password"
+                type={passwordVisibility.confirmPassword ? "text" : "password"}
+                autoComplete="new-password"
                 error={passwordErrors.confirmPassword?.message}
                 {...registerPassword("confirmPassword")}
                 disabled={updatePasswordMutation.isPending}
+                endAdornment={renderPasswordVisibilityToggle("confirmPassword")}
               />
 
               <Button

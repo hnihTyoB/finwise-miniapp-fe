@@ -276,9 +276,9 @@ body {
   );
 }
 
-/* Reserve space for native right-buttons (96px), both 36px controls, and gaps. */
+/* Reserve space for native right-buttons (96px), three 36px controls, and gaps. */
 .zaui-header {
   padding-right: calc(
-    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 192px
+    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 236px
   );
 }

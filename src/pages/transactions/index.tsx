@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -20,6 +20,7 @@ import {
 import { useWallets, walletKeys } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromNotifications } from "@/lib/navigation-state";
 import {
   CreateTransactionInput,
   Transaction,
@@ -93,6 +94,7 @@ function parseAmountInput(value: string, locale: string): string {
 
 const TransactionsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { openSnackbar } = useSnackbar();
   const { t, intlLocale } = useI18n();
@@ -249,7 +251,10 @@ const TransactionsPage: React.FC = () => {
 
     try {
       return new Intl.DateTimeFormat(intlLocale, {
-        dateStyle: "full",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
       }).format(new Date(`${dateStr}T00:00:00Z`));
     } catch {
       return dateStr;
@@ -417,7 +422,7 @@ const TransactionsPage: React.FC = () => {
       <Header
         title={t("transaction.header")}
         showBackIcon
-        onBackClick={() => navigate("/")}
+        onBackClick={() => isFromNotifications(location.state) ? navigate(-1) : navigate("/")}
       />
       <IconGradients />
 
