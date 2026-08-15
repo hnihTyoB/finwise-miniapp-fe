@@ -51,7 +51,8 @@
     "budgetDetail": "Chi tiết ngân sách",
     "savingGoals": "Mục tiêu tiết kiệm",
     "savingGoalDetail": "Chi tiết mục tiêu tiết kiệm",
-    "reports": "Báo cáo tài chính"
+    "reports": "Báo cáo tài chính",
+    "notifications": "Thông báo & nhắc nhở"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -199,7 +200,8 @@
     "transfers": "Chuyển tiền giữa các ví",
     "budgets": "Quản lý ngân sách chi tiêu",
     "savingGoals": "Quản lý mục tiêu tiết kiệm",
-    "reports": "Báo cáo & phân tích tài chính"
+    "reports": "Báo cáo & phân tích tài chính",
+    "notifications": "Thông báo & nhắc nhở"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -224,6 +226,8 @@
     "passwordSubmit": "Đổi Mật Khẩu",
     "passwordSuccess": "Thay đổi mật khẩu thành công! 🔑",
     "passwordFailed": "Thay đổi mật khẩu thất bại.",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
     "sessionManagement": "Quản lý phiên đăng nhập",
     "sessionDescription": "Bảo vệ tài khoản bằng cách đăng xuất khỏi tất cả các thiết bị và trình duyệt khác mà bạn đã đăng nhập trước đó.",
     "logoutOthers": "Đăng xuất các thiết bị khác",
@@ -1103,5 +1107,115 @@
     "needTwoWallets": "Bạn cần ít nhất hai ví đang hoạt động để chuyển tiền.",
     "needTwoWalletsAction": "Tạo ít nhất hai ví đang hoạt động trước khi chuyển tiền. Chạm để quản lý ví.",
     "paginationLabel": "Phân trang lịch sử chuyển tiền"
+  },
+  "notification": {
+    "header": "Thông báo & nhắc nhở",
+    "open": "Mở trung tâm thông báo",
+    "badgeLabel": "Có {{count}} thông báo chưa đọc",
+    "overview": "Trung tâm tài chính",
+    "unreadCount": "thông báo chưa đọc",
+    "unread": "Chưa đọc",
+    "tabs": { "inbox": "Thông báo", "reminders": "Nhắc nhở", "settings": "Tùy chọn" },
+    "list": "Thông báo gần đây",
+    "syncing": "Đang cập nhật...",
+    "loading": "Đang tải thông báo...",
+    "loadFailed": "Không thể tải thông báo",
+    "connectionFailed": "Kết nối tới dịch vụ thông báo đang gặp sự cố.",
+    "empty": "Không có thông báo nào",
+    "emptyHint": "Các cảnh báo ngân sách, mục tiêu, giao dịch và thanh toán sẽ xuất hiện tại đây.",
+    "paginationLabel": "Phân trang thông báo",
+    "markRead": "Đánh dấu đã đọc",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "markAllSuccess": "Đã đánh dấu tất cả thông báo là đã đọc.",
+    "viewDetail": "Xem chi tiết",
+    "deleteTitle": "Xóa thông báo?",
+    "deleteHint": "Thông báo sẽ bị xóa vĩnh viễn khỏi hộp thư của bạn.",
+    "deleteAria": "Xóa thông báo {{title}}",
+    "deleteSuccess": "Đã xóa thông báo.",
+    "actionFailed": "Không thể cập nhật thông báo. Vui lòng thử lại.",
+    "filter": {
+      "all": "Tất cả", "unread": "Chưa đọc", "read": "Đã đọc",
+      "type": "Loại sự kiện", "allTypes": "Tất cả loại",
+      "priority": "Mức ưu tiên", "allPriorities": "Tất cả mức"
+    },
+    "priority": { "LOW": "Thấp", "NORMAL": "Bình thường", "HIGH": "Quan trọng", "CRITICAL": "Khẩn cấp" },
+    "type": {
+      "BUDGET_NEAR_LIMIT": "Sắp vượt ngân sách",
+      "BUDGET_EXCEEDED": "Vượt ngân sách",
+      "SAVING_GOAL_NEAR_TARGET": "Sắp đạt mục tiêu",
+      "SAVING_GOAL_ACHIEVED": "Đã đạt mục tiêu",
+      "SAVING_GOAL_DUE_SOON": "Mục tiêu sắp đến hạn",
+      "RECURRING_PAYMENT_DUE": "Thanh toán đến hạn",
+      "UNUSUAL_TRANSACTION": "Giao dịch bất thường",
+      "USER_REMINDER": "Nhắc nhở cá nhân",
+      "SYSTEM": "Hệ thống"
+    },
+    "content": {
+      "budgetNearTitle": "Ngân sách sắp chạm hạn mức: {{name}}",
+      "budgetExceededTitle": "Ngân sách đã vượt hạn mức: {{name}}",
+      "budgetMessage": "Chi tiêu đã đạt {{percentage}}% ngân sách này.",
+      "goalNearTitle": "Sắp đạt mục tiêu tiết kiệm: {{name}}",
+      "goalNearMessage": "Bạn đã hoàn thành {{percentage}}% mục tiêu tiết kiệm này.",
+      "goalAchievedTitle": "Đã đạt mục tiêu tiết kiệm: {{name}}",
+      "goalAchievedMessage": "Chúc mừng! Bạn đã hoàn thành mục tiêu tiết kiệm này.",
+      "goalDueTitle": "Mục tiêu tiết kiệm sắp đến hạn: {{name}}",
+      "goalDueMessage": "Ngày mục tiêu là {{date}}.",
+      "unusualTitle": "Phát hiện giao dịch bất thường",
+      "unusualMessage": "Khoản chi này cao hơn đáng kể so với lịch sử chi tiêu gần đây trong cùng ví.",
+      "reminderFallback": "Một lịch nhắc tài chính đã đến hạn."
+    },
+    "settings": {
+      "alertTitle": "Loại cảnh báo",
+      "alertHint": "Chọn những tín hiệu tài chính bạn muốn FinWise theo dõi.",
+      "budget": "Cảnh báo ngân sách", "budgetHint": "Sắp chạm hoặc vượt hạn mức chi tiêu.",
+      "savingGoal": "Tiến độ tiết kiệm", "savingGoalHint": "Tiến độ và thời hạn của mục tiêu.",
+      "reminder": "Khoản thanh toán & nhắc nhở", "reminderHint": "Lịch nhắc cá nhân và khoản chi định kỳ.",
+      "unusual": "Giao dịch bất thường", "unusualHint": "Khoản chi lớn bất thường so với lịch sử.",
+      "channelTitle": "Kênh nhận thông báo", "channelHint": "Chọn ít nhất một kênh nhận cảnh báo.",
+      "channelRequired": "Luôn cần ít nhất một kênh. Zalo và Push đã được chuẩn bị cho giai đoạn kết nối nhà cung cấp.",
+      "save": "Lưu tùy chọn", "saveSuccess": "Đã lưu tùy chọn thông báo.", "saveFailed": "Không thể lưu tùy chọn thông báo."
+    },
+    "channel": { "IN_APP": "Trong ứng dụng", "EMAIL": "Email", "ZALO": "Zalo", "PUSH": "Push" },
+    "channelHint": { "IN_APP": "Hộp thư và badge", "EMAIL": "Gửi tới email tài khoản", "ZALO": "Kết nối sắp tới", "PUSH": "Kết nối sắp tới" }
+  },
+  "reminder": {
+    "createShort": "Tạo lịch",
+    "createTitle": "Tạo nhắc nhở",
+    "editTitle": "Chỉnh sửa nhắc nhở",
+    "list": "Lịch nhắc của bạn",
+    "loading": "Đang tải lịch nhắc...",
+    "loadFailed": "Không thể tải lịch nhắc",
+    "connectionFailed": "Kết nối tới dịch vụ nhắc nhở đang gặp sự cố.",
+    "empty": "Chưa có lịch nhắc nào",
+    "emptyHint": "Tạo lịch cho hóa đơn, tiền thuê nhà hoặc một việc tài chính quan trọng.",
+    "createFirst": "Tạo nhắc nhở đầu tiên",
+    "syncing": "Đang cập nhật...",
+    "paginationLabel": "Phân trang nhắc nhở",
+    "active": "Đang bật", "paused": "Tạm dừng", "pause": "Tạm dừng", "resume": "Bật lại",
+    "schedule": "Chu kỳ", "nextTrigger": "Lần nhắc tiếp theo", "noNextTrigger": "Chưa có lịch tiếp theo",
+    "createSuccess": "Đã tạo nhắc nhở.", "updateSuccess": "Đã cập nhật nhắc nhở.",
+    "pauseSuccess": "Đã tạm dừng nhắc nhở.", "resumeSuccess": "Đã bật lại nhắc nhở.",
+    "saveFailed": "Không thể lưu nhắc nhở. Hãy kiểm tra lịch và thử lại.",
+    "deleteTitle": "Xóa nhắc nhở?", "deleteHint": "Lịch nhắc này sẽ bị xóa vĩnh viễn.",
+    "deleteSuccess": "Đã xóa nhắc nhở.", "deleteFailed": "Không thể xóa nhắc nhở.",
+    "type": { "GENERAL": "Nhắc nhở chung", "RECURRING_PAYMENT": "Thanh toán định kỳ" },
+    "frequency": {
+      "ONCE": "Một lần", "DAILY": "Mỗi {{count}} ngày", "WEEKLY": "Mỗi {{count}} tuần",
+      "MONTHLY": "Mỗi {{count}} tháng", "YEARLY": "Mỗi {{count}} năm"
+    },
+    "frequencyOption": { "ONCE": "Một lần", "DAILY": "Hàng ngày", "WEEKLY": "Hàng tuần", "MONTHLY": "Hàng tháng", "YEARLY": "Hàng năm" },
+    "filter": { "type": "Loại nhắc nhở", "allTypes": "Tất cả loại", "status": "Trạng thái", "allStatuses": "Tất cả trạng thái" },
+    "form": {
+      "type": "Loại nhắc nhở", "title": "Tiêu đề", "titlePlaceholder": "Ví dụ: Thanh toán tiền điện",
+      "message": "Ghi chú", "messagePlaceholder": "Số tiền, nhà cung cấp hoặc thông tin cần nhớ...",
+      "remindAt": "Thời gian bắt đầu", "frequency": "Tần suất", "repeatInterval": "Lặp lại sau mỗi",
+      "endAt": "Kết thúc lặp (không bắt buộc)", "active": "Bật nhắc nhở", "activeHint": "Thông báo sẽ được tạo khi lịch đến hạn."
+    },
+    "validation": {
+      "titleRequired": "Vui lòng nhập tiêu đề", "titleMax": "Tiêu đề tối đa 160 ký tự",
+      "messageMax": "Ghi chú tối đa 2000 ký tự", "remindAtRequired": "Vui lòng chọn thời gian nhắc",
+      "interval": "Chu kỳ lặp phải từ 1 đến 365", "future": "Lịch nhắc một lần phải nằm trong tương lai",
+      "onceNoEnd": "Lịch nhắc một lần không có ngày kết thúc", "endAfter": "Thời gian kết thúc phải sau thời gian bắt đầu"
+    }
   }
 }

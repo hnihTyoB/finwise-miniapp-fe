@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useParams, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { CategoryArtwork } from "@/components/shared/CategoryArtwork";
 import { Badge, BadgeType } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +20,7 @@ import {
 } from "@/hooks/use-saving-goals";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromNotifications } from "@/lib/navigation-state";
 import { toLocalDate } from "@/lib/money-input";
 import {
   CreateSavingGoalInput,
@@ -46,6 +47,7 @@ const SavingGoalDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
   const goalId = params.id || "";
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { formatCurrency, formatDate, formatNumber, t } = useI18n();
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -187,7 +189,7 @@ const SavingGoalDetailPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("savingGoal.detailHeader")} showBackIcon onBackClick={() => navigate("/saving-goals")} />
+      <Header title={t("savingGoal.detailHeader")} showBackIcon onBackClick={() => isFromNotifications(location.state) ? navigate(-1) : navigate("/saving-goals")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Header, Page, useNavigate, useParams, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { CategoryArtwork } from "@/components/shared/CategoryArtwork";
 import { Badge, BadgeType } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,7 @@ import {
 import { useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromNotifications } from "@/lib/navigation-state";
 import { BudgetUsageStatus, CreateBudgetInput } from "@/types/budget";
 import { BudgetFormModal } from "./components/BudgetFormModal";
 import { BudgetSkeleton } from "./components/BudgetSkeleton";
@@ -30,6 +31,7 @@ const BudgetDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
   const budgetId = params.id || "";
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { formatCurrency, formatDate, formatNumber, t } = useI18n();
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -69,7 +71,7 @@ const BudgetDetailPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("budget.detailHeader")} showBackIcon onBackClick={() => navigate("/budgets")} />
+      <Header title={t("budget.detailHeader")} showBackIcon onBackClick={() => isFromNotifications(location.state) ? navigate(-1) : navigate("/budgets")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

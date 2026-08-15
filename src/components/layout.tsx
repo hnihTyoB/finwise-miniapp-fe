@@ -16,6 +16,7 @@ import { ThemeControl } from "@/components/shared/ThemeControl";
 import { applyTheme, useThemeStore } from "@/stores/theme-store";
 import { I18nProvider } from "@/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitcher";
+import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
 
 import HomePage from "@/pages/index";
 import StyleGuidePage from "@/pages/style-guide";
@@ -34,6 +35,7 @@ import BudgetDetailPage from "@/pages/budgets/detail";
 import SavingGoalsPage from "@/pages/saving-goals/index";
 import SavingGoalDetailPage from "@/pages/saving-goals/detail";
 import ReportsPage from "@/pages/reports/index";
+import NotificationsPage from "@/pages/notifications/index";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -73,14 +75,13 @@ const Layout = () => {
       <App theme={theme}>
         <QueryClientProvider client={queryClient}>
           <SnackbarProvider>
-            <div
-              className="finwise-header-controls fixed z-[1001] flex items-center gap-2"
-            >
-              <ThemeControl />
-              <LanguageSwitcher />
-            </div>
             <ZMPRouter>
               <DocumentTitle />
+              <div className="finwise-header-controls fixed z-[1001] flex items-center gap-2">
+                <NotificationShortcut />
+                <ThemeControl />
+                <LanguageSwitcher />
+              </div>
               <AuthInitializer>
                 <AnimationRoutes>
                   {/* Public Auth Routes */}
@@ -102,6 +103,7 @@ const Layout = () => {
                   <Route path="/saving-goals" element={<AuthGuard><SavingGoalsPage /></AuthGuard>}></Route>
                   <Route path="/saving-goals/:id" element={<AuthGuard><SavingGoalDetailPage /></AuthGuard>}></Route>
                   <Route path="/reports" element={<AuthGuard><ReportsPage /></AuthGuard>}></Route>
+                  <Route path="/notifications" element={<AuthGuard><NotificationsPage /></AuthGuard>}></Route>
                   <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
                 </AnimationRoutes>
               </AuthInitializer>

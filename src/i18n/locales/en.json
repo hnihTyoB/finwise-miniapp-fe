@@ -51,7 +51,8 @@
     "budgetDetail": "Budget Details",
     "savingGoals": "Saving Goals",
     "savingGoalDetail": "Saving Goal Details",
-    "reports": "Financial Reports"
+    "reports": "Financial Reports",
+    "notifications": "Notifications & Reminders"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -199,7 +200,8 @@
     "transfers": "Transfer between wallets",
     "budgets": "Manage spending budgets",
     "savingGoals": "Manage saving goals",
-    "reports": "Financial reports & analytics"
+    "reports": "Financial reports & analytics",
+    "notifications": "Notifications & reminders"
   },
   "profile": {
     "header": "Account",
@@ -224,6 +226,8 @@
     "passwordSubmit": "Change Password",
     "passwordSuccess": "Password changed successfully! 🔑",
     "passwordFailed": "Could not change password.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "sessionManagement": "Manage sign-in sessions",
     "sessionDescription": "Protect your account by signing out of all other devices and browsers you previously used.",
     "logoutOthers": "Sign out other devices",
@@ -1094,5 +1098,115 @@
     "needTwoWallets": "You need at least two active wallets to make a transfer.",
     "needTwoWalletsAction": "Create at least two active wallets before making a transfer. Tap to manage wallets.",
     "paginationLabel": "Transfer history pagination"
+  },
+  "notification": {
+    "header": "Notifications & Reminders",
+    "open": "Open notification center",
+    "badgeLabel": "{{count}} unread notifications",
+    "overview": "Financial center",
+    "unreadCount": "unread notifications",
+    "unread": "Unread",
+    "tabs": { "inbox": "Notifications", "reminders": "Reminders", "settings": "Preferences" },
+    "list": "Recent notifications",
+    "syncing": "Updating...",
+    "loading": "Loading notifications...",
+    "loadFailed": "Could not load notifications",
+    "connectionFailed": "The notification service connection ran into a problem.",
+    "empty": "No notifications",
+    "emptyHint": "Budget, goal, transaction, and payment alerts will appear here.",
+    "paginationLabel": "Notification pagination",
+    "markRead": "Mark as read",
+    "markAllRead": "Mark all as read",
+    "markAllSuccess": "All notifications marked as read.",
+    "viewDetail": "View details",
+    "deleteTitle": "Delete notification?",
+    "deleteHint": "This notification will be permanently removed from your inbox.",
+    "deleteAria": "Delete notification {{title}}",
+    "deleteSuccess": "Notification deleted.",
+    "actionFailed": "Could not update the notification. Please try again.",
+    "filter": {
+      "all": "All", "unread": "Unread", "read": "Read",
+      "type": "Event type", "allTypes": "All types",
+      "priority": "Priority", "allPriorities": "All priorities"
+    },
+    "priority": { "LOW": "Low", "NORMAL": "Normal", "HIGH": "High", "CRITICAL": "Critical" },
+    "type": {
+      "BUDGET_NEAR_LIMIT": "Budget near limit",
+      "BUDGET_EXCEEDED": "Budget exceeded",
+      "SAVING_GOAL_NEAR_TARGET": "Goal near target",
+      "SAVING_GOAL_ACHIEVED": "Goal achieved",
+      "SAVING_GOAL_DUE_SOON": "Goal due soon",
+      "RECURRING_PAYMENT_DUE": "Payment due",
+      "UNUSUAL_TRANSACTION": "Unusual transaction",
+      "USER_REMINDER": "Personal reminder",
+      "SYSTEM": "System"
+    },
+    "content": {
+      "budgetNearTitle": "Budget nearing limit: {{name}}",
+      "budgetExceededTitle": "Budget exceeded: {{name}}",
+      "budgetMessage": "Spending has reached {{percentage}}% of this budget.",
+      "goalNearTitle": "Saving goal almost reached: {{name}}",
+      "goalNearMessage": "You have completed {{percentage}}% of this saving goal.",
+      "goalAchievedTitle": "Saving goal achieved: {{name}}",
+      "goalAchievedMessage": "Congratulations! You have reached this saving goal.",
+      "goalDueTitle": "Saving goal deadline approaching: {{name}}",
+      "goalDueMessage": "The target date is {{date}}.",
+      "unusualTitle": "Unusual transaction detected",
+      "unusualMessage": "This expense is significantly higher than your recent spending in the same wallet.",
+      "reminderFallback": "A scheduled financial reminder is due."
+    },
+    "settings": {
+      "alertTitle": "Alert types",
+      "alertHint": "Choose which financial signals FinWise should monitor.",
+      "budget": "Budget alerts", "budgetHint": "Spending approaching or exceeding a limit.",
+      "savingGoal": "Saving goal progress", "savingGoalHint": "Goal progress and deadlines.",
+      "reminder": "Payments & reminders", "reminderHint": "Personal schedules and recurring expenses.",
+      "unusual": "Unusual transactions", "unusualHint": "Expenses significantly above recent history.",
+      "channelTitle": "Delivery channels", "channelHint": "Select at least one channel for alerts.",
+      "channelRequired": "At least one channel is required. Zalo and Push are ready for a future provider connection.",
+      "save": "Save preferences", "saveSuccess": "Notification preferences saved.", "saveFailed": "Could not save notification preferences."
+    },
+    "channel": { "IN_APP": "In app", "EMAIL": "Email", "ZALO": "Zalo", "PUSH": "Push" },
+    "channelHint": { "IN_APP": "Inbox and badge", "EMAIL": "Send to account email", "ZALO": "Connection coming soon", "PUSH": "Connection coming soon" }
+  },
+  "reminder": {
+    "createShort": "New reminder",
+    "createTitle": "Create reminder",
+    "editTitle": "Edit reminder",
+    "list": "Your reminders",
+    "loading": "Loading reminders...",
+    "loadFailed": "Could not load reminders",
+    "connectionFailed": "The reminder service connection ran into a problem.",
+    "empty": "No reminders yet",
+    "emptyHint": "Schedule a bill, rent payment, or another important financial task.",
+    "createFirst": "Create your first reminder",
+    "syncing": "Updating...",
+    "paginationLabel": "Reminder pagination",
+    "active": "Active", "paused": "Paused", "pause": "Pause", "resume": "Resume",
+    "schedule": "Schedule", "nextTrigger": "Next reminder", "noNextTrigger": "No upcoming trigger",
+    "createSuccess": "Reminder created.", "updateSuccess": "Reminder updated.",
+    "pauseSuccess": "Reminder paused.", "resumeSuccess": "Reminder resumed.",
+    "saveFailed": "Could not save the reminder. Check the schedule and try again.",
+    "deleteTitle": "Delete reminder?", "deleteHint": "This reminder will be permanently deleted.",
+    "deleteSuccess": "Reminder deleted.", "deleteFailed": "Could not delete the reminder.",
+    "type": { "GENERAL": "General reminder", "RECURRING_PAYMENT": "Recurring payment" },
+    "frequency": {
+      "ONCE": "Once", "DAILY": "Every {{count}} day(s)", "WEEKLY": "Every {{count}} week(s)",
+      "MONTHLY": "Every {{count}} month(s)", "YEARLY": "Every {{count}} year(s)"
+    },
+    "frequencyOption": { "ONCE": "Once", "DAILY": "Daily", "WEEKLY": "Weekly", "MONTHLY": "Monthly", "YEARLY": "Yearly" },
+    "filter": { "type": "Reminder type", "allTypes": "All types", "status": "Status", "allStatuses": "All statuses" },
+    "form": {
+      "type": "Reminder type", "title": "Title", "titlePlaceholder": "For example: Pay electricity bill",
+      "message": "Note", "messagePlaceholder": "Amount, provider, or anything else to remember...",
+      "remindAt": "Start time", "frequency": "Frequency", "repeatInterval": "Repeat every",
+      "endAt": "Repeat until (optional)", "active": "Enable reminder", "activeHint": "A notification is created when the schedule is due."
+    },
+    "validation": {
+      "titleRequired": "Please enter a title", "titleMax": "Title must not exceed 160 characters",
+      "messageMax": "Note must not exceed 2000 characters", "remindAtRequired": "Please select a reminder time",
+      "interval": "Repeat interval must be from 1 to 365", "future": "A one-time reminder must be in the future",
+      "onceNoEnd": "A one-time reminder cannot have an end time", "endAfter": "End time must be after the start time"
+    }
   }
 }

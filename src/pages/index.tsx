@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/stores/auth-store";
-import { AIAssistantIcon, IconGradients, WalletIcon } from "@/components/ui/icons";
+import { AIAssistantIcon, IconGradients } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 
 function HomePage() {
@@ -101,6 +101,13 @@ function HomePage() {
           onClick={() => navigate("/reports")}
         >
           {t("home.reports")}
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
+          onClick={() => navigate("/notifications")}
+        >
+          {t("home.notifications")}
         </Button>
         <Button
           variant="secondary"
