@@ -12,6 +12,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { formatWalletBalance } from "@/lib/wallet-format";
 import { CreateTransferInput } from "@/types/transfer";
 import { Wallet } from "@/types/wallet";
+import { businessWallTimeToIso, instantToBusinessDateTimeInput } from "@/lib/business-time";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -78,10 +79,7 @@ function hasSufficientBalance(amount: string, balance: string): boolean {
 }
 
 function toLocalDateTimeInput(value?: string): string {
-  const date = value ? new Date(value) : new Date();
-  const validDate = Number.isNaN(date.getTime()) ? new Date() : date;
-  const localDate = new Date(validDate.getTime() - validDate.getTimezoneOffset() * 60_000);
-  return localDate.toISOString().slice(0, 16);
+  return instantToBusinessDateTimeInput(value);
 }
 
 function createTransferSchema(t: TranslationFunction, wallets: Wallet[]) {
@@ -220,7 +218,7 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
       destinationWalletId: values.destinationWalletId,
       amount: values.amount,
       note: values.note?.trim() || null,
-      transferredAt: new Date(values.transferredAt).toISOString(),
+      transferredAt: businessWallTimeToIso(values.transferredAt),
     });
   };
 

@@ -23,6 +23,7 @@ import { CategoryTreeNode } from "@/types/category";
 import { BudgetCard } from "./components/BudgetCard";
 import { BudgetFormModal } from "./components/BudgetFormModal";
 import { BudgetSkeleton } from "./components/BudgetSkeleton";
+import { todayInBusinessTime } from "@/lib/business-time";
 
 const PAGE_SIZE = 6;
 type TypeFilter = "ALL" | BudgetType;
@@ -30,14 +31,13 @@ type PeriodFilter = "ALL" | BudgetPeriod;
 type TimeFilter = "ALL" | "CURRENT" | "DATE";
 
 function localToday(): string {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  return todayInBusinessTime();
 }
 
 function activeAtForFilter(timeFilter: TimeFilter, date: string): string | undefined {
   if (timeFilter === "ALL") return undefined;
-  if (timeFilter === "CURRENT") return new Date().toISOString();
-  return date ? new Date(`${date}T12:00:00`).toISOString() : undefined;
+  if (timeFilter === "CURRENT") return todayInBusinessTime();
+  return date || undefined;
 }
 
 function flattenExpenseCategories(nodes: CategoryTreeNode[], depth = 0): Array<{ category: CategoryTreeNode; depth: number }> {

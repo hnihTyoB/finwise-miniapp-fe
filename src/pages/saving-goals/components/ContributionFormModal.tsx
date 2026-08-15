@@ -8,13 +8,14 @@ import { Modal } from "@/components/ui/Modal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { formatMoneyInput, parseMoneyInput, positiveAmountPattern, toLocalDateTime } from "@/lib/money-input";
 import { SavingContribution, SavingContributionInput } from "@/types/saving-goal";
+import { businessWallTimeToIso } from "@/lib/business-time";
 
 const createSchema = (t: TranslationFunction) => z.object({
   amount: z.string().trim().min(1, t("validation.contributionAmountRequired"))
     .regex(positiveAmountPattern, t("validation.contributionAmountInvalid"))
     .refine((value) => Number(value) > 0, t("validation.contributionAmountInvalid")),
   contributedAt: z.string().min(1, t("validation.contributionDateRequired"))
-    .refine((value) => new Date(value).getTime() <= Date.now(), t("validation.contributionDateFuture")),
+    .refine((value) => new Date(businessWallTimeToIso(value)).getTime() <= Date.now(), t("validation.contributionDateFuture")),
   note: z.string().max(500, t("validation.contributionNoteMax")),
 });
 
@@ -77,7 +78,7 @@ export const ContributionFormModal: React.FC<ContributionFormModalProps> = ({
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => onSubmit({
           amount: values.amount,
-          contributedAt: new Date(values.contributedAt).toISOString(),
+          contributedAt: businessWallTimeToIso(values.contributedAt),
           note: values.note.trim() || null,
         }))}
         noValidate

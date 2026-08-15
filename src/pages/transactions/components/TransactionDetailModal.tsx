@@ -126,8 +126,8 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
     try {
       return new Intl.DateTimeFormat(intlLocale, {
         dateStyle: "full",
-        timeStyle: "short",
-      }).format(new Date(transaction.date));
+        timeZone: "UTC",
+      }).format(new Date(`${transaction.date}T00:00:00Z`));
     } catch {
       return transaction.date;
     }

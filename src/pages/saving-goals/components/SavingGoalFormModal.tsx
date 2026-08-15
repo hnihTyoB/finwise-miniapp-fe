@@ -9,14 +9,13 @@ import { Modal } from "@/components/ui/Modal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { formatMoneyInput, parseMoneyInput, positiveAmountPattern, toLocalDate } from "@/lib/money-input";
 import { CreateSavingGoalInput, SavingGoal } from "@/types/saving-goal";
+import { addCalendarDays, todayInBusinessTime } from "@/lib/business-time";
 
 const GOAL_COLORS = ["#16A34A", "#0D9488", "#3B82F6", "#6366F1", "#A855F7", "#EC4899", "#EF4444", "#F97316", "#EAB308", "#64748B"];
 const GOAL_ICONS = ["laptop", "plane", "home", "car", "graduation-cap", "gift"];
 
 function tomorrow(): string {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  return toLocalDate(date.toISOString());
+  return addCalendarDays(todayInBusinessTime(), 1);
 }
 
 const createSchema = (t: TranslationFunction, currentDate?: string) => z.object({
@@ -26,7 +25,7 @@ const createSchema = (t: TranslationFunction, currentDate?: string) => z.object(
     .refine((value) => Number(value) > 0, t("validation.goalAmountInvalid")),
   currency: z.string().length(3, t("validation.currencyLength")).regex(/^[A-Za-z]{3}$/, t("validation.currencyLetters")),
   targetDate: z.string().min(1, t("validation.goalDateRequired"))
-    .refine((value) => value === currentDate || new Date(`${value}T23:59:59`).getTime() > Date.now(), t("validation.goalDateFuture")),
+    .refine((value) => value === currentDate || value >= todayInBusinessTime(), t("validation.goalDateFuture")),
   description: z.string().max(500, t("validation.descriptionMax")),
   icon: z.string().min(1).max(100),
   color: z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, t("validation.colorInvalid")),
@@ -89,7 +88,7 @@ export const SavingGoalFormModal: React.FC<SavingGoalFormModalProps> = ({
       name: values.name.trim(),
       targetAmount: values.targetAmount,
       currency: values.currency.toUpperCase(),
-      targetDate: new Date(`${values.targetDate}T23:59:59`).toISOString(),
+      targetDate: values.targetDate,
       description: values.description.trim() || null,
       icon: values.icon,
       color: values.color,

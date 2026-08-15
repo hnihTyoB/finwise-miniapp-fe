@@ -10,6 +10,7 @@ function Clock() {
     const updateClock = () => {
       const now = new Date();
       const formattedTime = now.toLocaleString(intlLocale, {
+        timeZone: "Asia/Ho_Chi_Minh",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",

@@ -94,7 +94,10 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [intlLocale]);
 
   const formatDate = useCallback((value: string | number | Date, options?: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(intlLocale, options).format(new Date(value)), [intlLocale]);
+    new Intl.DateTimeFormat(intlLocale, {
+      timeZone: "Asia/Ho_Chi_Minh",
+      ...options,
+    }).format(new Date(value)), [intlLocale]);
 
   const contextValue = useMemo<I18nContextValue>(() => ({
     locale,

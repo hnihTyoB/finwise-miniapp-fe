@@ -1,5 +1,12 @@
 # Project Memory (Frontend)
 
+## Date/time architecture (2026-08-16)
+
+- `Asia/Ho_Chi_Minh` is the single business/display timezone.
+- Transaction, Budget, and Saving Goal calendar dates are sent unchanged as `YYYY-MM-DD`, without parsing through the device timezone.
+- Datetime-local inputs such as transfers and contributions represent Vietnamese wall time and are converted to offset-aware UTC ISO strings before sending.
+- Timestamp display uses `Intl` with `Asia/Ho_Chi_Minh`; report requests never send the device offset.
+
 File này lưu trữ các quyết định thiết kế dài hạn và trạng thái hiện tại của dự án để đảm bảo tính nhất quán qua các phiên làm việc của Agent.
 
 ## Quyết định đang có hiệu lực
