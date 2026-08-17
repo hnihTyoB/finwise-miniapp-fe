@@ -55,6 +55,14 @@ function HomePage() {
         <Button
           variant="primary"
           fullWidth
+          onClick={() => navigate("/ai-assistant")}
+          className="gap-2 bg-clay-primary shadow-clay-raised hover:scale-[1.02] transition-all"
+        >
+          {t("home.aiAssistant")}
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
           onClick={() => navigate("/wallets")}
           className="gap-2"
         >

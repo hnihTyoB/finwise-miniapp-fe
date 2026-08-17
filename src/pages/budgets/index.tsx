@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -11,6 +11,7 @@ import { useCategoryTree } from "@/hooks/use-categories";
 import { useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromAIRecommendations } from "@/lib/navigation-state";
 import {
   BudgetPeriod,
   BudgetQuery,
@@ -49,6 +50,7 @@ function flattenExpenseCategories(nodes: CategoryTreeNode[], depth = 0): Array<{
 
 const BudgetsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { t } = useI18n();
   const [search, setSearch] = useState("");
@@ -141,7 +143,11 @@ const BudgetsPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("budget.header")} showBackIcon onBackClick={() => navigate("/")} />
+      <Header
+        title={t("budget.header")}
+        showBackIcon
+        onBackClick={() => isFromAIRecommendations(location.state) ? navigate(-1) : navigate("/")}
+      />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

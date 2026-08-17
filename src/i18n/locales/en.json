@@ -6,6 +6,7 @@
     "edit": "Edit",
     "saving": "Saving...",
     "delete": "Delete",
+    "error": "Something went wrong",
     "retry": "Try again",
     "loading": "Loading...",
     "processing": "Processing...",
@@ -52,7 +53,8 @@
     "savingGoals": "Saving Goals",
     "savingGoalDetail": "Saving Goal Details",
     "reports": "Financial Reports",
-    "notifications": "Notifications & Reminders"
+    "notifications": "Notifications & Reminders",
+    "aiAssistant": "AI Financial Assistant"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -201,7 +203,8 @@
     "budgets": "Manage spending budgets",
     "savingGoals": "Manage saving goals",
     "reports": "Financial reports & analytics",
-    "notifications": "Notifications & reminders"
+    "notifications": "Notifications & reminders",
+    "aiAssistant": "AI Financial Assistant"
   },
   "profile": {
     "header": "Account",
@@ -1207,6 +1210,127 @@
       "messageMax": "Note must not exceed 2000 characters", "remindAtRequired": "Please select a reminder time",
       "interval": "Repeat interval must be from 1 to 365", "future": "A one-time reminder must be in the future",
       "onceNoEnd": "A one-time reminder cannot have an end time", "endAfter": "End time must be after the start time"
+    }
+  },
+  "ai": {
+    "header": "FinWise AI Financial Assistant",
+    "shortHeader": "AI Assistant",
+    "liveBadge": "Live AI",
+    "subtitle": "Smart analysis, spending advice & OCR receipt extraction",
+    "tabs": {
+      "label": "AI Assistant features",
+      "chat": "Advisor",
+      "insights": "Insights",
+      "ocr": "Receipt"
+    },
+    "chat": {
+      "title": "FinWise AI Advisor",
+      "subtitle": "Ask questions about income, expenses, budgets & saving goals",
+      "placeholder": "Ask AI about your personal finances...",
+      "send": "Send",
+      "clearHistory": "New conversation",
+      "empty": "Start chatting with your AI Assistant",
+      "emptyHint": "Feel free to ask any question about your spending, budget, or saving strategies.",
+      "quickPromptsTitle": "Quick Questions",
+      "quickPrompts": {
+        "spending": "Analyze my spending and income for this month?",
+        "reduce": "Where can I cut expenses to save money?",
+        "anomalies": "Are there any unusual spending items recently?",
+        "saving": "Formulate a strategy to save 20% of income?"
+      },
+      "highlights": "Key Highlights",
+      "caveats": "Data Caveats",
+      "suggestedActions": "Suggested Actions",
+      "rateLimitTitle": "AI Request Rate Limit",
+      "rateLimitMessage": "You've sent too many AI requests recently. Please try again in {{seconds}} seconds.",
+      "countdown": "{{seconds}} sec"
+    },
+    "insights": {
+      "title": "AI Financial Insights & Recommendations",
+      "subtitle": "Automated trend analysis, anomaly detection, and optimization advice",
+      "period": "Analysis Period",
+      "tabsLabel": "Financial insights and recommendations",
+      "analysisTab": "Analysis",
+      "recommendationsTab": "Recommendations",
+      "focus": "Focus Area",
+      "priority": "Recommendation Priority",
+      "focusOptions": {
+        "ALL": "All",
+        "SPENDING": "Spending",
+        "INCOME": "Income",
+        "CASH_FLOW": "Cash Flow"
+      },
+      "priorityOptions": {
+        "BALANCED": "Balanced",
+        "REDUCE_SPENDING": "Reduce Spending",
+        "GROW_SAVINGS": "Grow Savings"
+      },
+      "sections": {
+        "trends": "Spending Trends",
+        "anomalies": "Anomaly Alerts",
+        "recommendations": "Improvement Suggestions",
+        "budgetRecs": "Budget Limit Recommendations",
+        "savingRecs": "Saving Goal Recommendations",
+        "actionRecs": "Priority Actions"
+      },
+      "trendDirection": {
+        "UP": "Up",
+        "DOWN": "Down",
+        "STABLE": "Stable"
+      },
+      "severity": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High"
+      },
+      "priorityLevel": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High"
+      },
+      "applyBudget": "Create Budget",
+      "applySaving": "Create Saving Goal",
+      "empty": "Not enough data for analysis",
+      "emptyHint": "Add more transactions so FinWise AI can generate accurate insights."
+    },
+    "ocr": {
+      "title": "AI Receipt Extraction (OCR)",
+      "subtitle": "Upload or take a photo of a receipt for automatic data extraction",
+      "uploadTitle": "Upload or capture a receipt",
+      "uploadHint": "Supports JPEG, PNG, WebP or PDF files (max 5 MB)",
+      "selectFile": "Select Receipt File",
+      "takePhoto": "Take Photo with Camera",
+      "extracting": "AI is analyzing your receipt...",
+      "extractingHint": "Extracting merchant, total, date, and category may take a few seconds...",
+      "resultTitle": "Extracted Details",
+      "confidence": "AI Confidence",
+      "merchant": "Merchant / Supplier",
+      "date": "Transaction Date",
+      "totalAmount": "Total Amount",
+      "taxAmount": "Tax Amount",
+      "category": "Suggested Category",
+      "lineItems": "Receipt Line Items",
+      "item": "Product / Service",
+      "quantity": "Qty",
+      "price": "Price",
+      "amount": "Total",
+      "rawText": "Raw Text from Receipt",
+      "previewAlt": "Receipt preview",
+      "itemCount": "{{count}} items",
+      "warnings": "AI Warnings",
+      "confirmTransaction": "Confirm Create Transaction",
+      "confirmHint": "Pre-fill this extracted receipt data into a new Transaction",
+      "reScan": "Scan Another Receipt"
+    },
+    "preview": {
+      "errorTitle": "Unable to load AI insights"
+    },
+    "errors": {
+      "rateLimit": "AI rate limit reached. Please wait for the countdown to finish.",
+      "unavailable": "AI service is temporarily unavailable. Please try again later.",
+      "notConfigured": "AI service is not configured with an API Key.",
+      "invalidResponse": "AI response format was invalid. Please try again.",
+      "extractFailed": "Failed to extract receipt data. Please check the image and try again."
     }
   }
 }

@@ -79,9 +79,21 @@ const createTransactionSchema = (t: TranslationFunction) => z.object({
 
 type TransactionFormValues = z.infer<ReturnType<typeof createTransactionSchema>>;
 
+export interface PrefilledTransactionData {
+  amount?: string;
+  type?: TransactionType;
+  walletId?: string;
+  categoryId?: string;
+  date?: string;
+  description?: string;
+  location?: string;
+}
+
 interface TransactionFormModalProps {
   isOpen: boolean;
   transaction?: Transaction;
+  initialValues?: PrefilledTransactionData;
+  initialReceiptFile?: File | null;
   isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (
@@ -112,13 +124,15 @@ const getLocalDateString = (dateInput?: string | Date) => {
 export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   isOpen,
   transaction,
+  initialValues,
+  initialReceiptFile,
   isSubmitting,
   onClose,
   onSubmit,
 }) => {
   const { t, intlLocale } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(initialReceiptFile || null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [deleteCurrentReceipt, setDeleteCurrentReceipt] = useState(false);
 
@@ -151,15 +165,15 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       };
     }
     return {
-      amount: "",
-      type: "EXPENSE",
-      walletId: "",
-      categoryId: "",
-      date: getLocalDateString(),
-      description: "",
-      location: "",
+      amount: initialValues?.amount || "",
+      type: initialValues?.type || "EXPENSE",
+      walletId: initialValues?.walletId || "",
+      categoryId: initialValues?.categoryId || "",
+      date: getLocalDateString(initialValues?.date),
+      description: initialValues?.description || "",
+      location: initialValues?.location || "",
     };
-  }, [transaction]);
+  }, [transaction, initialValues]);
 
   const {
     control,
@@ -177,11 +191,11 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       reset(defaultValues);
-      setSelectedFile(null);
+      setSelectedFile(initialReceiptFile || null);
       setFileError(null);
       setDeleteCurrentReceipt(false);
     }
-  }, [defaultValues, isOpen, reset]);
+  }, [defaultValues, initialReceiptFile, isOpen, reset]);
 
   const selectedType = watch("type") as TransactionType;
   const selectedWalletId = watch("walletId");
