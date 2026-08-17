@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { User } from "@/types/auth";
+import { useAIChatStore } from "@/stores/ai-chat-store";
 
 interface AuthState {
   user: User | null;
@@ -37,6 +38,7 @@ export const useAuthStore = create<AuthState>((set) => {
     clearAuth: () => {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      useAIChatStore.getState().clearMessages();
       set({
         user: null,
         accessToken: null,

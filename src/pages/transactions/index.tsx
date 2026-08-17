@@ -29,13 +29,36 @@ import {
   SortOrder,
   UpdateTransactionInput,
 } from "@/types/transaction";
-import { TransactionFormModal } from "./components/TransactionFormModal";
+import { CategoryTreeNode } from "@/types/category";
+import { PrefilledTransactionData, TransactionFormModal } from "./components/TransactionFormModal";
 import { TransactionDetailModal } from "./components/TransactionDetailModal";
 import { TransactionSkeleton } from "./components/TransactionSkeleton";
 import { transactionService } from "@/services/transaction.service";
 import { addCalendarDays, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
 const PAGE_SIZE = 10;
+
+interface TransactionPrefillNavigationState {
+  prefill: PrefilledTransactionData;
+  receiptFile?: File;
+}
+
+interface FlatCategoryOption {
+  category: CategoryTreeNode;
+  depth: number;
+}
+
+function getTransactionPrefillState(state: unknown): TransactionPrefillNavigationState | null {
+  if (!state || typeof state !== "object" || !("prefill" in state)) return null;
+
+  const candidate = state as { prefill?: unknown; receiptFile?: unknown };
+  if (!candidate.prefill || typeof candidate.prefill !== "object") return null;
+
+  return {
+    prefill: candidate.prefill as PrefilledTransactionData,
+    receiptFile: candidate.receiptFile instanceof File ? candidate.receiptFile : undefined,
+  };
+}
 
 const getLocalDateString = (dateInput?: string | Date) => {
   if (!dateInput) return todayInBusinessTime();
@@ -122,6 +145,20 @@ const TransactionsPage: React.FC = () => {
 
   // Selected transactions
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | undefined>(undefined);
+
+  // Prefilled state from OCR / AI Assistant
+  const [prefilledData, setPrefilledData] = useState<PrefilledTransactionData | undefined>(undefined);
+  const [prefilledFile, setPrefilledFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    const prefillState = getTransactionPrefillState(location.state);
+    if (!prefillState) return;
+
+    setPrefilledData(prefillState.prefill);
+    setPrefilledFile(prefillState.receiptFile || null);
+    setIsCreateOpen(true);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   // Options for filter selects
   const walletsQuery = useWallets({
@@ -348,6 +385,8 @@ const TransactionsPage: React.FC = () => {
           openSnackbar({ type: "success", text: t("transaction.createSuccess") });
         }
         setIsCreateOpen(false);
+        setPrefilledData(undefined);
+        setPrefilledFile(null);
       },
       onError: (error) => {
         openSnackbar({
@@ -786,8 +825,14 @@ const TransactionsPage: React.FC = () => {
       {/* Create Transaction Modal */}
       <TransactionFormModal
         isOpen={isCreateOpen}
+        initialValues={prefilledData}
+        initialReceiptFile={prefilledFile}
         isSubmitting={createMutation.isPending}
-        onClose={() => setIsCreateOpen(false)}
+        onClose={() => {
+          setIsCreateOpen(false);
+          setPrefilledData(undefined);
+          setPrefilledFile(null);
+        }}
         onSubmit={handleCreate}
       />
 

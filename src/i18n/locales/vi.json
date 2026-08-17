@@ -6,6 +6,7 @@
     "edit": "Chỉnh sửa",
     "saving": "Đang lưu...",
     "delete": "Xóa",
+    "error": "Đã xảy ra lỗi",
     "retry": "Thử lại",
     "loading": "Đang tải...",
     "processing": "Đang xử lý...",
@@ -52,7 +53,8 @@
     "savingGoals": "Mục tiêu tiết kiệm",
     "savingGoalDetail": "Chi tiết mục tiêu tiết kiệm",
     "reports": "Báo cáo tài chính",
-    "notifications": "Thông báo & nhắc nhở"
+    "notifications": "Thông báo & nhắc nhở",
+    "aiAssistant": "Trợ lý tài chính AI"
   },
   "validation": {
     "emailRequired": "Email không được để trống",
@@ -201,7 +203,8 @@
     "budgets": "Quản lý ngân sách chi tiêu",
     "savingGoals": "Quản lý mục tiêu tiết kiệm",
     "reports": "Báo cáo & phân tích tài chính",
-    "notifications": "Thông báo & nhắc nhở"
+    "notifications": "Thông báo & nhắc nhở",
+    "aiAssistant": "Trợ lý tài chính AI"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -1216,6 +1219,127 @@
       "messageMax": "Ghi chú tối đa 2000 ký tự", "remindAtRequired": "Vui lòng chọn thời gian nhắc",
       "interval": "Chu kỳ lặp phải từ 1 đến 365", "future": "Lịch nhắc một lần phải nằm trong tương lai",
       "onceNoEnd": "Lịch nhắc một lần không có ngày kết thúc", "endAfter": "Thời gian kết thúc phải sau thời gian bắt đầu"
+    }
+  },
+  "ai": {
+    "header": "Trợ lý Tài chính FinWise AI",
+    "shortHeader": "Trợ lý AI",
+    "liveBadge": "AI trực tiếp",
+    "subtitle": "Phân tích thông minh, tư vấn chi tiêu & trích xuất hóa đơn OCR",
+    "tabs": {
+      "label": "Các chức năng của Trợ lý AI",
+      "chat": "Tư vấn",
+      "insights": "Phân tích",
+      "ocr": "Hóa đơn"
+    },
+    "chat": {
+      "title": "FinWise AI Advisor",
+      "subtitle": "Hỏi đáp thu chi, ngân sách & mục tiêu tiết kiệm",
+      "placeholder": "Hỏi AI về tài chính cá nhân...",
+      "send": "Gửi",
+      "clearHistory": "Cuộc trò chuyện mới",
+      "empty": "Bắt đầu trò chuyện với Trợ lý AI",
+      "emptyHint": "Bạn có thể hỏi bất kỳ thắc mắc nào về thu chi, ngân sách hoặc mẹo tiết kiệm.",
+      "quickPromptsTitle": "Gợi ý câu hỏi nhanh",
+      "quickPrompts": {
+        "spending": "Phân tích tình hình thu chi tháng này của tôi?",
+        "reduce": "Tôi có thể cắt giảm chi tiêu ở đâu để tiết kiệm?",
+        "anomalies": "Có khoản chi tiêu nào bất thường gần đây không?",
+        "saving": "Lập chiến lược để tiết kiệm 20% thu nhập?"
+      },
+      "highlights": "Điểm nổi bật",
+      "caveats": "Lưu ý dữ liệu",
+      "suggestedActions": "Gợi ý hành động",
+      "rateLimitTitle": "Giới hạn yêu cầu AI",
+      "rateLimitMessage": "Bạn đã gửi quá nhiều yêu cầu AI trong thời gian ngắn. Vui lòng thử lại sau {{seconds}} giây.",
+      "countdown": "{{seconds}} giây"
+    },
+    "insights": {
+      "title": "Phân tích Tài chính và Đề xuất của AI",
+      "subtitle": "Tự động phân tích xu hướng chi tiêu, phát hiện bất thường và đề xuất kế hoạch tài chính",
+      "period": "Kỳ báo cáo",
+      "tabsLabel": "Phân tích và đề xuất tài chính",
+      "analysisTab": "Phân tích",
+      "recommendationsTab": "Đề xuất",
+      "focus": "Trọng tâm",
+      "priority": "Ưu tiên đề xuất",
+      "focusOptions": {
+        "ALL": "Tất cả",
+        "SPENDING": "Chi tiêu",
+        "INCOME": "Thu nhập",
+        "CASH_FLOW": "Dòng tiền"
+      },
+      "priorityOptions": {
+        "BALANCED": "Cân bằng",
+        "REDUCE_SPENDING": "Cắt giảm chi tiêu",
+        "GROW_SAVINGS": "Tăng tiết kiệm"
+      },
+      "sections": {
+        "trends": "Xu hướng chi tiêu",
+        "anomalies": "Cảnh báo bất thường",
+        "recommendations": "Đề xuất cải thiện",
+        "budgetRecs": "Đề xuất Hạn mức Ngân sách",
+        "savingRecs": "Đề xuất Đóng góp Tiết kiệm",
+        "actionRecs": "Hành động ưu tiên"
+      },
+      "trendDirection": {
+        "UP": "Tăng",
+        "DOWN": "Giảm",
+        "STABLE": "Ổn định"
+      },
+      "severity": {
+        "LOW": "Nhẹ",
+        "MEDIUM": "Trung bình",
+        "HIGH": "Nghiêm trọng"
+      },
+      "priorityLevel": {
+        "LOW": "Thấp",
+        "MEDIUM": "Vừa",
+        "HIGH": "Cao"
+      },
+      "applyBudget": "Tạo ngân sách",
+      "applySaving": "Tạo mục tiêu tiết kiệm",
+      "empty": "Chưa có đủ dữ liệu phân tích",
+      "emptyHint": "Hãy ghi chép thêm giao dịch để AI FinWise đưa ra phân tích chính xác nhất."
+    },
+    "ocr": {
+      "title": "Trích xuất Hóa đơn bằng AI (OCR)",
+      "subtitle": "Tải hoặc chụp ảnh hóa đơn để AI tự động bóc tách thông tin giao dịch",
+      "uploadTitle": "Tải lên hoặc chụp ảnh hóa đơn",
+      "uploadHint": "Hỗ trợ tệp JPEG, PNG, WebP hoặc PDF (tối đa 5 MB)",
+      "selectFile": "Chọn tệp hóa đơn",
+      "takePhoto": "Chụp từ Camera",
+      "extracting": "AI đang phân tích hóa đơn...",
+      "extractingHint": "Trích xuất tên cửa hàng, số tiền, ngày và danh mục có thể mất vài giây...",
+      "resultTitle": "Thông tin trích xuất",
+      "confidence": "Độ tin cậy AI",
+      "merchant": "Cửa hàng / Nhà cung cấp",
+      "date": "Ngày giao dịch",
+      "totalAmount": "Tổng số tiền",
+      "taxAmount": "Tiền thuế",
+      "category": "Danh mục gợi ý",
+      "lineItems": "Chi tiết hóa đơn",
+      "item": "Sản phẩm / Dịch vụ",
+      "quantity": "SL",
+      "price": "Đơn giá",
+      "amount": "Thành tiền",
+      "rawText": "Văn bản thô từ hóa đơn",
+      "previewAlt": "Bản xem trước hóa đơn",
+      "itemCount": "{{count}} món",
+      "warnings": "Cảnh báo từ AI",
+      "confirmTransaction": "Xác nhận tạo Giao dịch",
+      "confirmHint": "Tự động điền dữ liệu hóa đơn này vào Form tạo giao dịch mới",
+      "reScan": "Quét hóa đơn khác"
+    },
+    "preview": {
+      "errorTitle": "Không thể tải phân tích AI"
+    },
+    "errors": {
+      "rateLimit": "Đã vượt giới hạn yêu cầu AI. Vui lòng chờ đếm ngược kết thúc.",
+      "unavailable": "Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau.",
+      "notConfigured": "Dịch vụ AI chưa được cấu hình API Key.",
+      "invalidResponse": "Dữ liệu AI trả về không hợp lệ. Vui lòng thử lại.",
+      "extractFailed": "Không thể phân tích hóa đơn. Vui lòng kiểm tra ảnh và thử lại."
     }
   }
 }

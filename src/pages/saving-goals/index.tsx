@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -9,6 +9,7 @@ import { IconGradients, PlusIcon, SavingGoalIcon } from "@/components/ui/icons";
 import { useCreateSavingGoal, useSavingGoals } from "@/hooks/use-saving-goals";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromAIRecommendations } from "@/lib/navigation-state";
 import { toLocalDate } from "@/lib/money-input";
 import {
   CreateSavingGoalInput,
@@ -36,6 +37,7 @@ function startOfLocalDay(value: string): string | undefined {
 
 const SavingGoalsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { t } = useI18n();
   const [search, setSearch] = useState("");
@@ -111,7 +113,11 @@ const SavingGoalsPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("savingGoal.header")} showBackIcon onBackClick={() => navigate("/")} />
+      <Header
+        title={t("savingGoal.header")}
+        showBackIcon
+        onBackClick={() => isFromAIRecommendations(location.state) ? navigate(-1) : navigate("/")}
+      />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">
