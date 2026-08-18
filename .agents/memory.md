@@ -37,6 +37,9 @@ File này lưu trữ các quyết định thiết kế dài hạn và trạng th
 - **Upload file**: Browser tải file trực tiếp lên Cloudflare R2 bằng presigned PUT URL do backend
   cấp; không proxy binary qua API và không đưa R2 credentials vào frontend. Hiện luồng này chỉ áp
   dụng cho avatar JPEG/PNG/WebP tối đa 5 MB; chỉ cập nhật profile sau khi PUT thành công.
+- **Preview file local**: CSP của Mini App cho phép scheme `blob:` vì ảnh/PDF người dùng vừa chọn
+  và hóa đơn tải qua API được hiển thị bằng object URL. Mọi object URL do component tạo phải được
+  revoke khi file thay đổi hoặc component unmount.
 - **Crop avatar**: Trang hồ sơ mở trình chỉnh avatar khi chạm trực tiếp vào ảnh; điểm lấy nét X/Y
   được lưu trên profile và dùng nhất quán ở mọi nơi hiển thị avatar.
   Badge cây viết là lớp phủ không nhận pointer nằm ngoài button; vùng focus/active của button phải
