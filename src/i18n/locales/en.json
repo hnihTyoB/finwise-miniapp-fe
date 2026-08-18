@@ -960,11 +960,13 @@
       "income": "Total income",
       "expense": "Total expense",
       "saving": "Net savings",
-      "budgetUsage": "Budget usage",
+      "budgetUsage": "Budget overview",
       "budgetCount": "Combined from {{count}} budgets",
       "noBudget": "No budgets in this period",
       "spent": "Spent",
+      "remaining": "Remaining",
       "limit": "Limit",
+      "budgetStatuses": "Budget statuses",
       "financialHealth": "Financial health",
       "healthHint": "Savings as a share of total income",
       "savingsRate": "Savings rate",
@@ -1323,6 +1325,12 @@
       "reScan": "Scan Another Receipt"
     },
     "preview": {
+      "title": "AI summary and suggestions",
+      "subtitle": "The most important takeaways from the current report period",
+      "summaryLabel": "Overview",
+      "highlightsLabel": "{{count}} notable insights",
+      "scopeHint": "Detailed analysis will keep this report's date range and currency.",
+      "viewDetails": "View detailed analysis",
       "errorTitle": "Unable to load AI insights"
     },
     "errors": {

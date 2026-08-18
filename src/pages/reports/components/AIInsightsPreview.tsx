@@ -7,13 +7,18 @@ import {
   ChevronRightIcon,
   LightbulbIcon,
   NotificationIcon,
+  ReportIcon,
 } from "@/components/ui/icons";
-import { useI18n } from "@/i18n";
 import { useAIInsights } from "@/hooks/use-ai-assistant";
+import { useI18n } from "@/i18n";
+import { FinWiseNavigationState } from "@/lib/navigation-state";
+import { AIInsightsData } from "@/types/ai";
 import { ReportPeriodPreset } from "@/types/report";
 
 export interface AIInsightContext {
   period: ReportPeriodPreset;
+  dateFrom: string;
+  dateTo: string;
   currency: string;
   walletId?: string;
 }
@@ -22,16 +27,90 @@ interface AIInsightsPreviewProps {
   context: AIInsightContext;
 }
 
+type PreviewItemKind = "trend" | "anomaly" | "recommendation";
+
+interface PreviewItem {
+  key: string;
+  kind: PreviewItemKind;
+  title: string;
+  description: string;
+}
+
+function getPreviewItems(insights: AIInsightsData): PreviewItem[] {
+  const primaryItems: PreviewItem[] = [
+    insights.anomalies[0] && {
+      key: "anomaly-0",
+      kind: "anomaly",
+      title: insights.anomalies[0].title,
+      description: insights.anomalies[0].description,
+    },
+    insights.trends[0] && {
+      key: "trend-0",
+      kind: "trend",
+      title: insights.trends[0].title,
+      description: insights.trends[0].description,
+    },
+    insights.recommendations[0] && {
+      key: "recommendation-0",
+      kind: "recommendation",
+      title: insights.recommendations[0].title,
+      description: insights.recommendations[0].description,
+    },
+  ].filter((item): item is PreviewItem => Boolean(item));
+
+  const remainingItems: PreviewItem[] = [
+    ...insights.anomalies.slice(1).map((item, index) => ({
+      key: `anomaly-${index + 1}`,
+      kind: "anomaly" as const,
+      title: item.title,
+      description: item.description,
+    })),
+    ...insights.trends.slice(1).map((item, index) => ({
+      key: `trend-${index + 1}`,
+      kind: "trend" as const,
+      title: item.title,
+      description: item.description,
+    })),
+    ...insights.recommendations.slice(1).map((item, index) => ({
+      key: `recommendation-${index + 1}`,
+      kind: "recommendation" as const,
+      title: item.title,
+      description: item.description,
+    })),
+  ];
+
+  return [...primaryItems, ...remainingItems].slice(0, 3);
+}
+
 export const AIInsightsPreview: React.FC<AIInsightsPreviewProps> = ({ context }) => {
   const navigate = useNavigate();
   const { t } = useI18n();
 
-  const insightsQuery = useAIInsights(
-    { currency: context.currency },
-    Boolean(context.currency)
-  );
-
+  const analysisScope = {
+    dateFrom: context.dateFrom,
+    dateTo: context.dateTo,
+    currency: context.currency,
+  };
+  const insightsQuery = useAIInsights(analysisScope, Boolean(context.currency));
   const insights = insightsQuery.data?.data;
+  const previewItems = insights ? getPreviewItems(insights) : [];
+
+  const openDetailedInsights = () => {
+    navigate("/ai-assistant", {
+      state: {
+        fromReports: true,
+        tab: "insights",
+        insightsTab: "insights",
+        analysisScope,
+      } satisfies FinWiseNavigationState,
+    });
+  };
+
+  const itemStyles: Record<PreviewItemKind, string> = {
+    trend: "border-clay-info/30 bg-clay-info/10",
+    anomaly: "border-clay-warning/35 bg-clay-warning/10",
+    recommendation: "border-clay-income/35 bg-clay-income/10",
+  };
 
   return (
     <Card
@@ -46,36 +125,26 @@ export const AIInsightsPreview: React.FC<AIInsightsPreviewProps> = ({ context })
           <AIAssistantIcon size={28} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h2 className="min-w-0 clay-title-h2">{t("ai.insights.title")}</h2>
-              <span className="rounded-full bg-clay-income/20 px-3 py-0.5 font-nunito text-[10px] font-bold uppercase tracking-wide text-clay-income">
-                {t("ai.liveBadge")}
-              </span>
-            </div>
-            <Button
-              variant="secondary"
-              className="gap-1 px-3 py-1 text-xs font-bold"
-              onClick={() => navigate("/ai-assistant", { state: { tab: "insights" } })}
-            >
-              {t("ai.shortHeader")}
-              <ChevronRightIcon size={14} aria-hidden="true" />
-            </Button>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h2 className="min-w-0 clay-title-h2">{t("ai.preview.title")}</h2>
+            <span className="rounded-full bg-clay-income/20 px-3 py-0.5 font-nunito text-[10px] font-bold uppercase tracking-wide text-clay-income">
+              {t("ai.liveBadge")}
+            </span>
           </div>
-          <p className="clay-caption mt-1">{t("ai.insights.subtitle")}</p>
+          <p className="clay-caption mt-1">{t("ai.preview.subtitle")}</p>
         </div>
       </div>
 
-      {/* Summary Content */}
       <div className="relative mt-4">
         {insightsQuery.isLoading ? (
           <div
-            className="animate-pulse space-y-2 rounded-clay-sm border border-clay-highlight/30 bg-clay-bg/60 p-3"
+            className="animate-pulse space-y-3 rounded-clay-sm border border-clay-highlight/30 bg-clay-bg/60 p-4"
             role="status"
             aria-label={t("common.loading")}
           >
             <div className="h-3 w-full rounded-full bg-clay-text/10" />
-            <div className="h-3 w-4/5 rounded-full bg-clay-text/10" />
+            <div className="h-3 w-5/6 rounded-full bg-clay-text/10" />
+            <div className="h-12 w-full rounded-clay-sm bg-clay-text/10" />
             <span className="sr-only">{t("common.loading")}</span>
           </div>
         ) : insightsQuery.isError ? (
@@ -100,34 +169,65 @@ export const AIInsightsPreview: React.FC<AIInsightsPreviewProps> = ({ context })
             </Button>
           </div>
         ) : insights ? (
-          <div className="rounded-clay-sm bg-clay-bg p-3.5 shadow-clay-pressed border border-clay-highlight/30">
-            <p className="font-nunito text-xs text-clay-text leading-relaxed line-clamp-3">
-              {insights.summary}
-            </p>
-            {insights.anomalies.length > 0 && (
-              <div className="mt-2 text-[11px] font-bold text-clay-warning flex items-center gap-1">
-                <NotificationIcon size={14} aria-hidden="true" />
-                <span>
-                  {insights.anomalies.length} {t("ai.insights.sections.anomalies").toLowerCase()}
-                </span>
+          <div className="space-y-4">
+            <div className="rounded-clay-sm border border-clay-highlight/30 bg-clay-bg p-4 shadow-clay-pressed">
+              <div className="mb-2 flex items-center gap-2 text-clay-primary">
+                <ReportIcon size={16} aria-hidden="true" />
+                <h3 className="font-baloo text-sm font-bold">{t("ai.preview.summaryLabel")}</h3>
+              </div>
+              <p className="whitespace-pre-wrap font-nunito text-xs leading-relaxed text-clay-text">
+                {insights.summary}
+              </p>
+            </div>
+
+            {previewItems.length > 0 && (
+              <div>
+                <h3 className="mb-2 px-1 font-baloo text-sm font-bold text-clay-text">
+                  {t("ai.preview.highlightsLabel", { count: previewItems.length })}
+                </h3>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {previewItems.map((item) => (
+                    <div
+                      key={item.key}
+                      className={`rounded-clay-sm border p-3 ${itemStyles[item.kind]}`}
+                    >
+                      <div className="mb-1 flex items-start gap-2">
+                        {item.kind === "anomaly" ? (
+                          <NotificationIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-clay-warning" />
+                        ) : (
+                          <LightbulbIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-clay-primary" />
+                        )}
+                        <p className="font-nunito text-xs font-bold leading-snug text-clay-text">
+                          {item.title}
+                        </p>
+                      </div>
+                      <p className="font-nunito text-[11px] leading-relaxed text-clay-text-muted">
+                        {item.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
+
+            <div className="border-t border-clay-text/10 pt-1">
+              <p className="mb-3 text-center font-nunito text-[11px] font-semibold text-clay-text-muted">
+                {t("ai.preview.scopeHint")}
+              </p>
+              <Button
+                fullWidth
+                className="gap-2 text-sm font-bold"
+                onClick={openDetailedInsights}
+              >
+                {t("ai.preview.viewDetails")}
+                <ChevronRightIcon size={16} aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {["spending", "reduce", "anomalies"].map((key) => (
-              <button
-                key={key}
-                type="button"
-                className="flex items-center gap-2 rounded-clay-sm bg-clay-bg p-3 text-left shadow-clay-pressed transition-all duration-200 ease-in-out hover:bg-clay-primary/5 focus:outline-none focus:ring-2 focus:ring-clay-primary/35"
-                onClick={() => navigate("/ai-assistant", { state: { tab: "chat" } })}
-              >
-                <LightbulbIcon size={17} aria-hidden="true" className="shrink-0 text-clay-warning" />
-                <p className="font-nunito text-xs font-bold text-clay-text">
-                  {t(`ai.chat.quickPrompts.${key}`)}
-                </p>
-              </button>
-            ))}
+          <div className="rounded-clay-sm border border-clay-highlight/30 bg-clay-bg p-4 text-center shadow-clay-pressed">
+            <p className="font-nunito text-xs font-bold text-clay-text">{t("ai.insights.empty")}</p>
+            <p className="mt-1 font-nunito text-[11px] text-clay-text-muted">{t("ai.insights.emptyHint")}</p>
           </div>
         )}
       </div>

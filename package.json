@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "login": "zmp login",
-    "start": "zmp start",
+    "start": "zmp start --port 13580",
     "deploy": "zmp deploy",
     "build": "vite build"
   },

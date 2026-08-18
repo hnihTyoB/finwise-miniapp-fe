@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
@@ -200,6 +201,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   const selectedType = watch("type") as TransactionType;
   const selectedWalletId = watch("walletId");
   const selectedCategoryId = watch("categoryId");
+  const selectedDate = watch("date");
 
   // Pre-select default wallet when creating a transaction
   useEffect(() => {
@@ -421,9 +423,10 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Input
+          <LocalizedDateInput
             label={t("transaction.date")}
             type="date"
+            value={selectedDate}
             error={errors.date?.message}
             disabled={isSubmitting}
             {...register("date")}

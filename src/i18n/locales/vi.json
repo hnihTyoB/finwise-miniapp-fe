@@ -969,11 +969,13 @@
       "income": "Tổng thu",
       "expense": "Tổng chi",
       "saving": "Tiết kiệm ròng",
-      "budgetUsage": "Sử dụng ngân sách",
+      "budgetUsage": "Tổng quan ngân sách",
       "budgetCount": "Tổng hợp từ {{count}} ngân sách",
       "noBudget": "Chưa có ngân sách trong kỳ",
       "spent": "Đã chi",
+      "remaining": "Còn lại",
       "limit": "Hạn mức",
+      "budgetStatuses": "Tình trạng ngân sách",
       "financialHealth": "Sức khỏe tài chính",
       "healthHint": "Tỷ lệ tiết kiệm trên tổng thu",
       "savingsRate": "Tỷ lệ tiết kiệm",
@@ -1332,6 +1334,12 @@
       "reScan": "Quét hóa đơn khác"
     },
     "preview": {
+      "title": "Tóm tắt và đề xuất từ AI",
+      "subtitle": "Những điểm quan trọng nhất trong kỳ báo cáo hiện tại",
+      "summaryLabel": "Nhận định tổng quan",
+      "highlightsLabel": "{{count}} điểm đáng chú ý",
+      "scopeHint": "Phân tích chi tiết sẽ tiếp tục sử dụng khoảng thời gian và tiền tệ của báo cáo này.",
+      "viewDetails": "Xem phân tích chi tiết",
       "errorTitle": "Không thể tải phân tích AI"
     },
     "errors": {

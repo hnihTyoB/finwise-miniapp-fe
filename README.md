@@ -18,9 +18,9 @@
    ```
 1. **Start** the dev server:
    ```bash
-   zmp start
+   npm run start
    ```
-1. **Open** `localhost:3000` in your browser.
+1. **Open** `localhost:13580` in your browser. The Mini App content runs at `localhost:13579`.
 
 ## Deployment
 

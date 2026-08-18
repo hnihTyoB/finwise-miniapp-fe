@@ -4,6 +4,7 @@ import { WalletArtwork } from "@/components/shared/WalletArtwork";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Select } from "@/components/ui/Select";
 import { IconGradients, PlusIcon, TransferIcon } from "@/components/ui/icons";
 import { useCreateTransfer, useDeleteTransfer, useTransfers } from "@/hooks/use-transfers";
@@ -290,14 +291,14 @@ const TransfersPage: React.FC = () => {
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input
+                <LocalizedDateInput
                   label={t("transfer.dateFrom")}
                   type="date"
                   max={dateTo || undefined}
                   value={dateFrom}
                   onChange={(event) => setDateFrom(event.target.value)}
                 />
-                <Input
+                <LocalizedDateInput
                   label={t("transfer.dateTo")}
                   type="date"
                   min={dateFrom || undefined}

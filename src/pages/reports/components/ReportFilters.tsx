@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Select } from "@/components/ui/Select";
 import { Tabs } from "@/components/ui/Tabs";
 import { useI18n } from "@/i18n";
@@ -69,7 +69,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
 
       {period === "CUSTOM" && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Input
+          <LocalizedDateInput
             type="date"
             label={t("report.filters.dateFrom")}
             value={dateFrom}
@@ -77,7 +77,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
             error={dateError}
             onChange={(event) => onDateFromChange(event.target.value)}
           />
-          <Input
+          <LocalizedDateInput
             type="date"
             label={t("report.filters.dateTo")}
             value={dateTo}

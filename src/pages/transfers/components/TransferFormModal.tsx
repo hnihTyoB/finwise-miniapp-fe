@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
@@ -173,6 +174,7 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
   const sourceWalletId = watch("sourceWalletId");
   const destinationWalletId = watch("destinationWalletId");
   const amount = watch("amount");
+  const transferredAt = watch("transferredAt");
   const sourceWallet = wallets.find((wallet) => wallet.id === sourceWalletId);
   const destinationWallet = wallets.find((wallet) => wallet.id === destinationWalletId);
 
@@ -325,9 +327,10 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
           </div>
         )}
 
-        <Input
+        <LocalizedDateInput
           label={t("transfer.transferredAt")}
           type="datetime-local"
+          value={transferredAt}
           error={errors.transferredAt?.message}
           disabled={walletsQuery.isLoading || insufficientWallets}
           {...register("transferredAt")}
