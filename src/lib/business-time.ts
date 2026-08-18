@@ -1,3 +1,5 @@
+import { normalizeDateTimeFormatOptions } from '@/lib/date-format';
+
 export const BUSINESS_TIME_ZONE = 'Asia/Ho_Chi_Minh' as const;
 
 function zonedParts(instant: Date) {
@@ -56,6 +58,9 @@ export function addCalendarDays(date: string, amount: number): string {
 
 export function formatBusinessDate(date: string, locale: string, options?: Intl.DateTimeFormatOptions) {
   const [year, month, day] = date.slice(0, 10).split('-').map(Number);
-  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options })
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    ...normalizeDateTimeFormatOptions(locale, options),
+  })
     .format(new Date(Date.UTC(year, month - 1, day)));
 }

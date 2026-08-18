@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
@@ -146,6 +147,8 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
 
   const selectedType = watch("type") as BudgetType;
   const selectedPeriod = watch("period") as BudgetPeriod;
+  const selectedStartDate = watch("startDate");
+  const selectedEndDate = watch("endDate");
 
   useEffect(() => {
     if (selectedType === "OVERALL") {
@@ -283,9 +286,9 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
         )}
 
         <div className={`grid grid-cols-1 gap-3 ${selectedPeriod === "CUSTOM" ? "sm:grid-cols-2" : ""}`}>
-          <Input type="date" label={t("budget.form.startDate")} error={errors.startDate?.message} {...register("startDate")} />
+          <LocalizedDateInput type="date" value={selectedStartDate} label={t("budget.form.startDate")} error={errors.startDate?.message} {...register("startDate")} />
           {selectedPeriod === "CUSTOM" && (
-            <Input type="date" label={t("budget.form.endDate")} error={errors.endDate?.message} {...register("endDate")} />
+            <LocalizedDateInput type="date" value={selectedEndDate} label={t("budget.form.endDate")} error={errors.endDate?.message} {...register("endDate")} />
           )}
         </div>
         {selectedPeriod !== "CUSTOM" && <p className="-mt-2 px-1 clay-caption">{t("budget.form.autoEndDateHint")}</p>}

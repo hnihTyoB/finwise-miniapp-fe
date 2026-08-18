@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { normalizeDateTimeFormatOptions } from "@/lib/date-format";
 import en from "./locales/en.json";
 import vi from "./locales/vi.json";
 
@@ -93,11 +94,15 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [intlLocale]);
 
-  const formatDate = useCallback((value: string | number | Date, options?: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(intlLocale, {
+  const formatDate = useCallback((value: string | number | Date, options?: Intl.DateTimeFormatOptions) => {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return new Intl.DateTimeFormat(intlLocale, {
       timeZone: "Asia/Ho_Chi_Minh",
-      ...options,
-    }).format(new Date(value)), [intlLocale]);
+      ...normalizeDateTimeFormatOptions(intlLocale, options),
+    }).format(date);
+  }, [intlLocale]);
 
   const contextValue = useMemo<I18nContextValue>(() => ({
     locale,

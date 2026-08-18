@@ -18,10 +18,30 @@ const safeNumber = (value: string | null | undefined): number => {
 export const OverviewMetrics: React.FC<OverviewMetricsProps> = ({ metric, wallets, budgetSummaries }) => {
   const { t, formatCurrency, formatNumber } = useI18n();
   const money = (value: string) => formatCurrency(safeNumber(value), metric.currency);
-  const budget = budgetSummaries.find((summary) => summary.currency === metric.currency && summary.type === "OVERALL")
-    || budgetSummaries.find((summary) => summary.currency === metric.currency);
+  const availableBudgetSummaries = budgetSummaries.filter(
+    (summary) => summary.currency === metric.currency && summary.budgetCount > 0
+  );
+  const budget = availableBudgetSummaries.find((summary) => summary.type === "OVERALL")
+    || availableBudgetSummaries[0];
   const usage = safeNumber(budget?.usagePercentage);
   const budgetType = usage > 100 ? "expense" : usage >= 80 ? "warning" : "income";
+  const budgetStatuses = budget ? [
+    {
+      key: "on_track",
+      count: budget.onTrackCount,
+      tone: "bg-clay-income/15 text-clay-income",
+    },
+    {
+      key: "near_limit",
+      count: budget.nearLimitCount,
+      tone: "bg-clay-warning/15 text-clay-warning",
+    },
+    {
+      key: "exceeded",
+      count: budget.exceededCount,
+      tone: "bg-clay-expense/15 text-clay-expense",
+    },
+  ] as const : [];
   const metricCards = [
     { key: "balance", label: t("report.metrics.balance"), value: money(metric.currentBalance), tone: "bg-clay-info/15 text-clay-info", symbol: "=" },
     { key: "income", label: t("report.metrics.income"), value: money(metric.income), tone: "bg-clay-income/15 text-clay-income", symbol: "↑" },
@@ -55,15 +75,44 @@ export const OverviewMetrics: React.FC<OverviewMetricsProps> = ({ metric, wallet
               <h3 className="clay-title-h3">{t("report.metrics.budgetUsage")}</h3>
               <p className="clay-caption">{budget ? t("report.metrics.budgetCount", { count: budget.budgetCount }) : t("report.metrics.noBudget")}</p>
             </div>
-            <span className="rounded-full bg-clay-warning/15 px-3 py-1 font-baloo text-sm font-bold text-clay-text">
-              {formatNumber(usage, { maximumFractionDigits: 1 })}%
+            <span className={`rounded-full px-3 py-1 font-baloo text-sm font-bold ${budget ? "bg-clay-warning/15 text-clay-text" : "bg-clay-bg text-clay-text-muted"}`}>
+              {budget ? `${formatNumber(usage, { maximumFractionDigits: 1 })}%` : "—"}
             </span>
           </div>
           <ProgressBar value={usage} type={budgetType} className="mt-4" />
           {budget && (
-            <div className="mt-3 flex justify-between gap-3 text-xs font-semibold text-clay-text-muted">
-              <span>{t("report.metrics.spent")}: {money(budget.spentAmount)}</span>
-              <span className="text-right">{t("report.metrics.limit")}: {money(budget.budgetAmount)}</span>
+            <div className="mt-3 space-y-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="min-w-0 rounded-clay-sm bg-clay-bg p-3 shadow-clay-pressed">
+                  <p className="clay-caption">{t("report.metrics.spent")}</p>
+                  <p className="mt-1 break-words font-baloo text-sm font-bold text-clay-expense">
+                    {money(budget.spentAmount)}
+                  </p>
+                </div>
+                <div className="min-w-0 rounded-clay-sm bg-clay-bg p-3 shadow-clay-pressed">
+                  <p className="clay-caption">{t("report.metrics.remaining")}</p>
+                  <p className={`mt-1 break-words font-baloo text-sm font-bold ${safeNumber(budget.remainingAmount) >= 0 ? "text-clay-income" : "text-clay-expense"}`}>
+                    {money(budget.remainingAmount)}
+                  </p>
+                </div>
+                <div className="col-span-2 min-w-0 rounded-clay-sm bg-clay-bg p-3 shadow-clay-pressed sm:col-span-1">
+                  <p className="clay-caption">{t("report.metrics.limit")}</p>
+                  <p className="mt-1 break-words font-baloo text-sm font-bold text-clay-text">
+                    {money(budget.budgetAmount)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2" aria-label={t("report.metrics.budgetStatuses")}>
+                {budgetStatuses.map((status) => (
+                  <span
+                    key={status.key}
+                    className={`rounded-full px-2.5 py-1 font-nunito text-[11px] font-bold ${status.tone}`}
+                  >
+                    {t(`report.budgets.status.${status.key}`)}: {formatNumber(status.count)}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
         </Card>

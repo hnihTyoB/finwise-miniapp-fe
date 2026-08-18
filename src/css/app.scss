@@ -282,3 +282,15 @@ body {
     var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 236px
   );
 }
+input.finwise-localized-date {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+input.finwise-localized-date::-webkit-datetime-edit {
+  color: transparent;
+}
+
+input.finwise-localized-date::-webkit-calendar-picker-indicator {
+  opacity: 1;
+}

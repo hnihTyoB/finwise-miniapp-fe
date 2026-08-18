@@ -6,7 +6,7 @@ import {
   IconGradients,
 } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
-import { FinWiseNavigationState } from "@/lib/navigation-state";
+import { FinWiseNavigationState, isFromReports } from "@/lib/navigation-state";
 import { AIChatView } from "./components/AIChatView";
 import { AIInsightsView } from "./components/AIInsightsView";
 import { ReceiptScannerView } from "./components/ReceiptScannerView";
@@ -39,7 +39,11 @@ const AIAssistantPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("ai.shortHeader")} showBackIcon onBackClick={() => navigate("/")} />
+      <Header
+        title={t("ai.shortHeader")}
+        showBackIcon
+        onBackClick={() => isFromReports(navigationState) ? navigate(-1) : navigate("/")}
+      />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-4xl flex-col gap-4 px-0 pb-12 sm:px-4">
@@ -112,7 +116,11 @@ const AIAssistantPage: React.FC = () => {
             role="tabpanel"
             aria-labelledby="ai-tab-insights"
           >
-            <AIInsightsView initialActiveTab={navigationState?.insightsTab || "insights"} />
+            <AIInsightsView
+              initialActiveTab={navigationState?.insightsTab || "insights"}
+              analysisScope={navigationState?.analysisScope}
+              navigationState={navigationState}
+            />
           </div>
         )}
         {visitedTabs.has("ocr") && (

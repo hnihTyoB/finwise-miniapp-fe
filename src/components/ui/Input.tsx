@@ -4,10 +4,11 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   label?: string;
   error?: string;
   endAdornment?: React.ReactNode;
+  displayValue?: string;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, endAdornment, className = "", id, ...props }, ref) => {
+  ({ label, error, endAdornment, displayValue, className = "", id, placeholder, ...props }, ref) => {
     const generatedId = React.useId();
     const inputId = id || generatedId;
     const errorId = `${inputId}-error`;
@@ -32,11 +33,23 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               focus:outline-none focus:border-clay-primary focus:ring-2 focus:ring-clay-primary/20
               disabled:opacity-60 disabled:cursor-not-allowed
               ${endAdornment ? "pr-12" : ""}
+              ${displayValue !== undefined ? "finwise-localized-date" : ""}
               ${error ? "border-clay-expense focus:border-clay-expense focus:ring-clay-expense/20" : ""}
               ${className}
             `}
+            placeholder={placeholder}
             {...props}
           />
+          {displayValue !== undefined && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center font-nunito text-base ${
+                displayValue ? "text-clay-text" : "text-clay-text-muted/65"
+              } ${props.disabled ? "opacity-60" : ""}`}
+            >
+              {displayValue || placeholder}
+            </span>
+          )}
           {endAdornment && (
             <div className="absolute inset-y-0 right-3 flex items-center">
               {endAdornment}

@@ -27,7 +27,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const { t, intlLocale } = useI18n();
+  const { t, intlLocale, formatDate } = useI18n();
   const { openSnackbar } = useSnackbar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -124,15 +124,15 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
   const formattedDate = () => {
     try {
-      return new Intl.DateTimeFormat(intlLocale, {
+      return formatDate(`${transaction.date}T00:00:00Z`, {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric",
         timeZone: "UTC",
-      }).format(new Date(`${transaction.date}T00:00:00Z`));
+      });
     } catch {
-      return transaction.date;
+      return "—";
     }
   };
 

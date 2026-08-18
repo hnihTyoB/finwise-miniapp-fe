@@ -228,7 +228,17 @@ const ReportsPage: React.FC = () => {
           </div>
         )}
 
-        {queryEnabled && activeCurrency && <AIInsightsPreview context={{ period, currency: activeCurrency, ...(walletId ? { walletId } : {}) }} />}
+        {queryEnabled && activeCurrency && overview && (
+          <AIInsightsPreview
+            context={{
+              period,
+              dateFrom: overview.period.from,
+              dateTo: overview.period.to,
+              currency: activeCurrency,
+              ...(walletId ? { walletId } : {}),
+            }}
+          />
+        )}
 
         {queryEnabled && [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].every((query) => query.isError) && (
           <Button variant="secondary" fullWidth onClick={retryAll}>{t("report.retryAll")}</Button>

@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { TranslationFunction, useI18n } from "@/i18n";
@@ -50,7 +51,7 @@ export const ContributionFormModal: React.FC<ContributionFormModalProps> = ({
   const schema = useMemo(() => createSchema(t), [t]);
   const defaultValues = useMemo(() => getDefaultValues(contribution), [contribution]);
   const formId = contribution ? `edit-contribution-${contribution.id}` : "create-contribution";
-  const { control, register, handleSubmit, reset, formState: { errors } } = useForm<ContributionFormValues>({
+  const { control, register, handleSubmit, reset, watch, formState: { errors } } = useForm<ContributionFormValues>({
     resolver: zodResolver(schema),
     defaultValues,
   });
@@ -58,6 +59,8 @@ export const ContributionFormModal: React.FC<ContributionFormModalProps> = ({
   useEffect(() => {
     if (isOpen) reset(defaultValues);
   }, [defaultValues, isOpen, reset]);
+
+  const contributedAt = watch("contributedAt");
 
   return (
     <Modal
@@ -99,8 +102,9 @@ export const ContributionFormModal: React.FC<ContributionFormModalProps> = ({
             />
           )}
         />
-        <Input
+        <LocalizedDateInput
           type="datetime-local"
+          value={contributedAt}
           max={toLocalDateTime()}
           label={t("savingGoal.contribution.date")}
           disabled={isSubmitting}

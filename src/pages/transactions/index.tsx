@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { CategoryArtwork } from "@/components/shared/CategoryArtwork";
+import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { IconGradients, PlusIcon, TransactionIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { formatWalletBalance } from "@/lib/wallet-format";
@@ -120,7 +121,7 @@ const TransactionsPage: React.FC = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { openSnackbar } = useSnackbar();
-  const { t, intlLocale } = useI18n();
+  const { t, intlLocale, formatDate } = useI18n();
 
   // Search & Filter state
   const [search, setSearch] = useState("");
@@ -287,14 +288,15 @@ const TransactionsPage: React.FC = () => {
     }
 
     try {
-      return new Intl.DateTimeFormat(intlLocale, {
+      return formatDate(`${dateStr}T00:00:00Z`, {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric",
-      }).format(new Date(`${dateStr}T00:00:00Z`));
+        timeZone: "UTC",
+      });
     } catch {
-      return dateStr;
+      return "—";
     }
   };
 
@@ -624,13 +626,13 @@ const TransactionsPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <Input
+                <LocalizedDateInput
                   label={t("transaction.filterDateFrom")}
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
                 />
-                <Input
+                <LocalizedDateInput
                   label={t("transaction.filterDateTo")}
                   type="date"
                   value={dateTo}

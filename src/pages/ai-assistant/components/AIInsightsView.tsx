@@ -15,6 +15,7 @@ import { useI18n } from "@/i18n";
 import { useAIInsights, useAIRecommendations } from "@/hooks/use-ai-assistant";
 import { FinWiseNavigationState } from "@/lib/navigation-state";
 import {
+  AIAnalysisScope,
   AIFocusArea,
   AIRecommendationPriority,
   PriorityLevel,
@@ -28,10 +29,14 @@ type AIInsightsTab = NonNullable<FinWiseNavigationState["insightsTab"]>;
 
 interface AIInsightsViewProps {
   initialActiveTab?: AIInsightsTab;
+  analysisScope?: AIAnalysisScope;
+  navigationState?: FinWiseNavigationState | null;
 }
 
 export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
   initialActiveTab = "insights",
+  analysisScope,
+  navigationState,
 }) => {
   const navigate = useNavigate();
   const { t, formatCurrency } = useI18n();
@@ -44,13 +49,20 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
     setActiveTab(nextTab);
     navigate("/ai-assistant", {
       replace: true,
-      state: { tab: "insights", insightsTab: nextTab } satisfies FinWiseNavigationState,
+      state: {
+        ...navigationState,
+        tab: "insights",
+        insightsTab: nextTab,
+      } satisfies FinWiseNavigationState,
     });
   };
 
-  const insightsQuery = useAIInsights({ focus }, activeTab === "insights");
+  const insightsQuery = useAIInsights(
+    { ...analysisScope, focus },
+    activeTab === "insights"
+  );
   const recommendationsQuery = useAIRecommendations(
-    { priority },
+    { ...analysisScope, priority },
     activeTab === "recommendations"
   );
 
