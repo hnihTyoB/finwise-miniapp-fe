@@ -37,6 +37,8 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   const [receiptType, setReceiptType] = useState<string | null>(null);
   const [isReceiptLoading, setIsReceiptLoading] = useState(false);
   const [receiptError, setReceiptError] = useState(false);
+  const [hasReceipt, setHasReceipt] = useState(false);
+  const [receiptRevision, setReceiptRevision] = useState(0);
 
   // Receipt mutations
   const uploadReceiptMutation = useUploadReceipt(transaction?.id || "");
@@ -45,13 +47,17 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setShowConfirmDelete(false);
+      setHasReceipt(Boolean(transaction?.receiptUrl));
+      setReceiptRevision(0);
     }
-  }, [isOpen]);
+  }, [isOpen, transaction?.id]);
 
   useEffect(() => {
-    if (!isOpen || !transaction?.receiptUrl) {
+    if (!isOpen || !transaction || !hasReceipt) {
       setReceiptObjectURL(null);
       setReceiptType(null);
+      setIsReceiptLoading(false);
+      setReceiptError(false);
       return;
     }
 
@@ -82,7 +88,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [transaction?.id, transaction?.receiptUrl, isOpen]);
+  }, [transaction?.id, hasReceipt, isOpen, receiptRevision]);
 
   if (!transaction) return null;
 
@@ -97,6 +103,8 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
     uploadReceiptMutation.mutate(file, {
       onSuccess: () => {
+        setHasReceipt(true);
+        setReceiptRevision((revision) => revision + 1);
         openSnackbar({ type: "success", text: t("transaction.receiptUploadSuccess") });
       },
       onError: (error) => {
@@ -111,6 +119,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   const handleDeleteReceipt = () => {
     deleteReceiptMutation.mutate(undefined, {
       onSuccess: () => {
+        setHasReceipt(false);
         openSnackbar({ type: "success", text: t("transaction.receiptDeleteSuccess") });
       },
       onError: (error) => {
@@ -274,7 +283,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               disabled={uploadReceiptMutation.isPending}
             />
 
-            {transaction.receiptUrl && !isReceiptLoading && (
+            {hasReceipt && !isReceiptLoading && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"

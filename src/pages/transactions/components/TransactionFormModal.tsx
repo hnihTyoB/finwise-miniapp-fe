@@ -134,6 +134,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   const { t, intlLocale } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(initialReceiptFile || null);
+  const [selectedFilePreviewUrl, setSelectedFilePreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [deleteCurrentReceipt, setDeleteCurrentReceipt] = useState(false);
 
@@ -197,6 +198,17 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       setDeleteCurrentReceipt(false);
     }
   }, [defaultValues, initialReceiptFile, isOpen, reset]);
+
+  useEffect(() => {
+    if (!selectedFile?.type.startsWith("image/")) {
+      setSelectedFilePreviewUrl(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setSelectedFilePreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
 
   const selectedType = watch("type") as TransactionType;
   const selectedWalletId = watch("walletId");
@@ -466,23 +478,46 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
 
           {selectedFile ? (
             /* User selected a new file locally */
-            <div className="flex items-center justify-between rounded-clay bg-clay-primary/10 p-3 shadow-clay-pressed border border-clay-primary/20">
-              <div className="flex flex-col min-w-0 pr-2">
-                <span className="font-nunito text-sm font-bold text-clay-text truncate">
-                  {selectedFile.name}
-                </span>
-                <span className="clay-caption">
-                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                </span>
+            <div className="flex flex-col gap-3 rounded-clay bg-clay-primary/10 p-3 shadow-clay-pressed border border-clay-primary/20">
+              <div className="flex items-center justify-between">
+                <div className="flex min-w-0 items-center gap-3 pr-2">
+                  {selectedFilePreviewUrl ? (
+                    <img
+                      src={selectedFilePreviewUrl}
+                      alt={t("transaction.receipt")}
+                      className="h-12 w-12 shrink-0 rounded-clay-sm border border-clay-primary/20 object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-clay-sm bg-clay-primary/10 font-baloo text-xs font-bold text-clay-primary shadow-clay-pressed">
+                      PDF
+                    </div>
+                  )}
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-nunito text-sm font-bold text-clay-text">
+                      {selectedFile.name}
+                    </span>
+                    <span className="clay-caption">
+                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("common.delete")}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-clay-expense text-white shadow-clay-raised hover:scale-105 transition-all duration-200"
+                  onClick={removeSelectedFile}
+                  disabled={isSubmitting}
+                >
+                  ✕
+                </button>
               </div>
-              <button
-                type="button"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-clay-expense text-white shadow-clay-raised hover:scale-105 transition-all duration-200"
-                onClick={removeSelectedFile}
-                disabled={isSubmitting}
-              >
-                ✕
-              </button>
+              {selectedFilePreviewUrl && (
+                <img
+                  src={selectedFilePreviewUrl}
+                  alt={t("transaction.receipt")}
+                  className="max-h-56 w-full rounded-clay-sm border border-clay-highlight/20 object-contain"
+                />
+              )}
             </div>
           ) : transaction?.receiptUrl && !deleteCurrentReceipt ? (
             /* Transaction already has a receipt, show replace or delete controls */

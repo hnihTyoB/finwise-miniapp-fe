@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useI18n } from "@/i18n";
 import { useExtractReceipt } from "@/hooks/use-ai-assistant";
+import { formatBusinessDate } from "@/lib/business-time";
 import { ExtractReceiptData } from "@/types/ai";
 import { AIErrorState } from "./AIErrorState";
 
 export const ReceiptScannerView: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { formatCurrency, formatNumber, intlLocale, t } = useI18n();
   const extractMutation = useExtractReceipt();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -20,10 +21,15 @@ export const ReceiptScannerView: React.FC = () => {
   const [fileError, setFileError] = useState<string | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
+    if (!selectedFile?.type.startsWith("image/")) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
 
   const handleFileSelected = (file: File) => {
     extractMutation.reset();
@@ -40,11 +46,6 @@ export const ReceiptScannerView: React.FC = () => {
     }
 
     setSelectedFile(file);
-    if (file.type.startsWith("image/")) {
-      setPreviewUrl(URL.createObjectURL(file));
-    } else {
-      setPreviewUrl(null);
-    }
     setExtractedData(null);
 
     // Auto trigger extraction
@@ -126,6 +127,21 @@ export const ReceiptScannerView: React.FC = () => {
         : "border-clay-expense/30 bg-clay-expense/20 text-clay-expense"
     : "";
 
+  const receiptCurrency = extractedData?.currency || "VND";
+  const formatReceiptMoney = (value: string | null): string => {
+    if (value === null) return "—";
+    const amount = Number(value);
+    return Number.isFinite(amount) ? formatCurrency(amount, receiptCurrency) : "—";
+  };
+
+  const formattedTransactionDate = extractedData?.transactionDate
+    ? formatBusinessDate(extractedData.transactionDate, intlLocale, {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "—";
+
   return (
     <div className="flex flex-col gap-4 pb-8">
       {/* Upload Header Card */}
@@ -182,7 +198,10 @@ export const ReceiptScannerView: React.FC = () => {
                   {selectedFile.name}
                 </span>
                 <span className="clay-caption text-[10px]">
-                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                  {formatNumber(selectedFile.size / 1024 / 1024, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })} MB
                 </span>
               </div>
             </div>
@@ -201,6 +220,16 @@ export const ReceiptScannerView: React.FC = () => {
           <p className="mt-2 text-center font-nunito text-xs font-semibold text-clay-expense">
             {fileError}
           </p>
+        )}
+
+        {previewUrl && (
+          <div className="mt-3 overflow-hidden rounded-clay bg-clay-bg p-3 shadow-clay-pressed border border-clay-highlight/30">
+            <img
+              src={previewUrl}
+              alt={t("ai.ocr.previewAlt")}
+              className="mx-auto max-h-64 w-full rounded-clay-sm object-contain"
+            />
+          </div>
         )}
       </Card>
 
@@ -233,7 +262,10 @@ export const ReceiptScannerView: React.FC = () => {
                 {t("ai.ocr.resultTitle")}
               </h4>
               <span className={`shrink-0 rounded-full border px-3 py-1 font-baloo text-xs font-bold shadow-clay-pressed ${confidenceClassName}`}>
-                {t("ai.ocr.confidence")}: {Math.round(extractedData.confidence * 100)}%
+                {t("ai.ocr.confidence")}: {formatNumber(extractedData.confidence, {
+                  style: "percent",
+                  maximumFractionDigits: 0,
+                })}
               </span>
             </div>
 
@@ -252,8 +284,7 @@ export const ReceiptScannerView: React.FC = () => {
                   {t("ai.ocr.totalAmount")}
                 </span>
                 <span className="break-words font-baloo text-base font-bold text-clay-expense">
-                  {extractedData.totalAmount || "0"}{" "}
-                  {extractedData.currency || "VND"}
+                  {formatReceiptMoney(extractedData.totalAmount)}
                 </span>
               </div>
 
@@ -262,7 +293,7 @@ export const ReceiptScannerView: React.FC = () => {
                   {t("ai.ocr.date")}
                 </span>
                 <span className="font-nunito text-sm font-bold text-clay-text">
-                  {extractedData.transactionDate || "—"}
+                  {formattedTransactionDate}
                 </span>
               </div>
 
@@ -280,8 +311,7 @@ export const ReceiptScannerView: React.FC = () => {
                   {t("ai.ocr.taxAmount")}
                 </span>
                 <span className="break-words font-baloo text-sm font-bold text-clay-text">
-                  {extractedData.taxAmount || "—"}
-                  {extractedData.taxAmount ? ` ${extractedData.currency || "VND"}` : ""}
+                  {formatReceiptMoney(extractedData.taxAmount)}
                 </span>
               </div>
             </div>
@@ -306,9 +336,17 @@ export const ReceiptScannerView: React.FC = () => {
                       {extractedData.lineItems.map((item, i) => (
                         <tr key={i}>
                           <td className="py-2 text-clay-text font-medium">{item.name}</td>
-                          <td className="py-2 text-center text-clay-text-muted">{item.quantity ?? 1}</td>
-                          <td className="py-2 text-right text-clay-text-muted">{item.unitPrice || "—"}</td>
-                          <td className="py-2 text-right font-bold text-clay-text">{item.totalAmount || "—"}</td>
+                          <td className="py-2 text-center text-clay-text-muted">
+                            {item.quantity === null
+                              ? "—"
+                              : formatNumber(item.quantity, { maximumFractionDigits: 2 })}
+                          </td>
+                          <td className="py-2 text-right text-clay-text-muted">
+                            {formatReceiptMoney(item.unitPrice)}
+                          </td>
+                          <td className="py-2 text-right font-bold text-clay-text">
+                            {formatReceiptMoney(item.totalAmount)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
