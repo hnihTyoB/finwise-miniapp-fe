@@ -1,0 +1,101 @@
+import React from "react";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { ForecastRunway } from "@/types/forecast";
+import { useI18n } from "@/i18n";
+import { formatBusinessDate } from "@/lib/business-time";
+
+interface ForecastRunwayCardProps {
+  data: ForecastRunway;
+}
+
+export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) => {
+  const { t, formatCurrency, formatNumber, intlLocale } = useI18n();
+
+  const isFinite = data.metrics.runwayDays !== null;
+  const runwayDaysText = isFinite
+    ? t("forecast.runwayDays", { days: data.metrics.runwayDays ?? 0 })
+    : t("forecast.unlimitedRunway");
+
+  const burnRate = Number(data.metrics.netDailyBurnRate);
+  const currentBal = parseFloat(data.currentBalance);
+
+  let badgeType: "income" | "warning" | "expense" = "income";
+  if (!isFinite) {
+    badgeType = "income";
+  } else if ((data.metrics.runwayDays ?? 0) < 14) {
+    badgeType = "expense";
+  } else if ((data.metrics.runwayDays ?? 0) < 30) {
+    badgeType = "warning";
+  }
+
+  return (
+    <Card className="space-y-4 p-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="clay-caption uppercase tracking-wider text-clay-text-muted font-bold text-[10px]">
+            {t("forecast.runwayTitle")}
+          </span>
+          <h2 className="clay-title-h2 text-clay-primary mt-1 font-baloo">{runwayDaysText}</h2>
+        </div>
+        <Badge type={badgeType} className="text-xs px-3 py-1 font-semibold">
+          {isFinite
+            ? t("forecast.daysLeft", { days: data.metrics.runwayDays ?? 0 })
+            : t("forecast.sustainable")}
+        </Badge>
+      </div>
+
+      <p className="text-xs text-clay-text-muted leading-relaxed font-medium">
+        {t("forecast.historySummary", {
+          days: formatNumber(data.historicalDaysAnalyzed),
+          transactions: formatNumber(data.historicalTransactionCount),
+        })}
+      </p>
+
+      {/* Burn Rate & Current Balance Info Grid */}
+      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-clay-border/40">
+        <div className="bg-clay-bg p-3.5 rounded-clay-sm shadow-clay-pressed border border-clay-border/30">
+          <span className="text-[11px] text-clay-text-muted font-medium block">{t("forecast.currentBalance")}</span>
+          <p className="font-bold text-clay-text text-sm mt-0.5">
+            {formatCurrency(currentBal, data.currency)}
+          </p>
+        </div>
+        <div className="bg-clay-bg p-3.5 rounded-clay-sm shadow-clay-pressed border border-clay-border/30">
+          <span className="text-[11px] text-clay-text-muted font-medium block">{t("forecast.dailyBurnRate")}</span>
+          <p className="font-bold text-clay-primary text-sm mt-0.5">
+            {formatCurrency(burnRate, data.currency)}/{t("forecast.day")}
+          </p>
+        </div>
+      </div>
+
+      {/* Projected Depletion Date */}
+      {data.metrics.depletionDate && (
+        <div className="bg-clay-expense-soft border border-clay-expense/30 p-3.5 rounded-clay-sm">
+          <span className="text-[11px] text-clay-expense font-bold block">
+            {t("forecast.depletionAlert")}
+          </span>
+          <p className="font-bold text-clay-expense text-sm mt-0.5">
+            {formatBusinessDate(data.metrics.depletionDate, intlLocale, {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+      )}
+
+      {/* Trajectory Progress / Data Sufficiency */}
+      <div className="space-y-1.5 pt-1">
+        <div className="flex justify-between text-xs text-clay-text-muted">
+          <span className="font-medium">{t("forecast.dataSufficiency")}</span>
+          <span className="font-bold text-clay-text">{t(`forecast.sufficiency_${data.dataSufficiency}`)}</span>
+        </div>
+        <ProgressBar
+          value={data.dataSufficiency === "ROBUST" ? 100 : data.dataSufficiency === "SPARSE" ? 65 : 30}
+          type={data.dataSufficiency === "ROBUST" ? "income" : data.dataSufficiency === "SPARSE" ? "info" : "warning"}
+        />
+      </div>
+    </Card>
+  );
+};
