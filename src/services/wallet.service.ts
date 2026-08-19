@@ -10,7 +10,7 @@ import {
 
 function ensureSuccess<T extends { success: boolean; message?: string }>(response: T): T {
   if (!response.success) {
-    throw new Error(response.message || "Yêu cầu quản lý ví không thành công");
+    throw new Error(response.message || "Wallet request failed");
   }
 
   return response;
