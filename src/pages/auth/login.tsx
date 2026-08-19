@@ -74,7 +74,11 @@ const LoginPage: React.FC = () => {
       });
       if (response.success && response.data) {
         updateRememberedEmail(values.email, values.rememberMe);
-        setAuth(response.data.user, "", "");
+        setAuth(
+          response.data.user,
+          response.data.accessToken || "",
+          response.data.refreshToken || ""
+        );
         openSnackbar({
           type: "success",
           text: t("auth.login.success"),

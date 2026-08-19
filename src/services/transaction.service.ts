@@ -9,7 +9,7 @@ import {
 
 function ensureSuccess<T extends { success: boolean; message?: string }>(response: T): T {
   if (!response.success) {
-    throw new Error(response.message || "Yêu cầu quản lý giao dịch thất bại");
+    throw new Error(response.message || "Transaction request failed");
   }
   return response;
 }

@@ -12,7 +12,7 @@ export const authService = {
     return response.data;
   },
 
-  async login(data: LoginRequest): Promise<ApiResponse<{ user: User }>> {
+  async login(data: LoginRequest): Promise<ApiResponse<{ user: User; accessToken?: string; refreshToken?: string }>> {
     const response = await apiClient.post("/auth/login", data);
     return response.data;
   },

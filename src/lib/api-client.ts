@@ -1,9 +1,11 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth-store";
 
+const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:7777/api/v1";
+
 // Create an Axios instance
 export const apiClient = axios.create({
-  baseURL: "http://localhost:7777/api/v1",
+  baseURL: apiBaseUrl,
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -13,7 +15,7 @@ export const apiClient = axios.create({
 
 // A separate instance for refreshing tokens to avoid interceptor loops
 const refreshClient = axios.create({
-  baseURL: "http://localhost:7777/api/v1",
+  baseURL: apiBaseUrl,
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -80,8 +82,11 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Try refreshing the token (cookies will be sent automatically)
-        const response = await refreshClient.post("/auth/refresh", {});
+        const storedRefreshToken = useAuthStore.getState().refreshToken || localStorage.getItem("refreshToken");
+        // Try refreshing the token (cookies will be sent automatically, body as fallback for mobile webviews)
+        const response = await refreshClient.post("/auth/refresh", {
+          refreshToken: storedRefreshToken || undefined,
+        });
 
         if (response.data?.success) {
           const newData = response.data?.data;
