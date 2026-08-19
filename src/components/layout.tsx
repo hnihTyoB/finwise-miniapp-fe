@@ -37,6 +37,11 @@ import SavingGoalDetailPage from "@/pages/saving-goals/detail";
 import ReportsPage from "@/pages/reports/index";
 import NotificationsPage from "@/pages/notifications/index";
 import AIAssistantPage from "@/pages/ai-assistant/index";
+import ForecastPage from "@/pages/forecast/index";
+import SimulationsPage from "@/pages/simulations/index";
+import AnomaliesPage from "@/pages/anomalies/index";
+import SubscriptionsPage from "@/pages/subscriptions/index";
+import QueryPage from "@/pages/query/index";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -104,6 +109,11 @@ const Layout = () => {
                   <Route path="/saving-goals" element={<AuthGuard><SavingGoalsPage /></AuthGuard>}></Route>
                   <Route path="/saving-goals/:id" element={<AuthGuard><SavingGoalDetailPage /></AuthGuard>}></Route>
                   <Route path="/reports" element={<AuthGuard><ReportsPage /></AuthGuard>}></Route>
+                  <Route path="/forecast" element={<AuthGuard><ForecastPage /></AuthGuard>}></Route>
+                  <Route path="/simulations" element={<AuthGuard><SimulationsPage /></AuthGuard>}></Route>
+                  <Route path="/anomalies" element={<AuthGuard><AnomaliesPage /></AuthGuard>}></Route>
+                  <Route path="/subscriptions" element={<AuthGuard><SubscriptionsPage /></AuthGuard>}></Route>
+                  <Route path="/query" element={<AuthGuard><QueryPage /></AuthGuard>}></Route>
                   <Route path="/notifications" element={<AuthGuard><NotificationsPage /></AuthGuard>}></Route>
                   <Route path="/ai-assistant" element={<AuthGuard><AIAssistantPage /></AuthGuard>}></Route>
                   <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
