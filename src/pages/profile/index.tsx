@@ -15,8 +15,9 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuthStore } from "@/stores/auth-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { authService } from "@/services/auth.service";
-import { uploadService } from "@/services/upload.service";
-import { EyeIcon, EyeOffIcon, IconGradients } from "@/components/ui/icons";
+import { EyeIcon, EyeOffIcon, IconGradients, ShieldIcon } from "@/components/ui/icons";
+import { PermissionGate } from "@/components/shared/PermissionGate";
+import { PERMISSIONS } from "@/common/constants";
 import {
   AvatarEditorModal,
   AvatarPosition,
@@ -589,6 +590,21 @@ const ProfilePage: React.FC = () => {
             </Card>
           </div>
         )}
+
+        {/* RBAC Management Entry Point */}
+        <PermissionGate permission={PERMISSIONS.ROLE_READ}>
+          <div className="px-4">
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/roles")}
+              fullWidth
+              className="gap-2 bg-clay-primary/10 text-clay-primary font-bold"
+            >
+              <ShieldIcon size={18} />
+              {t("rbac.header") || "Phân quyền & Vai trò"}
+            </Button>
+          </div>
+        </PermissionGate>
 
         {/* Global Logout Button */}
         <div className="px-4">

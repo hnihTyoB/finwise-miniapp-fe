@@ -11,7 +11,10 @@ import {
   LightbulbIcon,
   NotificationIcon,
   ReportIcon,
+  ShieldIcon,
 } from "@/components/ui/icons";
+import { PermissionGate } from "@/components/shared/PermissionGate";
+import { PERMISSIONS } from "@/common/constants";
 import { useI18n } from "@/i18n";
 
 function HomePage() {
@@ -66,7 +69,6 @@ function HomePage() {
           onClick={() => navigate("/ai-assistant")}
           className="gap-2"
         >
-          <AIAssistantIcon size={20} />
           {t("home.aiAssistant")}
         </Button>
 
@@ -76,7 +78,6 @@ function HomePage() {
           onClick={() => navigate("/query")}
           className="gap-2 bg-clay-info-soft"
         >
-          <LightbulbIcon size={20} />
           {t("home.smartQuery")}
         </Button>
 
@@ -192,6 +193,16 @@ function HomePage() {
             >
               {t("home.notifications")}
             </Button>
+            <PermissionGate permission={PERMISSIONS.ROLE_READ}>
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => navigate("/roles")}
+                className="gap-2 bg-clay-primary/10 text-clay-primary font-bold"
+              >
+                <span>{t("rbac.header")}</span>
+              </Button>
+            </PermissionGate>
             <Button
               variant="secondary"
               fullWidth

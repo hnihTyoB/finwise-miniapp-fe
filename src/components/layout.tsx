@@ -43,6 +43,10 @@ import AnomaliesPage from "@/pages/anomalies/index";
 import SubscriptionsPage from "@/pages/subscriptions/index";
 import QueryPage from "@/pages/query/index";
 import RecurringTransactionsPage from "@/pages/recurring-transactions/index";
+import RolesPage from "@/pages/admin/roles/index";
+import { PermissionGate } from "@/components/shared/PermissionGate";
+import { AccessDenied } from "@/components/shared/AccessDenied";
+import { PERMISSIONS } from "@/common/constants";
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, clearAuth, setInitialized } = useAuthStore();
@@ -57,7 +61,7 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
         } else {
           clearAuth();
         }
-      } catch (error) {
+      } catch {
         clearAuth();
       } finally {
         setInitialized(true);
@@ -65,12 +69,12 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
     };
 
     initAuth();
-  }, [setAuth, clearAuth, setInitialized]);
+  }, [clearAuth, setAuth, setInitialized]);
 
   return <>{children}</>;
 };
 
-const Layout = () => {
+export const Layout = () => {
   const theme = useThemeStore((state) => state.theme);
 
   useEffect(() => {
@@ -79,12 +83,12 @@ const Layout = () => {
 
   return (
     <I18nProvider>
-      <App theme={theme}>
+      <App>
         <QueryClientProvider client={queryClient}>
           <SnackbarProvider>
             <ZMPRouter>
               <DocumentTitle />
-              <div className="finwise-header-controls fixed z-[1001] flex items-center gap-2">
+              <div className="clay-theme-trigger-container">
                 <NotificationShortcut />
                 <ThemeControl />
                 <LanguageSwitcher />
@@ -100,24 +104,26 @@ const Layout = () => {
                   {/* Private Protected Routes */}
                   <Route path="/" element={<AuthGuard><HomePage /></AuthGuard>}></Route>
                   <Route path="/profile" element={<AuthGuard><ProfilePage /></AuthGuard>}></Route>
-                  <Route path="/wallets" element={<AuthGuard><WalletsPage /></AuthGuard>}></Route>
-                  <Route path="/wallets/:id" element={<AuthGuard><WalletDetailPage /></AuthGuard>}></Route>
-                  <Route path="/categories" element={<AuthGuard><CategoriesPage /></AuthGuard>}></Route>
-                  <Route path="/transactions" element={<AuthGuard><TransactionsPage /></AuthGuard>}></Route>
-                  <Route path="/transfers" element={<AuthGuard><TransfersPage /></AuthGuard>}></Route>
-                  <Route path="/budgets" element={<AuthGuard><BudgetsPage /></AuthGuard>}></Route>
-                  <Route path="/budgets/:id" element={<AuthGuard><BudgetDetailPage /></AuthGuard>}></Route>
-                  <Route path="/saving-goals" element={<AuthGuard><SavingGoalsPage /></AuthGuard>}></Route>
-                  <Route path="/saving-goals/:id" element={<AuthGuard><SavingGoalDetailPage /></AuthGuard>}></Route>
-                  <Route path="/reports" element={<AuthGuard><ReportsPage /></AuthGuard>}></Route>
-                  <Route path="/forecast" element={<AuthGuard><ForecastPage /></AuthGuard>}></Route>
-                  <Route path="/simulations" element={<AuthGuard><SimulationsPage /></AuthGuard>}></Route>
-                  <Route path="/anomalies" element={<AuthGuard><AnomaliesPage /></AuthGuard>}></Route>
-                  <Route path="/subscriptions" element={<AuthGuard><SubscriptionsPage /></AuthGuard>}></Route>
-                  <Route path="/recurring-transactions" element={<AuthGuard><RecurringTransactionsPage /></AuthGuard>}></Route>
-                  <Route path="/query" element={<AuthGuard><QueryPage /></AuthGuard>}></Route>
-                  <Route path="/notifications" element={<AuthGuard><NotificationsPage /></AuthGuard>}></Route>
-                  <Route path="/ai-assistant" element={<AuthGuard><AIAssistantPage /></AuthGuard>}></Route>
+                  <Route path="/wallets" element={<AuthGuard><PermissionGate permission={PERMISSIONS.WALLET_READ} fallback={<AccessDenied />}><WalletsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/wallets/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.WALLET_READ} fallback={<AccessDenied />}><WalletDetailPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/categories" element={<AuthGuard><PermissionGate permission={PERMISSIONS.CATEGORY_READ} fallback={<AccessDenied />}><CategoriesPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/transactions" element={<AuthGuard><PermissionGate permission={PERMISSIONS.TRANSACTION_READ} fallback={<AccessDenied />}><TransactionsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/transfers" element={<AuthGuard><PermissionGate permission={PERMISSIONS.TRANSFER_READ} fallback={<AccessDenied />}><TransfersPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/budgets" element={<AuthGuard><PermissionGate permission={PERMISSIONS.BUDGET_READ} fallback={<AccessDenied />}><BudgetsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/budgets/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.BUDGET_READ} fallback={<AccessDenied />}><BudgetDetailPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/saving-goals" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ} fallback={<AccessDenied />}><SavingGoalsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/saving-goals/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ} fallback={<AccessDenied />}><SavingGoalDetailPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/reports" element={<AuthGuard><PermissionGate permission={PERMISSIONS.REPORT_READ} fallback={<AccessDenied />}><ReportsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/forecast" element={<AuthGuard><PermissionGate permission={PERMISSIONS.FORECAST_READ} fallback={<AccessDenied />}><ForecastPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/simulations" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SIMULATION_READ} fallback={<AccessDenied />}><SimulationsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/anomalies" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ANOMALY_READ} fallback={<AccessDenied />}><AnomaliesPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/subscriptions" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SUBSCRIPTION_READ} fallback={<AccessDenied />}><SubscriptionsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/recurring-transactions" element={<AuthGuard><PermissionGate permission={PERMISSIONS.RECURRING_TRANSACTION_READ} fallback={<AccessDenied />}><RecurringTransactionsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/query" element={<AuthGuard><PermissionGate permission={PERMISSIONS.QUERY_EXECUTE} fallback={<AccessDenied />}><QueryPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/notifications" element={<AuthGuard><PermissionGate permission={PERMISSIONS.NOTIFICATION_READ} fallback={<AccessDenied />}><NotificationsPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/roles" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ROLE_READ} fallback={<AccessDenied />}><RolesPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/admin/roles" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ROLE_READ} fallback={<AccessDenied />}><RolesPage /></PermissionGate></AuthGuard>}></Route>
+                  <Route path="/ai-assistant" element={<AuthGuard><PermissionGate permission={PERMISSIONS.AI_ASSISTANT_USE} fallback={<AccessDenied />}><AIAssistantPage /></PermissionGate></AuthGuard>}></Route>
                   <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
                 </AnimationRoutes>
               </AuthInitializer>
