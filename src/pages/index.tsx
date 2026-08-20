@@ -145,6 +145,14 @@ function HomePage() {
             <Button
               variant="secondary"
               fullWidth
+              onClick={() => navigate("/recurring-transactions")}
+              className="gap-2"
+            >
+              {t("home.recurringTransactions")}
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
               onClick={() => navigate("/transfers")}
             >
               {t("home.transfers")}

@@ -145,15 +145,15 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             type="button"
             variant={adjustmentType === "RECURRING_INCOME" ? "primary" : "secondary"}
             onClick={() => setValue("type", "RECURRING_INCOME")}
-            className="px-2 py-1.5 text-[11px]"
-          >
+            className="px-2 py-1.5 text-xs"
+          > 
             {t("simulations.income")}
           </Button>
           <Button
             type="button"
             variant={adjustmentType === "RECURRING_EXPENSE" ? "primary" : "secondary"}
             onClick={() => setValue("type", "RECURRING_EXPENSE")}
-            className="px-2 py-1.5 text-[11px]"
+            className="px-2 py-1.5 text-xs"
           >
             {t("simulations.expense")}
           </Button>

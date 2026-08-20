@@ -10,13 +10,17 @@ import { getCategoryDisplayName } from "@/lib/category-format";
 interface SubscriptionCardProps {
   item: DiscoveredSubscription;
   onConvertToReminder: (item: DiscoveredSubscription) => void;
+  onConvertToRecurring: (item: DiscoveredSubscription) => void;
   isConverting?: boolean;
+  isCreatingRecurring?: boolean;
 }
 
 export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
   item,
   onConvertToReminder,
+  onConvertToRecurring,
   isConverting,
+  isCreatingRecurring,
 }) => {
   const { t, formatCurrency, formatNumber, intlLocale } = useI18n();
 
@@ -83,6 +87,16 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
           </Button>
         )}
       </div>
+
+      <Button
+        variant="primary"
+        fullWidth
+        onClick={() => onConvertToRecurring(item)}
+        disabled={isCreatingRecurring}
+        className="text-xs py-2"
+      >
+        {isCreatingRecurring ? t("common.processing") : t("recurringTransactions.subscription.button")}
+      </Button>
     </Card>
   );
 };

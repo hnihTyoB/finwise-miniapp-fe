@@ -1,12 +1,17 @@
 import React from "react";
 import { Header, Page, useSnackbar } from "zmp-ui";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { useConvertToReminder, useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
 import { useI18n } from "@/i18n";
 import { DiscoveredSubscription } from "@/types/subscription";
 import { businessWallTimeToIso } from "@/lib/business-time";
 import { SubscriptionCard } from "./components/SubscriptionCard";
 import { SubscriptionSkeleton } from "./components/SubscriptionSkeleton";
+import { useWallets } from "@/hooks/use-wallets";
+import { useConvertSubscriptionToRecurring } from "@/hooks/use-recurring-transactions";
 
 const SubscriptionsPage: React.FC = () => {
   const { t } = useI18n();
@@ -14,6 +19,10 @@ const SubscriptionsPage: React.FC = () => {
 
   const discoveryQuery = useDiscoveredSubscriptions();
   const convertMutation = useConvertToReminder();
+  const recurringMutation = useConvertSubscriptionToRecurring();
+  const walletsQuery = useWallets({ includeArchived: false, sortBy: "name", order: "asc", page: 1, limit: 100 });
+  const [recurringCandidate, setRecurringCandidate] = React.useState<DiscoveredSubscription | null>(null);
+  const [walletId, setWalletId] = React.useState("");
 
   const items = discoveryQuery.data?.data.items || [];
   const isLoading = discoveryQuery.isLoading;
@@ -38,6 +47,36 @@ const SubscriptionsPage: React.FC = () => {
         type: "error",
         text: t("common.error"),
       });
+    }
+  };
+
+  React.useEffect(() => {
+    if (!recurringCandidate || walletId) return;
+    const wallets = walletsQuery.data?.data || [];
+    const preferred = wallets.find((wallet) => wallet.isDefault) || wallets[0];
+    if (preferred) setWalletId(preferred.id);
+  }, [recurringCandidate, walletId, walletsQuery.data?.data]);
+
+  const handleRecurringConvert = async () => {
+    if (!recurringCandidate) return;
+    if (!walletId) {
+      openSnackbar({ type: "error", text: t("recurringTransactions.subscription.walletRequired") });
+      return;
+    }
+    try {
+      await recurringMutation.mutateAsync({
+        merchantName: recurringCandidate.merchantName,
+        walletId,
+        categoryId: recurringCandidate.categoryId,
+        amount: recurringCandidate.latestAmount,
+        frequency: recurringCandidate.frequency,
+        nextExpectedAt: recurringCandidate.nextExpectedAt,
+      });
+      openSnackbar({ type: "success", text: t("recurringTransactions.subscription.success", { name: recurringCandidate.merchantName }) });
+      setRecurringCandidate(null);
+      setWalletId("");
+    } catch {
+      openSnackbar({ type: "error", text: t("common.error") });
     }
   };
 
@@ -91,13 +130,38 @@ const SubscriptionsPage: React.FC = () => {
                   key={`${item.merchantName}-${item.categoryId}-${item.frequency}`}
                   item={item}
                   onConvertToReminder={handleConvert}
+                  onConvertToRecurring={(candidate) => { setWalletId(""); setRecurringCandidate(candidate); }}
                   isConverting={convertMutation.isPending && convertMutation.variables?.merchantName === item.merchantName}
+                  isCreatingRecurring={recurringMutation.isPending && recurringCandidate?.merchantName === item.merchantName}
                 />
               ))}
             </div>
           )}
         </div>
       </div>
+      <Modal
+        isOpen={Boolean(recurringCandidate)}
+        onClose={() => { setRecurringCandidate(null); setWalletId(""); }}
+        title={t("recurringTransactions.subscription.title", { name: recurringCandidate?.merchantName || "" })}
+        footer={<>
+          <Button variant="ghost" className="text-sm" disabled={recurringMutation.isPending} onClick={() => { setRecurringCandidate(null); setWalletId(""); }}>{t("common.cancel")}</Button>
+          <Button className="text-sm" disabled={recurringMutation.isPending || !walletId} onClick={() => void handleRecurringConvert()}>{recurringMutation.isPending ? t("common.processing") : t("recurringTransactions.subscription.confirm")}</Button>
+        </>}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-clay-text-muted">{t("recurringTransactions.subscription.description")}</p>
+          <Select
+            label={t("recurringTransactions.subscription.wallet")}
+            value={walletId}
+            onChange={(event) => setWalletId(event.target.value)}
+            disabled={walletsQuery.isLoading || recurringMutation.isPending}
+            options={[
+              { value: "", label: t("recurringTransactions.form.selectWallet") },
+              ...(walletsQuery.data?.data || []).filter((wallet) => !wallet.isArchived).map((wallet) => ({ value: wallet.id, label: `${wallet.name} (${wallet.currency})` })),
+            ]}
+          />
+        </div>
+      </Modal>
     </Page>
   );
 };

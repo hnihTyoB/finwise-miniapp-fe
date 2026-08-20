@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
+    "detail": "Details",
     "saving": "Saving...",
     "delete": "Delete",
     "error": "Something went wrong",
@@ -57,6 +58,7 @@
     "simulations": "What-if Financial Simulation Sandbox",
     "anomalies": "Multi-dimensional Anomaly Detection",
     "subscriptions": "Auto Subscriptions & Recurring Bills",
+    "recurringTransactions": "Automated Recurring Transactions",
     "query": "Smart Natural Language Query DSL",
     "notifications": "Notifications & Reminders",
     "aiAssistant": "AI Financial Assistant"
@@ -1360,6 +1362,7 @@
     "simulations": "What-if Sandbox",
     "anomalies": "Anomaly Alerts",
     "subscriptions": "Recurring Bills",
+    "recurringTransactions": "Auto Transactions",
     "coreModules": "Core Financials",
     "wallets": "Wallets & Balances",
     "transactions": "Transactions",
@@ -1528,6 +1531,81 @@
     "convertToReminderBtn": "Add to Reminders",
     "convertSuccess": "Successfully created reminder for {{name}}!",
     "fetchError": "Could not discover recurring services. Please try again."
+  },
+  "recurringTransactions": {
+    "pageTitle": "Automated Recurring Transactions",
+    "bannerTitle": "Put repeat entries on autopilot",
+    "bannerDesc": "FinWise records income or expenses on your chosen schedule. This changes your in-app wallet balance but never initiates an external bank payment.",
+    "createButton": "Create recurring transaction",
+    "createTitle": "New recurring transaction",
+    "editTitle": "Edit future transactions",
+    "detailsTitle": "Schedule details",
+    "previewTitle": "Upcoming dates",
+    "historyTitle": "Execution history",
+    "noFutureDates": "No future dates remain in this schedule.",
+    "noHistory": "No occurrences have been processed yet.",
+    "detailsError": "Could not load schedule details.",
+    "fetchError": "Could not load recurring transactions.",
+    "emptyTitle": "No automated transactions yet",
+    "emptyDesc": "Create a schedule for rent, salary, subscriptions, or any repeat entry.",
+    "active": "Active",
+    "paused": "Paused",
+    "cycle": "Cycle",
+    "nextRun": "Next posting",
+    "pause": "Pause",
+    "resume": "Resume",
+    "actionError": "The schedule could not be updated. Check its wallet and category.",
+    "saveSuccess": "Recurring transaction saved.",
+    "deleteSuccess": "Recurring transaction removed. Posted transactions were preserved.",
+    "deleteTitle": "Remove recurring transaction?",
+    "deleteConfirm": "Future postings will stop. Transactions already posted to the ledger will remain unchanged.",
+    "attempts": "{{count}} attempt(s)",
+    "frequency": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "YEARLY": "Yearly"
+    },
+    "policy": {
+      "SKIP": "Skip missed dates",
+      "CATCH_UP": "Post missed dates gradually"
+    },
+    "status": {
+      "POSTED": "Posted",
+      "FAILED": "Failed"
+    },
+    "form": {
+      "type": "Transaction type",
+      "amount": "Amount",
+      "wallet": "Wallet",
+      "category": "Category",
+      "selectWallet": "Choose a wallet",
+      "selectCategory": "Choose a category",
+      "description": "Description",
+      "location": "Location",
+      "frequency": "Frequency",
+      "repeatInterval": "Repeat every",
+      "anchorDate": "Start date",
+      "endDate": "End date (optional)",
+      "missedRunPolicy": "When dates were missed",
+      "ledgerNotice": "Saving activates automatic ledger posting. Each successful occurrence changes the selected wallet balance atomically."
+    },
+    "validation": {
+      "amount": "Enter a valid amount greater than zero.",
+      "wallet": "Choose a wallet.",
+      "category": "Choose a category.",
+      "anchorDate": "Choose a start date.",
+      "endDate": "End date cannot be before the start date."
+    },
+    "subscription": {
+      "button": "Automate transaction",
+      "title": "Automate {{name}}?",
+      "description": "Choose the wallet that will be adjusted when this recurring expense is recorded.",
+      "wallet": "Payment wallet",
+      "confirm": "Activate automation",
+      "success": "Automatic transaction created for {{name}}.",
+      "walletRequired": "Choose a wallet before activating."
+    }
   },
   "query": {
     "pageTitle": "Smart Natural Language Query DSL",

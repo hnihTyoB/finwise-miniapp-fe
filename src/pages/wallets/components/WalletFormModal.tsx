@@ -20,28 +20,40 @@ function getNumberSeparators(locale: string): { group: string; decimal: string }
   };
 }
 
-function formatBalanceInput(value: string, locale: string): string {
+function formatBalanceInput(value: string, locale: string, currency?: string): string {
   if (!value || value === "-") {
     return value;
   }
 
   const isNegative = value.startsWith("-");
-  const [integerPart, decimalPart] = value.replace("-", "").split(".");
+  const unsignedValue = value.replace(/^-/, "");
+  const [integerPart, decimalPart] = unsignedValue.split(".");
   const { group, decimal } = getNumberSeparators(locale);
   const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
+
+  if (currency === "VND") {
+    return `${isNegative ? "-" : ""}${groupedInteger}`;
+  }
 
   return `${isNegative ? "-" : ""}${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
 }
 
-function parseBalanceInput(value: string, locale: string): string {
+function parseBalanceInput(value: string, locale: string, currency?: string): string {
   const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    return "";
+  if (!trimmedValue || trimmedValue === "-") {
+    return trimmedValue;
   }
 
   const { group, decimal } = getNumberSeparators(locale);
   const isNegative = trimmedValue.startsWith("-");
-  const unsignedValue = trimmedValue.replace(/-/g, "");
+  const unsignedValue = trimmedValue.replace(/^-/, "");
+
+  if (currency === "VND") {
+    const integerDigits = unsignedValue.replace(/\D/g, "").slice(0, 16);
+    const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || (integerDigits.length > 0 ? "0" : "");
+    return `${isNegative ? "-" : ""}${normalizedInteger}`;
+  }
+
   let integerDisplay = unsignedValue;
   let decimalDisplay: string | undefined;
 
@@ -61,6 +73,18 @@ function parseBalanceInput(value: string, locale: string): string {
   const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
 
   return `${isNegative ? "-" : ""}${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
+}
+
+function normalizeInitialBalance(balance?: string, currency?: string): string {
+  if (!balance) return "0";
+  const trimmed = balance.trim();
+  if (currency === "VND" || trimmed.endsWith(".00")) {
+    const num = Number(trimmed);
+    if (Number.isFinite(num) && (currency === "VND" || num % 1 === 0)) {
+      return String(Math.trunc(num));
+    }
+  }
+  return trimmed;
 }
 
 const createWalletFormSchema = (t: TranslationFunction) => z.object({
@@ -84,10 +108,11 @@ interface WalletFormModalProps {
 }
 
 function getDefaultValues(wallet?: Wallet): WalletFormValues {
+  const currency = wallet?.currency || "VND";
   return {
     name: wallet?.name || "",
-    balance: wallet?.balance || "0",
-    currency: wallet?.currency || "VND",
+    balance: normalizeInitialBalance(wallet?.balance, currency),
+    currency,
     icon: wallet?.icon || "wallet",
     color: wallet?.color || WALLET_COLORS[0],
     description: wallet?.description || "",
@@ -126,12 +151,17 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
 
   const selectedIcon = watch("icon");
   const selectedColor = watch("color");
+  const currentCurrency = watch("currency")?.trim()?.toUpperCase() || "VND";
 
   const submitForm = (values: WalletFormValues) => {
+    const currency = values.currency.trim().toUpperCase();
+    const balance = values.balance.trim();
+    const normalizedBalance = currency === "VND" ? normalizeInitialBalance(balance, "VND") : balance;
+
     onSubmit({
       name: values.name.trim(),
-      balance: values.balance.trim(),
-      currency: values.currency.trim().toUpperCase(),
+      balance: normalizedBalance,
+      currency,
       icon: values.icon,
       color: values.color,
       description: values.description.trim() || null,
@@ -174,13 +204,13 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
               <Input
                 {...field}
                 label={t("wallet.form.balance")}
-                inputMode="decimal"
+                inputMode={currentCurrency === "VND" ? "numeric" : "decimal"}
                 placeholder="0"
                 error={errors.balance?.message}
                 disabled={isSubmitting}
                 className="text-right tabular-nums"
-                value={formatBalanceInput(field.value, intlLocale)}
-                onChange={(event) => field.onChange(parseBalanceInput(event.target.value, intlLocale))}
+                value={formatBalanceInput(field.value, intlLocale, currentCurrency)}
+                onChange={(event) => field.onChange(parseBalanceInput(event.target.value, intlLocale, currentCurrency))}
               />
             )}
           />
