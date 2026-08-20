@@ -1,6 +1,33 @@
+export interface Permission {
+  id: string;
+  name: string;
+  description?: string | null;
+  resource: string;
+  action: string;
+  isSystem: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface RolePermission {
+  id: string;
+  roleId: string;
+  permissionId: string;
+  permission?: Permission;
+}
+
 export interface Role {
   id: string;
-  name: 'ADMIN' | 'MANAGER' | 'USER';
+  name: string;
+  description?: string | null;
+  isSystem?: boolean;
+  _count?: {
+    users: number;
+    rolePermissions: number;
+  };
+  rolePermissions?: RolePermission[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface User {
@@ -13,9 +40,38 @@ export interface User {
   phoneNumber?: string | null;
   roleId: string;
   role: Role;
+  permissions?: string[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actorId?: string | null;
+  action: string;
+  targetType: string;
+  targetId?: string | null;
+  previousState?: any;
+  newState?: any;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  createdAt: string;
+}
+
+export interface CreateRoleRequest {
+  name: string;
+  description?: string;
+  permissionIds?: string[];
+}
+
+export interface UpdateRoleRequest {
+  name?: string;
+  description?: string;
+}
+
+export interface AssignRolePermissionsRequest {
+  permissionIds: string[];
 }
 
 export interface TokenPair {

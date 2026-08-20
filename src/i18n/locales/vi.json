@@ -19,7 +19,8 @@
     "archived": "Đã lưu trữ",
     "default": "Mặc định",
     "results": "{{count}} kết quả",
-    "pageOf": "{{page}} / {{total}}"
+    "pageOf": "{{page}} / {{total}}",
+    "backToHome": "Về Trang chủ"
   },
   "language": {
     "label": "Ngôn ngữ",
@@ -61,6 +62,7 @@
     "recurringTransactions": "Giao dịch Tự động Định kỳ",
     "query": "Truy vấn Thông minh DSL",
     "notifications": "Thông báo & nhắc nhở",
+    "roles": "Phân quyền & Vai trò",
     "aiAssistant": "Trợ lý tài chính AI"
   },
   "validation": {
@@ -201,17 +203,26 @@
     "account": "Tài khoản:",
     "authTitle": "Xác thực hệ thống",
     "authDescription": "Bạn đã đăng nhập thành công. Các API tiếp theo sẽ tự động được xác thực nhờ cookie an toàn và cơ chế JWT.",
+    "aiAssistant": "Trợ lý tài chính AI",
+    "smartQuery": "Truy vấn thông minh DSL",
+    "advancedFeatures": "Tính năng Phân tích Nâng cao",
+    "forecast": "Dự báo dòng tiền",
+    "simulations": "Mô phỏng kịch bản",
+    "anomalies": "Cảnh báo bất thường",
+    "subscriptions": "Hóa đơn định kỳ",
+    "coreModules": "Các mô-đun tài chính cốt lõi",
     "wallets": "Quản lý ví",
     "categories": "Quản lý danh mục thu chi",
-    "profile": "Trang cá nhân của tôi",
-    "styleGuide": "Khám phá Style Guide",
     "transactions": "Quản lý giao dịch thu chi",
+    "recurringTransactions": "Giao dịch tự động định kỳ",
     "transfers": "Chuyển tiền giữa các ví",
     "budgets": "Quản lý ngân sách chi tiêu",
     "savingGoals": "Quản lý mục tiêu tiết kiệm",
     "reports": "Báo cáo & phân tích tài chính",
     "notifications": "Thông báo & nhắc nhở",
-    "aiAssistant": "Trợ lý tài chính AI"
+    "rolesManagement": "Phân quyền & Vai trò",
+    "profile": "Trang cá nhân của tôi",
+    "styleGuide": "Khám phá Style Guide"
   },
   "profile": {
     "header": "Tài Khoản",
@@ -1738,5 +1749,41 @@
     "tx": "giao dịch",
     "breakdownTitle": "Phân tích theo Nhóm",
     "detailedItemsTitle": "Danh sách Giao dịch Chi tiết"
+  },
+  "rbac": {
+    "header": "Phân quyền & Vai trò",
+    "title": "Quản lý Dynamic RBAC",
+    "subtitle": "Kiểm soát truy cập dựa trên vai trò & ma trận quyền hạn",
+    "searchRolePlaceholder": "Tìm kiếm vai trò...",
+    "createRole": "Thêm vai trò",
+    "createRoleTitle": "Thêm vai trò mới",
+    "editRoleTitle": "Chỉnh sửa vai trò",
+    "deleteRoleTitle": "Xác nhận xóa vai trò",
+    "matrixTitle": "Ma trận quyền hạn",
+    "roleNameLabel": "Tên vai trò (IN HOA)",
+    "roleDescLabel": "Mô tả vai trò",
+    "systemRole": "Hệ thống",
+    "customRole": "Tùy chỉnh",
+    "usersCount": "{{count}} người dùng",
+    "permsCount": "{{count}} quyền",
+    "noDescription": "Chưa có mô tả cho vai trò này.",
+    "editMatrix": "Ma trận quyền",
+    "noRolesFound": "Không tìm thấy vai trò phù hợp.",
+    "noAuditLogs": "Chưa có bản ghi kiểm toán nào.",
+    "target": "Đối tượng",
+    "selectedCount": "Đã chọn: {{count}} quyền",
+    "checkAll": "Chọn tất cả",
+    "uncheckAll": "Bỏ chọn tất cả",
+    "createSuccess": "Tạo vai trò thành công.",
+    "updateSuccess": "Cập nhật vai trò thành công.",
+    "deleteSuccess": "Xóa vai trò thành công.",
+    "assignSuccess": "Cập nhật ma trận quyền thành công.",
+    "deleteConfirm": "Bạn có chắc chắn muốn xóa vai trò \"{{name}}\" không? Thao tác này không thể hoàn tác.",
+    "tabs": {
+      "roles": "Vai trò & Quyền",
+      "audit": "Nhật ký kiểm toán"
+    },
+    "accessDenied": "Không có quyền truy cập",
+    "accessDeniedDesc": "Bạn không có quyền hạn để truy cập hoặc thực hiện thao tác này. Vui lòng liên hệ Quản trị viên để được cấp quyền."
   }
 }

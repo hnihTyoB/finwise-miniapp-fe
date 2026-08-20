@@ -19,7 +19,8 @@
     "archived": "Archived",
     "default": "Default",
     "results": "{{count}} results",
-    "pageOf": "{{page}} / {{total}}"
+    "pageOf": "{{page}} / {{total}}",
+    "backToHome": "Back to Home"
   },
   "language": {
     "label": "Language",
@@ -61,6 +62,7 @@
     "recurringTransactions": "Automated Recurring Transactions",
     "query": "Smart Natural Language Query DSL",
     "notifications": "Notifications & Reminders",
+    "roles": "Roles & Permissions",
     "aiAssistant": "AI Financial Assistant"
   },
   "validation": {
@@ -201,17 +203,26 @@
     "account": "Account:",
     "authTitle": "System authentication",
     "authDescription": "You are signed in. Upcoming API requests will be authenticated automatically using secure cookies and JWT.",
+    "aiAssistant": "AI Financial Assistant",
+    "smartQuery": "Smart Natural Language Query",
+    "advancedFeatures": "Advanced Intelligence Features",
+    "forecast": "Cash Flow Forecast",
+    "simulations": "What-if Simulation",
+    "anomalies": "Anomaly Detection",
+    "subscriptions": "Recurring Subscriptions",
+    "coreModules": "Core Financial Modules",
     "wallets": "Manage wallets",
     "categories": "Manage categories",
-    "profile": "My profile",
-    "styleGuide": "Explore Style Guide",
     "transactions": "Manage transactions",
+    "recurringTransactions": "Automated Recurring Transactions",
     "transfers": "Transfer between wallets",
     "budgets": "Manage spending budgets",
     "savingGoals": "Manage saving goals",
     "reports": "Financial reports & analytics",
     "notifications": "Notifications & reminders",
-    "aiAssistant": "AI Financial Assistant"
+    "rolesManagement": "Roles & RBAC Management",
+    "profile": "My profile",
+    "styleGuide": "Explore Style Guide"
   },
   "profile": {
     "header": "Account",
@@ -1637,5 +1648,41 @@
     "tx": "transactions",
     "breakdownTitle": "Grouped Breakdown",
     "detailedItemsTitle": "Detailed Matching Transactions"
+  },
+  "rbac": {
+    "header": "Dynamic RBAC & Roles",
+    "title": "Dynamic RBAC Management",
+    "subtitle": "Role-Based Access Control and Permission Matrix Management",
+    "searchRolePlaceholder": "Search roles...",
+    "createRole": "Create Role",
+    "createRoleTitle": "Create New Role",
+    "editRoleTitle": "Edit Role",
+    "deleteRoleTitle": "Confirm Role Deletion",
+    "matrixTitle": "Permission Matrix",
+    "roleNameLabel": "Role Name (UPPERCASE)",
+    "roleDescLabel": "Role Description",
+    "systemRole": "System",
+    "customRole": "Custom",
+    "usersCount": "{{count}} users",
+    "permsCount": "{{count}} permissions",
+    "noDescription": "No description available for this role.",
+    "editMatrix": "Permission Matrix",
+    "noRolesFound": "No matching roles found.",
+    "noAuditLogs": "No audit records found.",
+    "target": "Target",
+    "selectedCount": "Selected: {{count}} permissions",
+    "checkAll": "Select All",
+    "uncheckAll": "Deselect All",
+    "createSuccess": "Role created successfully.",
+    "updateSuccess": "Role updated successfully.",
+    "deleteSuccess": "Role deleted successfully.",
+    "assignSuccess": "Permission matrix updated successfully.",
+    "deleteConfirm": "Are you sure you want to delete role \"{{name}}\"? This action cannot be undone.",
+    "tabs": {
+      "roles": "Roles & Permissions",
+      "audit": "Audit Logs"
+    },
+    "accessDenied": "Access Denied",
+    "accessDeniedDesc": "You do not have the required permissions to access or perform actions on this resource. Please contact your administrator."
   }
 }
