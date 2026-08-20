@@ -16,14 +16,15 @@ export function formatWalletBalance(balance: string, currency: string, locale: s
     return `${balance} ${currency}`;
   }
 
+  const isVnd = currency === "VND";
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
-      maximumFractionDigits: currency === "VND" ? 0 : 2,
+      maximumFractionDigits: isVnd ? 0 : 2,
     }).format(numericBalance);
   } catch {
-    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numericBalance)} ${currency}`;
+    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: isVnd ? 0 : 2 }).format(numericBalance)} ${currency}`;
   }
 }
 
@@ -37,6 +38,6 @@ export function groupBalancesByCurrency(wallets: Wallet[]): Array<{ currency: st
 
   return Array.from(balances.entries()).map(([currency, balance]) => ({
     currency,
-    balance: balance.toFixed(2),
+    balance: currency === "VND" ? Math.round(balance).toString() : balance.toFixed(2),
   }));
 }

@@ -53,7 +53,7 @@ export function useUpdateWallet(id: string) {
     mutationFn: (input: UpdateWalletInput) => walletService.updateWallet(id, input),
     onSuccess: async (response) => {
       queryClient.setQueryData(walletKeys.detail(id), response);
-      await queryClient.invalidateQueries({ queryKey: walletKeys.lists() });
+      await queryClient.invalidateQueries({ queryKey: walletKeys.all });
     },
   });
 }

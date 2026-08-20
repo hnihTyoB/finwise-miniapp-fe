@@ -4,6 +4,7 @@
     "cancel": "Hủy",
     "save": "Lưu",
     "edit": "Chỉnh sửa",
+    "detail": "Chi tiết",
     "saving": "Đang lưu...",
     "delete": "Xóa",
     "error": "Đã xảy ra lỗi",
@@ -57,6 +58,7 @@
     "simulations": "Mô phỏng Kịch bản Tài chính (What-if)",
     "anomalies": "Phát hiện Chi tiêu Bất thường",
     "subscriptions": "Hóa đơn & Dịch vụ Định kỳ",
+    "recurringTransactions": "Giao dịch Tự động Định kỳ",
     "query": "Truy vấn Thông minh DSL",
     "notifications": "Thông báo & nhắc nhở",
     "aiAssistant": "Trợ lý tài chính AI"
@@ -215,7 +217,11 @@
     "header": "Tài Khoản",
     "editAvatar": "Chỉnh ảnh đại diện",
     "notSet": "Chưa thiết lập",
-    "tabs": { "info": "Thông Tin", "password": "Mật Khẩu", "devices": "Thiết Bị" },
+    "tabs": {
+      "info": "Thông Tin",
+      "password": "Mật Khẩu",
+      "devices": "Thiết Bị"
+    },
     "personalInfo": "Thông tin cá nhân",
     "fullName": "Họ và tên",
     "fullNamePlaceholder": "Nhập họ và tên...",
@@ -357,8 +363,21 @@
       "defaultTitle": "Đặt làm ví mặc định",
       "defaultHint": "Ví đầu tiên luôn tự động trở thành ví mặc định."
     },
-    "icons": { "wallet": "Ví", "cash": "Tiền mặt", "bank": "Ngân hàng", "card": "Thẻ", "savings": "Tiết kiệm" },
-    "sort": { "createdDesc": "Mới tạo gần đây", "updatedDesc": "Mới cập nhật", "nameAsc": "Tên A → Z", "nameDesc": "Tên Z → A", "balanceDesc": "Số dư cao nhất", "balanceAsc": "Số dư thấp nhất" }
+    "icons": {
+      "wallet": "Ví",
+      "cash": "Tiền mặt",
+      "bank": "Ngân hàng",
+      "card": "Thẻ",
+      "savings": "Tiết kiệm"
+    },
+    "sort": {
+      "createdDesc": "Mới tạo gần đây",
+      "updatedDesc": "Mới cập nhật",
+      "nameAsc": "Tên A → Z",
+      "nameDesc": "Tên Z → A",
+      "balanceDesc": "Số dư cao nhất",
+      "balanceAsc": "Số dư thấp nhất"
+    }
   },
   "category": {
     "header": "Quản lý danh mục",
@@ -760,8 +779,16 @@
     "header": "Style Guide & Design System",
     "title": "Hệ thống giao diện Claymorphism",
     "subtitle": "Design token thích ứng sáng/tối cho giao diện đất sét mềm mại của FinWise",
-    "tabs": { "overview": "Tổng Quan", "income": "Thu Nhập", "expense": "Chi Tiêu" },
-    "currencies": { "vnd": "Việt Nam Đồng (VND)", "usd": "Đô la Mỹ (USD)", "eur": "Đồng Euro (EUR)" },
+    "tabs": {
+      "overview": "Tổng Quan",
+      "income": "Thu Nhập",
+      "expense": "Chi Tiêu"
+    },
+    "currencies": {
+      "vnd": "Việt Nam Đồng (VND)",
+      "usd": "Đô la Mỹ (USD)",
+      "eur": "Đồng Euro (EUR)"
+    },
     "typographyColors": "1. Kiểu chữ & Màu sắc",
     "typographyScale": "Thang kiểu chữ",
     "typeH1": "clay-title-h1 (32px / Baloo 2):",
@@ -1125,7 +1152,11 @@
     "overview": "Trung tâm tài chính",
     "unreadCount": "thông báo chưa đọc",
     "unread": "Chưa đọc",
-    "tabs": { "inbox": "Thông báo", "reminders": "Nhắc nhở", "settings": "Tùy chọn" },
+    "tabs": {
+      "inbox": "Thông báo",
+      "reminders": "Nhắc nhở",
+      "settings": "Tùy chọn"
+    },
     "list": "Thông báo gần đây",
     "syncing": "Đang cập nhật...",
     "loading": "Đang tải thông báo...",
@@ -1144,11 +1175,20 @@
     "deleteSuccess": "Đã xóa thông báo.",
     "actionFailed": "Không thể cập nhật thông báo. Vui lòng thử lại.",
     "filter": {
-      "all": "Tất cả", "unread": "Chưa đọc", "read": "Đã đọc",
-      "type": "Loại sự kiện", "allTypes": "Tất cả loại",
-      "priority": "Mức ưu tiên", "allPriorities": "Tất cả mức"
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "read": "Đã đọc",
+      "type": "Loại sự kiện",
+      "allTypes": "Tất cả loại",
+      "priority": "Mức ưu tiên",
+      "allPriorities": "Tất cả mức"
     },
-    "priority": { "LOW": "Thấp", "NORMAL": "Bình thường", "HIGH": "Quan trọng", "CRITICAL": "Khẩn cấp" },
+    "priority": {
+      "LOW": "Thấp",
+      "NORMAL": "Bình thường",
+      "HIGH": "Quan trọng",
+      "CRITICAL": "Khẩn cấp"
+    },
     "type": {
       "BUDGET_NEAR_LIMIT": "Sắp vượt ngân sách",
       "BUDGET_EXCEEDED": "Vượt ngân sách",
@@ -1177,16 +1217,33 @@
     "settings": {
       "alertTitle": "Loại cảnh báo",
       "alertHint": "Chọn những tín hiệu tài chính bạn muốn FinWise theo dõi.",
-      "budget": "Cảnh báo ngân sách", "budgetHint": "Sắp chạm hoặc vượt hạn mức chi tiêu.",
-      "savingGoal": "Tiến độ tiết kiệm", "savingGoalHint": "Tiến độ và thời hạn của mục tiêu.",
-      "reminder": "Khoản thanh toán & nhắc nhở", "reminderHint": "Lịch nhắc cá nhân và khoản chi định kỳ.",
-      "unusual": "Giao dịch bất thường", "unusualHint": "Khoản chi lớn bất thường so với lịch sử.",
-      "channelTitle": "Kênh nhận thông báo", "channelHint": "Chọn ít nhất một kênh nhận cảnh báo.",
+      "budget": "Cảnh báo ngân sách",
+      "budgetHint": "Sắp chạm hoặc vượt hạn mức chi tiêu.",
+      "savingGoal": "Tiến độ tiết kiệm",
+      "savingGoalHint": "Tiến độ và thời hạn của mục tiêu.",
+      "reminder": "Khoản thanh toán & nhắc nhở",
+      "reminderHint": "Lịch nhắc cá nhân và khoản chi định kỳ.",
+      "unusual": "Giao dịch bất thường",
+      "unusualHint": "Khoản chi lớn bất thường so với lịch sử.",
+      "channelTitle": "Kênh nhận thông báo",
+      "channelHint": "Chọn ít nhất một kênh nhận cảnh báo.",
       "channelRequired": "Luôn cần ít nhất một kênh. Zalo và Push đã được chuẩn bị cho giai đoạn kết nối nhà cung cấp.",
-      "save": "Lưu tùy chọn", "saveSuccess": "Đã lưu tùy chọn thông báo.", "saveFailed": "Không thể lưu tùy chọn thông báo."
+      "save": "Lưu tùy chọn",
+      "saveSuccess": "Đã lưu tùy chọn thông báo.",
+      "saveFailed": "Không thể lưu tùy chọn thông báo."
     },
-    "channel": { "IN_APP": "Trong ứng dụng", "EMAIL": "Email", "ZALO": "Zalo", "PUSH": "Push" },
-    "channelHint": { "IN_APP": "Hộp thư và badge", "EMAIL": "Gửi tới email tài khoản", "ZALO": "Kết nối sắp tới", "PUSH": "Kết nối sắp tới" }
+    "channel": {
+      "IN_APP": "Trong ứng dụng",
+      "EMAIL": "Email",
+      "ZALO": "Zalo",
+      "PUSH": "Push"
+    },
+    "channelHint": {
+      "IN_APP": "Hộp thư và badge",
+      "EMAIL": "Gửi tới email tài khoản",
+      "ZALO": "Kết nối sắp tới",
+      "PUSH": "Kết nối sắp tới"
+    }
   },
   "reminder": {
     "createShort": "Tạo lịch",
@@ -1201,31 +1258,68 @@
     "createFirst": "Tạo nhắc nhở đầu tiên",
     "syncing": "Đang cập nhật...",
     "paginationLabel": "Phân trang nhắc nhở",
-    "active": "Đang bật", "paused": "Tạm dừng", "pause": "Tạm dừng", "resume": "Bật lại",
-    "schedule": "Chu kỳ", "nextTrigger": "Lần nhắc tiếp theo", "noNextTrigger": "Chưa có lịch tiếp theo",
-    "createSuccess": "Đã tạo nhắc nhở.", "updateSuccess": "Đã cập nhật nhắc nhở.",
-    "pauseSuccess": "Đã tạm dừng nhắc nhở.", "resumeSuccess": "Đã bật lại nhắc nhở.",
+    "active": "Đang bật",
+    "paused": "Tạm dừng",
+    "pause": "Tạm dừng",
+    "resume": "Bật lại",
+    "schedule": "Chu kỳ",
+    "nextTrigger": "Lần nhắc tiếp theo",
+    "noNextTrigger": "Chưa có lịch tiếp theo",
+    "createSuccess": "Đã tạo nhắc nhở.",
+    "updateSuccess": "Đã cập nhật nhắc nhở.",
+    "pauseSuccess": "Đã tạm dừng nhắc nhở.",
+    "resumeSuccess": "Đã bật lại nhắc nhở.",
     "saveFailed": "Không thể lưu nhắc nhở. Hãy kiểm tra lịch và thử lại.",
-    "deleteTitle": "Xóa nhắc nhở?", "deleteHint": "Lịch nhắc này sẽ bị xóa vĩnh viễn.",
-    "deleteSuccess": "Đã xóa nhắc nhở.", "deleteFailed": "Không thể xóa nhắc nhở.",
-    "type": { "GENERAL": "Nhắc nhở chung", "RECURRING_PAYMENT": "Thanh toán định kỳ" },
-    "frequency": {
-      "ONCE": "Một lần", "DAILY": "Mỗi {{count}} ngày", "WEEKLY": "Mỗi {{count}} tuần",
-      "MONTHLY": "Mỗi {{count}} tháng", "YEARLY": "Mỗi {{count}} năm"
+    "deleteTitle": "Xóa nhắc nhở?",
+    "deleteHint": "Lịch nhắc này sẽ bị xóa vĩnh viễn.",
+    "deleteSuccess": "Đã xóa nhắc nhở.",
+    "deleteFailed": "Không thể xóa nhắc nhở.",
+    "type": {
+      "GENERAL": "Nhắc nhở chung",
+      "RECURRING_PAYMENT": "Thanh toán định kỳ"
     },
-    "frequencyOption": { "ONCE": "Một lần", "DAILY": "Hàng ngày", "WEEKLY": "Hàng tuần", "MONTHLY": "Hàng tháng", "YEARLY": "Hàng năm" },
-    "filter": { "type": "Loại nhắc nhở", "allTypes": "Tất cả loại", "status": "Trạng thái", "allStatuses": "Tất cả trạng thái" },
+    "frequency": {
+      "ONCE": "Một lần",
+      "DAILY": "Mỗi {{count}} ngày",
+      "WEEKLY": "Mỗi {{count}} tuần",
+      "MONTHLY": "Mỗi {{count}} tháng",
+      "YEARLY": "Mỗi {{count}} năm"
+    },
+    "frequencyOption": {
+      "ONCE": "Một lần",
+      "DAILY": "Hàng ngày",
+      "WEEKLY": "Hàng tuần",
+      "MONTHLY": "Hàng tháng",
+      "YEARLY": "Hàng năm"
+    },
+    "filter": {
+      "type": "Loại nhắc nhở",
+      "allTypes": "Tất cả loại",
+      "status": "Trạng thái",
+      "allStatuses": "Tất cả trạng thái"
+    },
     "form": {
-      "type": "Loại nhắc nhở", "title": "Tiêu đề", "titlePlaceholder": "Ví dụ: Thanh toán tiền điện",
-      "message": "Ghi chú", "messagePlaceholder": "Số tiền, nhà cung cấp hoặc thông tin cần nhớ...",
-      "remindAt": "Thời gian bắt đầu", "frequency": "Tần suất", "repeatInterval": "Lặp lại sau mỗi",
-      "endAt": "Kết thúc lặp (không bắt buộc)", "active": "Bật nhắc nhở", "activeHint": "Thông báo sẽ được tạo khi lịch đến hạn."
+      "type": "Loại nhắc nhở",
+      "title": "Tiêu đề",
+      "titlePlaceholder": "Ví dụ: Thanh toán tiền điện",
+      "message": "Ghi chú",
+      "messagePlaceholder": "Số tiền, nhà cung cấp hoặc thông tin cần nhớ...",
+      "remindAt": "Thời gian bắt đầu",
+      "frequency": "Tần suất",
+      "repeatInterval": "Lặp lại sau mỗi",
+      "endAt": "Kết thúc lặp (không bắt buộc)",
+      "active": "Bật nhắc nhở",
+      "activeHint": "Thông báo sẽ được tạo khi lịch đến hạn."
     },
     "validation": {
-      "titleRequired": "Vui lòng nhập tiêu đề", "titleMax": "Tiêu đề tối đa 160 ký tự",
-      "messageMax": "Ghi chú tối đa 2000 ký tự", "remindAtRequired": "Vui lòng chọn thời gian nhắc",
-      "interval": "Chu kỳ lặp phải từ 1 đến 365", "future": "Lịch nhắc một lần phải nằm trong tương lai",
-      "onceNoEnd": "Lịch nhắc một lần không có ngày kết thúc", "endAfter": "Thời gian kết thúc phải sau thời gian bắt đầu"
+      "titleRequired": "Vui lòng nhập tiêu đề",
+      "titleMax": "Tiêu đề tối đa 160 ký tự",
+      "messageMax": "Ghi chú tối đa 2000 ký tự",
+      "remindAtRequired": "Vui lòng chọn thời gian nhắc",
+      "interval": "Chu kỳ lặp phải từ 1 đến 365",
+      "future": "Lịch nhắc một lần phải nằm trong tương lai",
+      "onceNoEnd": "Lịch nhắc một lần không có ngày kết thúc",
+      "endAfter": "Thời gian kết thúc phải sau thời gian bắt đầu"
     }
   },
   "ai": {
@@ -1369,6 +1463,7 @@
     "simulations": "Mô phỏng What-if",
     "anomalies": "Cảnh báo Bất thường",
     "subscriptions": "Hóa đơn Định kỳ",
+    "recurringTransactions": "Giao dịch Tự động",
     "coreModules": "Danh mục Nghiệp vụ",
     "wallets": "Ví & Số dư",
     "transactions": "Giao dịch",
@@ -1453,7 +1548,7 @@
     "adjustmentName": "Tên biến động",
     "adjustmentAmount": "Số tiền mỗi tháng",
     "percentageChange": "Thay đổi {{percentage}}%",
-    "descPlaceholder": "Mô tả (ví dụ: Tăng lương 20%, Tiền thuê nhà mới...)",
+    "descPlaceholder": "Mô tả",
     "amountPlaceholder": "Số tiền mỗi tháng",
     "addAdjustmentBtn": "Thêm vào kịch bản",
     "runSimulationBtn": "Chạy Mô phỏng Kịch bản",
@@ -1537,6 +1632,81 @@
     "convertToReminderBtn": "Thêm vào Nhắc nhở",
     "convertSuccess": "Đã tạo nhắc nhở cho {{name}} thành công!",
     "fetchError": "Không thể nhận diện dịch vụ định kỳ. Vui lòng thử lại."
+  },
+  "recurringTransactions": {
+    "pageTitle": "Giao dịch Tự động Định kỳ",
+    "bannerTitle": "Tự động ghi các khoản lặp lại",
+    "bannerDesc": "FinWise tự ghi khoản thu hoặc chi theo lịch bạn chọn. Tính năng này thay đổi số dư ví trong ứng dụng nhưng không thực hiện thanh toán ngân hàng bên ngoài.",
+    "createButton": "Tạo giao dịch định kỳ",
+    "createTitle": "Giao dịch định kỳ mới",
+    "editTitle": "Sửa các kỳ giao dịch tương lai",
+    "detailsTitle": "Chi tiết lịch giao dịch",
+    "previewTitle": "Các ngày sắp tới",
+    "historyTitle": "Lịch sử thực thi",
+    "noFutureDates": "Lịch này không còn ngày thực thi nào.",
+    "noHistory": "Chưa có kỳ giao dịch nào được xử lý.",
+    "detailsError": "Không thể tải chi tiết lịch giao dịch.",
+    "fetchError": "Không thể tải các giao dịch định kỳ.",
+    "emptyTitle": "Chưa có giao dịch tự động",
+    "emptyDesc": "Tạo lịch cho tiền thuê nhà, lương, gói đăng ký hoặc khoản lặp lại bất kỳ.",
+    "active": "Đang chạy",
+    "paused": "Tạm dừng",
+    "cycle": "Chu kỳ",
+    "nextRun": "Lần ghi tiếp theo",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "actionError": "Không thể cập nhật lịch. Vui lòng kiểm tra ví và danh mục.",
+    "saveSuccess": "Đã lưu giao dịch định kỳ.",
+    "deleteSuccess": "Đã xóa lịch định kỳ. Các giao dịch đã ghi vẫn được giữ nguyên.",
+    "deleteTitle": "Xóa giao dịch định kỳ?",
+    "deleteConfirm": "Các lần ghi tương lai sẽ dừng. Giao dịch đã ghi vào sổ cái không bị thay đổi.",
+    "attempts": "{{count}} lần thử",
+    "frequency": {
+      "DAILY": "Hàng ngày",
+      "WEEKLY": "Hàng tuần",
+      "MONTHLY": "Hàng tháng",
+      "YEARLY": "Hàng năm"
+    },
+    "policy": {
+      "SKIP": "Bỏ qua các ngày đã lỡ",
+      "CATCH_UP": "Ghi bù dần các ngày đã lỡ"
+    },
+    "status": {
+      "POSTED": "Đã ghi",
+      "FAILED": "Thất bại"
+    },
+    "form": {
+      "type": "Loại giao dịch",
+      "amount": "Số tiền",
+      "wallet": "Ví",
+      "category": "Danh mục",
+      "selectWallet": "Chọn ví",
+      "selectCategory": "Chọn danh mục",
+      "description": "Mô tả",
+      "location": "Địa điểm",
+      "frequency": "Tần suất",
+      "repeatInterval": "Lặp lại mỗi",
+      "anchorDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "missedRunPolicy": "Khi bỏ lỡ kỳ chạy",
+      "ledgerNotice": "Khi lưu, hệ thống sẽ tự động ghi sổ. Mỗi kỳ thành công cập nhật nguyên tử số dư của ví đã chọn."
+    },
+    "validation": {
+      "amount": "Nhập số tiền hợp lệ lớn hơn 0.",
+      "wallet": "Vui lòng chọn ví.",
+      "category": "Vui lòng chọn danh mục.",
+      "anchorDate": "Vui lòng chọn ngày bắt đầu.",
+      "endDate": "Ngày kết thúc không được trước ngày bắt đầu."
+    },
+    "subscription": {
+      "button": "Tự động ghi giao dịch",
+      "title": "Tự động hóa {{name}}?",
+      "description": "Chọn ví sẽ được điều chỉnh khi khoản chi định kỳ này được ghi nhận.",
+      "wallet": "Ví thanh toán",
+      "confirm": "Bật tự động",
+      "success": "Đã tạo giao dịch tự động cho {{name}}.",
+      "walletRequired": "Vui lòng chọn ví trước khi kích hoạt."
+    }
   },
   "query": {
     "pageTitle": "Truy vấn Thông minh DSL",
