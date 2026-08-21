@@ -4,10 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { CategoryArtwork } from "@/components/shared/CategoryArtwork";
 import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
-import { IconGradients, PlusIcon, TransactionIcon } from "@/components/ui/icons";
+import { PermissionGate } from "@/components/shared/PermissionGate";
+import { CameraIcon, IconGradients, PlusIcon, TransactionIcon } from "@/components/ui/icons";
+import { PERMISSIONS } from "@/common/constants";
 import { useI18n } from "@/i18n";
 import { formatWalletBalance } from "@/lib/wallet-format";
 import { getCategoryDisplayName } from "@/lib/category-format";
@@ -34,6 +37,7 @@ import { CategoryTreeNode } from "@/types/category";
 import { PrefilledTransactionData, TransactionFormModal } from "./components/TransactionFormModal";
 import { TransactionDetailModal } from "./components/TransactionDetailModal";
 import { TransactionSkeleton } from "./components/TransactionSkeleton";
+import { ReceiptScannerView } from "../ai-assistant/components/ReceiptScannerView";
 import { transactionService } from "@/services/transaction.service";
 import { addCalendarDays, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
@@ -143,6 +147,7 @@ const TransactionsPage: React.FC = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
 
   // Selected transactions
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | undefined>(undefined);
@@ -512,18 +517,30 @@ const TransactionsPage: React.FC = () => {
         </Card>
 
         {/* Title area & Create button */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="clay-title-h2">{t("document.transactions")}</h1>
             <p className="clay-caption">{t("common.results", { count: totalItems })}</p>
           </div>
-          <Button
-            shape="pill"
-            className="gap-2 px-4 text-sm"
-            onClick={() => setIsCreateOpen(true)}
-          >
-            <PlusIcon size={18} /> {t("transaction.create")}
-          </Button>
+          <div className="flex w-full gap-4 py-2 sm:w-auto">
+            <PermissionGate permission={PERMISSIONS.AI_ASSISTANT_USE}>
+              <Button
+                variant="secondary"
+                shape="pill"
+                className="flex-1 gap-2 px-4 text-sm sm:flex-none"
+                onClick={() => setIsReceiptScannerOpen(true)}
+              >
+                <CameraIcon size={18} /> {t("transaction.scanReceipt")}
+              </Button>
+            </PermissionGate>
+            <Button
+              shape="pill"
+              className="flex-1 gap-2 px-4 text-sm sm:flex-none"
+              onClick={() => setIsCreateOpen(true)}
+            >
+              <PlusIcon size={18} /> {t("transaction.create")}
+            </Button>
+          </div>
         </div>
 
         {/* Search and Filters panel */}
@@ -809,6 +826,21 @@ const TransactionsPage: React.FC = () => {
           </div>
         )}
       </main>
+
+      <Modal
+        isOpen={isReceiptScannerOpen}
+        onClose={() => setIsReceiptScannerOpen(false)}
+        title={t("ai.ocr.title")}
+      >
+        <ReceiptScannerView
+          onTransactionPrefill={(prefill, receiptFile) => {
+            setIsReceiptScannerOpen(false);
+            setPrefilledData(prefill);
+            setPrefilledFile(receiptFile);
+            setIsCreateOpen(true);
+          }}
+        />
+      </Modal>
 
       {/* Transaction Details Modal */}
       <TransactionDetailModal

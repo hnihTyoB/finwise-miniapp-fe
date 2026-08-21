@@ -191,7 +191,7 @@ const ReportsPage: React.FC = () => {
         {queryEnabled && overviewQuery.isLoading && <ReportSectionSkeleton rows={4} />}
         {queryEnabled && overviewQuery.isError && <ReportErrorState onRetry={() => void overviewQuery.refetch()} />}
         {queryEnabled && overview && metric && (
-          <OverviewMetrics metric={metric} wallets={currencyWallets} budgetSummaries={overview.budgets.byType} />
+          <OverviewMetrics metric={metric} wallets={currencyWallets} />
         )}
         {queryEnabled && overview && !metric && <ReportEmptyState />}
 

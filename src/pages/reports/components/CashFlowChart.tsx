@@ -17,7 +17,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency }
   const { t, formatCurrency, formatDate, formatNumber } = useI18n();
   const width = 360;
   const height = 190;
-  const padding = { left: 12, right: 12, top: 18, bottom: 28 };
+  const padding = { left: 54, right: 12, top: 18, bottom: 28 };
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
   const points = report.series.map((bucket) => {
@@ -40,6 +40,10 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency }
   const expenseTrend = previous > 0 ? ((latest - previous) / previous) * 100 : null;
   const labelIndexes = Array.from(new Set([0, Math.floor((points.length - 1) / 2), Math.max(0, points.length - 1)]));
   const compactMoney = (value: number) => formatCurrency(value, currency);
+  const compactAxisValue = (value: number) => formatNumber(value, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
 
   return (
     <Card className="overflow-hidden p-5">
@@ -62,10 +66,21 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency }
       </div>
 
       <div className="mt-3 rounded-clay bg-clay-bg p-2 shadow-clay-pressed">
+        <p className="mb-1 px-1 font-nunito text-[11px] font-bold text-clay-text-muted">
+          {t("report.cashFlow.verticalAxis", { currency })}
+        </p>
         <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={t("report.cashFlow.chartAria", { currency })}>
           {[0, 0.5, 1].map((ratio) => {
             const y = padding.top + plotHeight * ratio;
-            return <line key={ratio} x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="rgb(var(--color-clay-border))" strokeWidth="1" strokeDasharray="4 5" />;
+            const value = maxValue * (1 - ratio);
+            return (
+              <g key={ratio}>
+                <text x={padding.left - 7} y={y + 3} textAnchor="end" fill="rgb(var(--color-clay-text-muted))" fontSize="9" fontFamily="Nunito">
+                  {compactAxisValue(value)}
+                </text>
+                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="rgb(var(--color-clay-border))" strokeWidth="1" strokeDasharray="4 5" />
+              </g>
+            );
           })}
           {points.length > 0 && (
             <>

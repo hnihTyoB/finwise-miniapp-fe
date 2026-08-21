@@ -9,9 +9,8 @@ import { useI18n } from "@/i18n";
 import { FinWiseNavigationState, isFromReports } from "@/lib/navigation-state";
 import { AIChatView } from "./components/AIChatView";
 import { AIInsightsView } from "./components/AIInsightsView";
-import { ReceiptScannerView } from "./components/ReceiptScannerView";
 
-type AITab = "chat" | "insights" | "ocr";
+type AITab = "chat" | "insights";
 
 const AIAssistantPage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,7 +18,7 @@ const AIAssistantPage: React.FC = () => {
   const { t } = useI18n();
 
   const navigationState = location.state as FinWiseNavigationState | null;
-  const initialTab: AITab = navigationState?.tab || "chat";
+  const initialTab: AITab = navigationState?.tab === "insights" ? "insights" : "chat";
   const [activeTab, setActiveTab] = useState<AITab>(initialTab);
   const [visitedTabs, setVisitedTabs] = useState<Set<AITab>>(() => new Set([initialTab]));
 
@@ -76,7 +75,6 @@ const AIAssistantPage: React.FC = () => {
             [
               { key: "chat", label: t("ai.tabs.chat") },
               { key: "insights", label: t("ai.tabs.insights") },
-              { key: "ocr", label: t("ai.tabs.ocr") },
             ] as const
           ).map((tab) => (
               <button
@@ -121,16 +119,6 @@ const AIAssistantPage: React.FC = () => {
               analysisScope={navigationState?.analysisScope}
               navigationState={navigationState}
             />
-          </div>
-        )}
-        {visitedTabs.has("ocr") && (
-          <div
-            id="ai-panel-ocr"
-            className={activeTab === "ocr" ? "mt-1" : "hidden"}
-            role="tabpanel"
-            aria-labelledby="ai-tab-ocr"
-          >
-            <ReceiptScannerView />
           </div>
         )}
       </main>

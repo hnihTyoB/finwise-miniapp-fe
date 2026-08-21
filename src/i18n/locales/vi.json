@@ -913,6 +913,7 @@
   "transaction": {
     "header": "Quản lý giao dịch",
     "create": "Tạo giao dịch",
+    "scanReceipt": "Quét hóa đơn",
     "edit": "Chỉnh sửa giao dịch",
     "detail": "Chi tiết giao dịch",
     "amount": "Số tiền",
@@ -1048,6 +1049,7 @@
       "net": "Ròng",
       "expenseTrend": "Chi tiêu kỳ gần nhất: {{value}}",
       "chartAria": "Biểu đồ dòng tiền theo {{currency}}",
+      "verticalAxis": "Chiều cao: số tiền thu/chi ({{currency}})",
       "totalIncome": "Tổng thu",
       "totalExpense": "Tổng chi",
       "totalNet": "Dòng tiền ròng",
@@ -1348,12 +1350,11 @@
     "header": "Trợ lý Tài chính FinWise AI",
     "shortHeader": "Trợ lý AI",
     "liveBadge": "AI trực tiếp",
-    "subtitle": "Phân tích thông minh, tư vấn chi tiêu & trích xuất hóa đơn OCR",
+    "subtitle": "Phân tích thông minh và tư vấn tài chính cá nhân",
     "tabs": {
       "label": "Các chức năng của Trợ lý AI",
       "chat": "Tư vấn",
-      "insights": "Phân tích",
-      "ocr": "Hóa đơn"
+      "insights": "Phân tích"
     },
     "chat": {
       "title": "FinWise AI Advisor",
