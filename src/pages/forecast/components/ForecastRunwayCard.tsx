@@ -10,6 +10,11 @@ interface ForecastRunwayCardProps {
   data: ForecastRunway;
 }
 
+const safeNumber = (value: string): number => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) => {
   const { t, formatCurrency, formatNumber, intlLocale } = useI18n();
 
@@ -18,8 +23,15 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
     ? t("forecast.runwayDays", { days: data.metrics.runwayDays ?? 0 })
     : t("forecast.unlimitedRunway");
 
-  const burnRate = Number(data.metrics.netDailyBurnRate);
-  const currentBal = parseFloat(data.currentBalance);
+  const burnRate = safeNumber(data.metrics.netDailyBurnRate);
+  const currentBal = safeNumber(data.currentBalance);
+  const projectedBalance = safeNumber(data.metrics.projectedEndBalance);
+  const projectedChange = projectedBalance - currentBal;
+  const projectedChangeTone = projectedChange > 0
+    ? "text-clay-income"
+    : projectedChange < 0
+      ? "text-clay-expense"
+      : "text-clay-text-muted";
 
   let badgeType: "income" | "warning" | "expense" = "income";
   if (!isFinite) {
@@ -65,6 +77,23 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
           <span className="text-[11px] text-clay-text-muted font-medium block">{t("forecast.dailyBurnRate")}</span>
           <p className="font-bold text-clay-primary text-sm mt-0.5">
             {formatCurrency(burnRate, data.currency)}/{t("forecast.day")}
+          </p>
+        </div>
+      </div>
+
+      {/* Horizon-dependent projected balance */}
+      <div className="rounded-clay-sm border border-clay-primary/20 bg-clay-primary/10 p-3.5">
+        <span className="block text-[11px] font-medium text-clay-text-muted">
+          {t("forecast.projectedBalance", { days: data.horizonDays })}
+        </span>
+        <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="font-baloo text-lg font-bold text-clay-primary">
+            {formatCurrency(projectedBalance, data.currency)}
+          </p>
+          <p className={`text-xs font-bold ${projectedChangeTone}`}>
+            {t("forecast.balanceChange", {
+              amount: `${projectedChange > 0 ? "+" : ""}${formatCurrency(projectedChange, data.currency)}`,
+            })}
           </p>
         </div>
       </div>

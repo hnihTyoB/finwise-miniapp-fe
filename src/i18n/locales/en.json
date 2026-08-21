@@ -1409,6 +1409,8 @@
     "sustainable": "Healthy Cash Flow",
     "currentBalance": "Current Total Balance",
     "dailyBurnRate": "Average Net Daily Cash Flow",
+    "projectedBalance": "Projected balance after {{days}} days",
+    "balanceChange": "{{amount}} vs. current balance",
     "day": "day",
     "depletionAlert": "Projected Balance Depletion Date",
     "historySummary": "Based on {{transactions}} transactions across the last {{days}} days.",
