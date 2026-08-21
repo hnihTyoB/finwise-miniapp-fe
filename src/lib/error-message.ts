@@ -4,7 +4,10 @@ export class LocalizedError extends Error {}
 
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
-    // Backend messages are not guaranteed to match the selected UI locale.
+    const serverMessage = (error.response?.data as { message?: string } | undefined)?.message;
+    if (typeof serverMessage === "string" && serverMessage.trim().length > 0) {
+      return serverMessage;
+    }
     return fallback;
   }
 

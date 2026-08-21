@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Page, Header, useNavigate, useSnackbar } from 'zmp-ui';
+import { Page, Header, useLocation, useNavigate, useSnackbar } from 'zmp-ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rbacService } from '@/services/rbac.service';
 import { Role, Permission, CreateRoleRequest, UpdateRoleRequest } from '@/types/auth';
@@ -8,7 +8,6 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
-import { Tabs } from '@/components/ui/Tabs';
 import {
   ShieldIcon,
   LockIcon,
@@ -40,18 +39,16 @@ const ACTION_COLORS: Record<string, string> = {
 
 const RolesPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
-  const { t, formatDate } = useI18n();
+  const { t } = useI18n();
   const { hasPermission } = usePermission();
 
   const canCreateRole = hasPermission(PERMISSIONS.ROLE_CREATE);
   const canUpdateRole = hasPermission(PERMISSIONS.ROLE_UPDATE);
   const canDeleteRole = hasPermission(PERMISSIONS.ROLE_DELETE);
   const canAssignPermissions = hasPermission(PERMISSIONS.ROLE_PERMISSION_ASSIGN);
-  const canReadAuditLogs = hasPermission(PERMISSIONS.AUDIT_LOG_READ);
-
-  const [activeTab, setActiveTab] = useState('roles');
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -75,12 +72,6 @@ const RolesPage: React.FC = () => {
   const { data: permissionsResponse, isLoading: permissionsLoading } = useQuery({
     queryKey: ['rbac-permissions'],
     queryFn: () => rbacService.getPermissions(),
-  });
-
-  const { data: auditLogsResponse, isLoading: auditLoading } = useQuery({
-    queryKey: ['rbac-audit-logs'],
-    queryFn: () => rbacService.getAuditLogs({ limit: 50 }),
-    enabled: activeTab === 'audit',
   });
 
   const roles = useMemo(() => rolesResponse?.data || [], [rolesResponse]);
@@ -235,17 +226,12 @@ const RolesPage: React.FC = () => {
     });
   };
 
-  const tabs = [
-    { key: 'roles', label: t('rbac.tabs.roles') || 'Vai trò & Quyền' },
-    ...(canReadAuditLogs ? [{ key: 'audit', label: t('rbac.tabs.audit') || 'Nhật ký kiểm toán' }] : []),
-  ];
-
   return (
     <Page className="page">
       <Header
         title={t('rbac.header') || 'Phân quyền & Vai trò'}
         showBackIcon={true}
-        onBackClick={() => navigate('/')}
+        onBackClick={() => navigate(location.pathname.startsWith('/admin/') ? '/admin' : '/')}
       />
       <IconGradients />
 
@@ -265,16 +251,7 @@ const RolesPage: React.FC = () => {
           </div>
         </Card>
 
-        {/* Navigation Tabs */}
-        {tabs.length > 1 && (
-          <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
-        )}
-
-        {/* ======================================================== */}
-        {/* TAB 1: ROLES MANAGEMENT & PERMISSION MATRIX */}
-        {/* ======================================================== */}
-        {activeTab === 'roles' && (
-          <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
             {/* Action Bar: Search & Create */}
             <div className="flex items-center gap-3">
               <div className="flex-1">
@@ -409,61 +386,7 @@ const RolesPage: React.FC = () => {
                 )}
               </div>
             )}
-          </div>
-        )}
-
-        {/* ======================================================== */}
-        {/* TAB 2: AUDIT LOGS VIEW */}
-        {/* ======================================================== */}
-        {activeTab === 'audit' && canReadAuditLogs && (
-          <div className="flex flex-col gap-3">
-            {auditLoading && (
-              <div className="flex flex-col gap-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="animate-pulse bg-clay-bg h-20 w-full rounded-clay-card"></div>
-                ))}
-              </div>
-            )}
-
-            {auditLogsResponse?.data && (
-              <div className="flex flex-col gap-3">
-                {auditLogsResponse.data.map((log) => (
-                  <Card key={log.id} className="p-3.5 flex flex-col gap-1.5 border border-clay-highlight/40">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-xs px-2 py-0.5 rounded bg-clay-primary/10 text-clay-primary border border-clay-primary/20">
-                        {log.action}
-                      </span>
-                      <span className="clay-caption text-[11px]">
-                        {formatDate(log.createdAt, {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </div>
-                    <div className="text-xs text-clay-text">
-                      <span className="text-clay-text-muted">{t('rbac.target') || 'Đối tượng'}:</span>{' '}
-                      <span className="font-semibold">{log.targetType}</span> ({log.targetId || 'N/A'})
-                    </div>
-                    {log.ipAddress && (
-                      <div className="clay-caption text-[11px]">
-                        IP: {log.ipAddress}
-                      </div>
-                    )}
-                  </Card>
-                ))}
-
-                {auditLogsResponse.data.length === 0 && (
-                  <Card className="text-center py-8">
-                    <p className="clay-caption">{t('rbac.noAuditLogs') || 'Chưa có bản ghi kiểm toán nào.'}</p>
-                  </Card>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        </div>
       </div>
 
       {/* ======================================================== */}

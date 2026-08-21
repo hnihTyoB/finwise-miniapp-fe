@@ -29,6 +29,17 @@ export interface AuditLogListResponse {
   };
 }
 
+export interface AuditLogQueryParams {
+  actorId?: string;
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+}
+
 export const rbacService = {
   // Roles
   async getRoles(params?: {
@@ -96,13 +107,9 @@ export const rbacService = {
   },
 
   // Audit Logs
-  async getAuditLogs(params?: {
-    actorId?: string;
-    action?: string;
-    targetType?: string;
-    page?: number;
-    limit?: number;
-  }): Promise<ApiResponse<AuditLog[]> & { meta?: AuditLogListResponse['meta'] }> {
+  async getAuditLogs(
+    params?: AuditLogQueryParams
+  ): Promise<ApiResponse<AuditLog[]> & { meta?: AuditLogListResponse['meta'] }> {
     const response = await apiClient.get('/audit-logs', { params });
     return response.data;
   },
