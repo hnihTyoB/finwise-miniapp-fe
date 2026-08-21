@@ -879,6 +879,7 @@
   "transaction": {
     "header": "Transaction Management",
     "create": "Create transaction",
+    "scanReceipt": "Scan receipt",
     "edit": "Edit transaction",
     "detail": "Transaction Details",
     "amount": "Amount",
@@ -1014,6 +1015,7 @@
       "net": "Net",
       "expenseTrend": "Latest period expense: {{value}}",
       "chartAria": "Cash-flow chart in {{currency}}",
+      "verticalAxis": "Height: income/expense amount ({{currency}})",
       "totalIncome": "Total income",
       "totalExpense": "Total expense",
       "totalNet": "Net cash flow",
@@ -1247,12 +1249,11 @@
     "header": "FinWise AI Financial Assistant",
     "shortHeader": "AI Assistant",
     "liveBadge": "Live AI",
-    "subtitle": "Smart analysis, spending advice & OCR receipt extraction",
+    "subtitle": "Smart analysis and personal finance guidance",
     "tabs": {
       "label": "AI Assistant features",
       "chat": "Advisor",
-      "insights": "Insights",
-      "ocr": "Receipt"
+      "insights": "Insights"
     },
     "chat": {
       "title": "FinWise AI Advisor",

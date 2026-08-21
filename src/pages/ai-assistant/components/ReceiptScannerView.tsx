@@ -1,16 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import api from "zmp-sdk";
-import { useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { useI18n } from "@/i18n";
 import { useExtractReceipt } from "@/hooks/use-ai-assistant";
 import { formatBusinessDate } from "@/lib/business-time";
 import { ExtractReceiptData } from "@/types/ai";
 import { AIErrorState } from "./AIErrorState";
 
-export const ReceiptScannerView: React.FC = () => {
-  const navigate = useNavigate();
+export interface ReceiptTransactionPrefill {
+  amount: string;
+  type: "EXPENSE";
+  categoryId: string;
+  date: string;
+  description: string;
+  location: string;
+}
+
+interface ReceiptScannerViewProps {
+  onTransactionPrefill: (prefill: ReceiptTransactionPrefill, receiptFile: File | null) => void;
+}
+
+export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransactionPrefill }) => {
   const { formatCurrency, formatNumber, intlLocale, t } = useI18n();
   const extractMutation = useExtractReceipt();
 
@@ -102,12 +112,7 @@ export const ReceiptScannerView: React.FC = () => {
       location: extractedData.merchant || "",
     };
 
-    navigate("/transactions", {
-      state: {
-        prefill: prefillData,
-        receiptFile: selectedFile,
-      },
-    });
+    onTransactionPrefill(prefillData, selectedFile);
   };
 
   const resetScan = () => {
@@ -143,12 +148,8 @@ export const ReceiptScannerView: React.FC = () => {
     : "—";
 
   return (
-    <div className="flex flex-col gap-4 pb-8">
-      {/* Upload Header Card */}
-      <Card className="p-5 text-center border border-clay-highlight/40">
-        <h3 className="mb-1 text-center font-baloo text-lg font-bold leading-tight text-clay-text">
-          {t("ai.ocr.title")}
-        </h3>
+    <div className="flex flex-col gap-5 px-2 pb-4 pt-2">
+      <section className="text-center">
         <p className="clay-caption max-w-sm mx-auto mb-4">{t("ai.ocr.subtitle")}</p>
 
         <input
@@ -161,7 +162,7 @@ export const ReceiptScannerView: React.FC = () => {
         />
 
         {!selectedFile ? (
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="flex flex-col items-center justify-center gap-5 px-2 py-2 sm:flex-row">
             <Button
               variant="primary"
               className="w-full px-5 py-2.5 text-xs font-bold sm:w-auto"
@@ -231,16 +232,16 @@ export const ReceiptScannerView: React.FC = () => {
             />
           </div>
         )}
-      </Card>
+      </section>
 
       {/* Extracting Loading Indicator */}
       {extractMutation.isPending && (
-        <Card className="p-8 text-center animate-pulse border border-clay-primary/30">
+        <div className="animate-pulse rounded-clay bg-clay-primary/10 p-6 text-center">
           <h4 className="font-baloo text-base font-bold text-clay-primary mb-1">
             {t("ai.ocr.extracting")}
           </h4>
           <p className="clay-caption text-xs">{t("ai.ocr.extractingHint")}</p>
-        </Card>
+        </div>
       )}
 
       {/* Extraction Error */}
@@ -255,8 +256,7 @@ export const ReceiptScannerView: React.FC = () => {
       {/* OCR Result View */}
       {extractedData && (
         <div className="flex flex-col gap-4">
-          {/* Main Attributes Card */}
-          <Card className="p-5 border-2 border-clay-primary/30 relative">
+          <section className="relative border-t border-clay-highlight/40 pt-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h4 className="min-w-0 font-baloo text-base font-bold text-clay-text">
                 {t("ai.ocr.resultTitle")}
@@ -379,17 +379,17 @@ export const ReceiptScannerView: React.FC = () => {
             )}
 
             {/* Confirm Create Transaction Action */}
-            <div className="mt-5 pt-3 border-t border-clay-highlight/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="mt-5 flex flex-col items-center justify-between gap-4 border-t border-clay-highlight/40 px-2 pb-2 pt-4 sm:flex-row">
               <span className="clay-caption text-xs text-left">{t("ai.ocr.confirmHint")}</span>
               <Button
                 variant="primary"
-                className="w-full px-6 py-2.5 text-xs font-bold shadow-clay-raised sm:w-auto"
+                className="w-full px-6 py-2.5 text-xs font-bold sm:w-auto"
                 onClick={handleConfirmTransaction}
               >
                 {t("ai.ocr.confirmTransaction")}
               </Button>
             </div>
-          </Card>
+          </section>
         </div>
       )}
     </div>

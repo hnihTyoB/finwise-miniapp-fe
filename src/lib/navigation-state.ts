@@ -4,7 +4,7 @@ export interface FinWiseNavigationState {
   fromNotifications?: boolean;
   fromAIRecommendations?: boolean;
   fromReports?: boolean;
-  tab?: "chat" | "insights" | "ocr";
+  tab?: "chat" | "insights";
   insightsTab?: "insights" | "recommendations";
   analysisScope?: AIAnalysisScope;
 }
