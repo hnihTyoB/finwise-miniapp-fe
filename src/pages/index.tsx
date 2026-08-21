@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   AIAssistantIcon,
+  ChevronRightIcon,
   ClockIcon,
   IconGradients,
   LightbulbIcon,
@@ -62,6 +63,25 @@ function HomePage() {
 
       {/* Navigation CTA */}
       <div className="px-4 w-full max-w-sm mx-auto flex flex-col gap-3">
+        <PermissionGate permission={PERMISSIONS.USER_READ}>
+          <button
+            type="button"
+            onClick={() => navigate('/admin')}
+            className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-primary/10 p-4 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+          >
+            <span className="flex items-center gap-3">
+              <span className="rounded-clay-sm bg-clay-primary p-2 text-clay-on-primary">
+                <ShieldIcon size={24} />
+              </span>
+              <span>
+                <span className="block font-baloo font-bold text-clay-text">{t('admin.controlCenter')}</span>
+                <span className="block text-xs text-clay-text-muted">{t('admin.manageUsersAndRoles')}</span>
+              </span>
+            </span>
+            <ChevronRightIcon />
+          </button>
+        </PermissionGate>
+
         {/* Core AI & Query */}
         <Button
           variant="primary"
@@ -193,16 +213,6 @@ function HomePage() {
             >
               {t("home.notifications")}
             </Button>
-            <PermissionGate permission={PERMISSIONS.ROLE_READ}>
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => navigate("/roles")}
-                className="gap-2 bg-clay-primary/10 text-clay-primary font-bold"
-              >
-                <span>{t("rbac.header")}</span>
-              </Button>
-            </PermissionGate>
             <Button
               variant="secondary"
               fullWidth

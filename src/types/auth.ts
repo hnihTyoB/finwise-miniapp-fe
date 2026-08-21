@@ -49,11 +49,13 @@ export interface User {
 export interface AuditLog {
   id: string;
   actorId?: string | null;
+  actorEmail?: string | null;
   action: string;
   targetType: string;
   targetId?: string | null;
-  previousState?: any;
-  newState?: any;
+  targetLabel?: string | null;
+  previousState?: unknown;
+  newState?: unknown;
   ipAddress?: string | null;
   userAgent?: string | null;
   createdAt: string;
