@@ -69,13 +69,18 @@
     "recurringTransactions": "Automated Recurring Transactions",
     "query": "Smart Natural Language Query DSL",
     "notifications": "Notifications & Reminders",
+    "integrations": "API Keys & Webhook Callbacks",
     "admin": "Admin Control Center",
     "adminUsers": "User Management",
     "adminUserDetail": "User Details",
     "adminAuditLogs": "Audit Logs",
+    "adminSettings": "System Configuration",
+    "adminNotifications": "Notification Management",
+    "adminAi": "AI Administration",
     "roles": "Roles & Permissions",
     "aiAssistant": "AI Financial Assistant"
   },
+
   "validation": {
     "emailRequired": "Email is required",
     "emailInvalid": "Enter a valid email address",
@@ -1663,6 +1668,136 @@
     "breakdownTitle": "Grouped Breakdown",
     "detailedItemsTitle": "Detailed Matching Transactions"
   },
+  "integrations": {
+    "header": "System Integrations",
+    "title": "API Keys & Webhook Callbacks",
+    "subtitle": "Securely connect FinWise to external systems and automated workflows.",
+    "tabs": {
+      "apiKeys": "API Keys",
+      "webhooks": "Webhook Callbacks"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled",
+      "REVOKED": "Revoked",
+      "EXPIRED": "Expired",
+      "PENDING": "Pending",
+      "SUCCESS": "Successful",
+      "FAILED": "Failed"
+    },
+    "secret": {
+      "apiKeyTitle": "Save your new API key",
+      "webhookTitle": "Save the signing secret",
+      "apiKeyLabel": "API Key",
+      "webhookLabel": "Webhook signing secret",
+      "onceTitle": "This value is shown only once",
+      "onceHint": "Copy it into a secure secret manager. FinWise cannot display it again after this window closes.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "I stored it securely"
+    },
+    "apiKeys": {
+      "title": "API Keys",
+      "subtitle": "Grant scoped access to external applications and services.",
+      "create": "Create API Key",
+      "securityHint": "Give each key only the permissions it needs. Set an expiry, restrict source IPs when possible, and revoke unused keys immediately.",
+      "permissions": "Permission scopes",
+      "unscoped": "All account permissions (legacy key)",
+      "ipWhitelist": "Allowed IPs",
+      "anyIp": "Any IP address",
+      "lastUsed": "Last used",
+      "never": "Never",
+      "expires": "Expires",
+      "noExpiry": "No expiry",
+      "emptyTitle": "No API keys yet",
+      "emptyHint": "Create your first key to connect an external system.",
+      "loadFailed": "Unable to load API keys.",
+      "createSuccess": "API key created. Store it before closing the window.",
+      "createFailed": "Unable to create API key.",
+      "revoke": "Revoke key",
+      "revokeTitle": "Revoke API key?",
+      "revokeConfirm": "“{{name}}” will stop working immediately and cannot be restored.",
+      "revokeSuccess": "API key revoked.",
+      "revokeFailed": "Unable to revoke API key.",
+      "form": {
+        "title": "Create a new API key",
+        "name": "Display name",
+        "namePlaceholder": "Example: Accounting sync",
+        "nameRequired": "Enter a name for this API key.",
+        "nameMax": "The name cannot exceed 100 characters.",
+        "permissions": "Permission scopes",
+        "permissionsHint": "Only permissions currently granted to your account appear here.",
+        "permissionsRequired": "Select at least one permission.",
+        "noScopes": "Your account has no supported permission to grant this API key.",
+        "ipWhitelist": "Allowed IP addresses (optional)",
+        "ipPlaceholder": "203.0.113.10\n198.51.100.20",
+        "ipHint": "Use one IP per line or separate them with commas. Leaving this blank allows every IP.",
+        "ipInvalid": "The list may contain only valid IPv4 or IPv6 addresses.",
+        "expiresAt": "Expiration time (optional)"
+      },
+      "scopes": {
+        "walletRead": "Read wallets", "walletCreate": "Create wallets", "walletUpdate": "Update wallets", "walletDelete": "Archive wallets",
+        "categoryRead": "Read categories", "categoryCreate": "Create categories", "categoryUpdate": "Update categories", "categoryDelete": "Archive categories",
+        "transactionRead": "Read transactions", "transactionCreate": "Create transactions", "transactionUpdate": "Update transactions", "transactionDelete": "Delete transactions",
+        "reportRead": "Read reports", "jobRead": "Read async jobs", "jobCreate": "Create async jobs"
+      }
+    },
+    "webhooks": {
+      "title": "Webhook Callbacks",
+      "subtitle": "Receive near-real-time FinWise events protected by HMAC signatures.",
+      "create": "Add webhook",
+      "emptyTitle": "No webhooks yet",
+      "emptyHint": "Register a public endpoint to receive callbacks from FinWise.",
+      "loadFailed": "Unable to load webhooks.",
+      "subscribedEvents": "Subscribed events",
+      "updatedAt": "Updated {{date}}",
+      "test": "Send test",
+      "testSuccess": "Test ping queued for delivery.",
+      "testFailed": "Unable to send the test ping.",
+      "createSuccess": "Webhook created. Store the signing secret before closing the window.",
+      "createFailed": "Unable to create the webhook.",
+      "updateSuccess": "Webhook updated.",
+      "updateFailed": "Unable to update the webhook.",
+      "deleteTitle": "Delete webhook?",
+      "deleteConfirm": "{{url}} will stop receiving callbacks and be removed from the list.",
+      "deleteSuccess": "Webhook deleted.",
+      "deleteFailed": "Unable to delete the webhook.",
+      "form": {
+        "createTitle": "Register webhook",
+        "editTitle": "Edit webhook",
+        "url": "Public callback URL",
+        "urlInvalid": "Enter a valid public HTTP/HTTPS URL; localhost is not supported.",
+        "description": "Description (optional)",
+        "descriptionPlaceholder": "Example: Production accounting endpoint",
+        "descriptionMax": "The description cannot exceed 255 characters.",
+        "events": "Events to receive",
+        "eventsRequired": "Select at least one event.",
+        "active": "Enable endpoint",
+        "activeHint": "A disabled endpoint will not receive new callbacks."
+      },
+      "events": {
+        "transactionCreated": "Transaction created",
+        "budgetWarning": "Budget warning",
+        "budgetExceeded": "Budget exceeded",
+        "savingGoalAchieved": "Saving goal achieved",
+        "anomalyDetected": "Transaction anomaly detected",
+        "jobCompleted": "Async job completed",
+        "jobFailed": "Async job failed"
+      },
+      "deliveries": {
+        "button": "Delivery history",
+        "title": "Webhook delivery history",
+        "createdAt": "Created",
+        "attempts": "Attempts",
+        "empty": "No deliveries yet",
+        "emptyHint": "Send a test ping or wait for an event to occur.",
+        "loadFailed": "Unable to load delivery history.",
+        "retry": "Retry now",
+        "retrySuccess": "Delivery queued for retry.",
+        "retryFailed": "Unable to retry the delivery."
+      }
+    }
+  },
   "admin": {
     "controlCenter": "Admin Control Center",
     "manageUsersAndRoles": "Manage users, roles, permissions, and audit activity",
@@ -1681,9 +1816,193 @@
     "actions": {
       "users": "User management",
       "roles": "Role management",
-      "auditLogs": "Audit logs"
+      "auditLogs": "Audit logs",
+      "settings": "System configuration",
+      "notifications": "Notification management",
+      "ai": "AI administration",
+      "integrations": "API Keys & Webhook Callbacks"
+    },
+    "settings": {
+      "header": "System Configuration",
+      "title": "System Configuration & Maintenance",
+      "subtitle": "Adjust operational parameters, manage cached settings, and control maintenance mode",
+      "maintenance": {
+        "title": "System Maintenance Mode",
+        "active": "UNDER MAINTENANCE",
+        "normal": "NORMAL OPERATION",
+        "description": "When active, normal users will receive a 503 response with the notice below. Administrators maintain regular access.",
+        "messageLabel": "Notice displayed to users:",
+        "messagePlaceholder": "Enter maintenance notice...",
+        "startAtLabel": "Start time:",
+        "endAtLabel": "Estimated completion:",
+        "quickSelect": "Quick select:",
+        "minutes": "{{count}} mins",
+        "hours": "{{count}} hours",
+        "clearSchedule": "Clear schedule",
+        "cancel": "Cancel",
+        "save": "Save Maintenance Status",
+        "saving": "Saving...",
+        "success": "System maintenance configuration updated successfully",
+        "error": "Failed to update maintenance configuration"
+      },
+      "list": {
+        "title": "System Dynamic Settings",
+        "searchPlaceholder": "Search by key or description...",
+        "empty": "No configuration parameters found matching criteria.",
+        "public": "PUBLIC",
+        "private": "INTERNAL",
+        "immutable": "Immutable",
+        "edit": "Edit",
+        "saveSuccess": "Configuration updated successfully."
+      },
+      "categories": {
+        "ALL": "All",
+        "GENERAL": "General",
+        "SECURITY": "Security",
+        "NOTIFICATION": "Notification",
+        "AI": "Artificial Intelligence",
+        "SYSTEM": "System"
+      },
+      "modal": {
+        "title": "Edit Configuration",
+        "immutableDesc": "This parameter is an immutable system setting and cannot be modified.",
+        "valueLabel": "New value ({{type}}):",
+        "cancel": "Cancel",
+        "save": "Save Setting",
+        "saving": "Saving...",
+        "numberError": "Value must be a valid number",
+        "booleanError": "Value must be true or false",
+        "jsonError": "Invalid JSON format string"
+      }
+    },
+    "notifications": {
+      "header": "Notification Management",
+      "title": "Notification Control Center",
+      "subtitle": "Monitor multi-channel deliveries, resolve dispatch failures, and manage bilingual templates",
+      "tabs": {
+        "overview": "Overview & Stats",
+        "deliveries": "Delivery Logs",
+        "templates": "Message Templates",
+        "channels": "Channel Config"
+      },
+      "overview": {
+        "total": "Total Notifications",
+        "sent": "Delivered",
+        "pending": "Pending",
+        "failed": "Failed",
+        "performance": "Delivery Performance",
+        "successRate": "delivery success rate",
+        "read": "Read: {{count}}",
+        "unread": "Unread: {{count}}",
+        "channelBreakdown": "Channel Distribution",
+        "channelItem": "{{sent}} sent / {{failed}} failed",
+        "error": "Failed to load notification statistics."
+      },
+      "deliveries": {
+        "searchPlaceholder": "Search recipient, title, message content...",
+        "allChannels": "All Channels",
+        "allStatuses": "All Statuses",
+        "empty": "No notification delivery records found.",
+        "anonymousUser": "Anonymous user",
+        "retry": "Retry Delivery",
+        "retrying": "Retrying...",
+        "retrySuccess": "Notification delivery retry initiated.",
+        "retryError": "Failed to retry notification delivery",
+        "attempts": "Attempts: {{count}}",
+        "errorLabel": "Error:"
+      },
+      "templates": {
+        "empty": "No notification templates found in system.",
+        "edit": "Edit Template",
+        "variables": "Dynamic Variables:",
+        "modalTitle": "Edit Notification Template",
+        "titleLabel": "Title Template:",
+        "bodyLabel": "Body Template:",
+        "availableVars": "Available Variables:",
+        "cancel": "Cancel",
+        "save": "Save Template",
+        "saving": "Saving...",
+        "success": "Notification template updated successfully.",
+        "error": "Failed to update notification template"
+      },
+      "channels": {
+        "title": "Notification Dispatch Channels",
+        "subtitle": "Instantly enable/disable real-time delivery channels to application users",
+        "syncing": "Syncing...",
+        "inAppTitle": "In-App Notifications (IN_APP)",
+        "inAppDesc": "Deliver notifications directly to the in-app notification inbox",
+        "emailTitle": "Transactional Email (EMAIL)",
+        "emailDesc": "Send budget limit warning emails and monthly account statements",
+        "zaloTitle": "Zalo Notification Service (ZNS)",
+        "zaloDesc": "Deliver automated messages via verified Zalo Official Account",
+        "pushTitle": "Mobile Push Notifications (PUSH)",
+        "pushDesc": "Native push notifications via Firebase FCM and Apple APNs",
+        "error": "Failed to update channel configuration"
+      }
+    },
+    "ai": {
+      "header": "AI Administration",
+      "title": "AI Operations & Rate Limiting",
+      "subtitle": "Control feature availability, monitor token burn metrics, and configure Sliding Window Rate Limits",
+      "tabs": {
+        "features": "Features & Status",
+        "usage": "Token Usage",
+        "logs": "Request Logs",
+        "rateLimit": "Rate Limit Config"
+      },
+      "features": {
+        "activeCount": "{{active}}/{{total}} features operational",
+        "enabled": "Operational",
+        "disabled": "Paused",
+        "degraded": "Degraded",
+        "empty": "No AI feature status data available.",
+        "modelLabel": "Model:",
+        "toggleSuccess": "AI feature operational status updated.",
+        "toggleError": "Failed to update AI feature status"
+      },
+      "usage": {
+        "periods": {
+          "today": "Today",
+          "week": "Past 7 days",
+          "month": "Past 30 days"
+        },
+        "totalTokens": "Total Tokens Burned",
+        "totalRequests": "Total Requests",
+        "avgLatency": "Average Latency",
+        "successRate": "Success Rate",
+        "promptTokens": "Prompt: {{count}}",
+        "completionTokens": "Completion: {{count}}",
+        "tokenBreakdown": "Prompt vs Completion Token Distribution",
+        "latencyMetrics": "AI Latency & Response Metrics",
+        "avgLabel": "Average:",
+        "minMaxLabel": "Min / Max:",
+        "error": "Failed to load AI usage statistics."
+      },
+      "logs": {
+        "searchPlaceholder": "Search by feature, model, error code...",
+        "allFeatures": "All Features",
+        "allStatuses": "All Statuses",
+        "empty": "No AI request logs found matching filters.",
+        "anonymousUser": "Anonymous user",
+        "tokens": "Tokens: {{count}}",
+        "latency": "Latency: {{latency}}ms",
+        "errorLabel": "Error:"
+      },
+      "rateLimit": {
+        "title": "AI Sliding Window Rate Limit Configuration",
+        "subtitle": "Protect infrastructure and limit OpenAI / Gemini invocation frequency per sliding window",
+        "maxRequestsLabel": "Maximum requests per window:",
+        "windowSecondsLabel": "Sliding window duration (seconds):",
+        "summary": "Each user is capped at {{max}} AI requests per {{window}} seconds window.",
+        "quickPresets": "Quick presets:",
+        "save": "Save Rate Limit",
+        "saving": "Saving...",
+        "success": "AI rate limit configuration saved successfully.",
+        "error": "Failed to update AI rate limit configuration"
+      }
     },
     "users": {
+
       "title": "User Management",
       "heading": "Users",
       "description": "Search accounts, update access status, and manage assigned roles.",

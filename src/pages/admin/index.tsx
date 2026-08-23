@@ -4,10 +4,13 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { PermissionGate } from '@/components/shared/PermissionGate';
 import {
+  AIAssistantIcon,
   ChevronRightIcon,
   ClockIcon,
   IconGradients,
   KeyIcon,
+  NotificationIcon,
+  SettingsIcon,
   ShieldIcon,
   UserIcon,
 } from '@/components/ui/icons';
@@ -103,8 +106,50 @@ const AdminDashboardPage: React.FC = () => {
                 <ChevronRightIcon />
               </button>
             </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.SYSTEM_CONFIG_READ}>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/settings')}
+                className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-5 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+              >
+                <span className="flex items-center gap-3"><SettingsIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.settings')}</span></span>
+                <ChevronRightIcon />
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.NOTIFICATION_ADMIN_READ}>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/notifications')}
+                className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-5 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+              >
+                <span className="flex items-center gap-3"><NotificationIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.notifications')}</span></span>
+                <ChevronRightIcon />
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.AI_ADMIN_READ}>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/ai')}
+                className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-5 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+              >
+                <span className="flex items-center gap-3"><AIAssistantIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.ai')}</span></span>
+                <ChevronRightIcon />
+              </button>
+            </PermissionGate>
+            <PermissionGate permissions={[PERMISSIONS.API_KEY_READ, PERMISSIONS.WEBHOOK_READ]} mode="any">
+              <button
+                type="button"
+                onClick={() => navigate('/admin/integrations')}
+                className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-5 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+              >
+                <span className="flex items-center gap-3"><KeyIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.integrations')}</span></span>
+                <ChevronRightIcon />
+              </button>
+            </PermissionGate>
+
           </div>
         </section>
+
 
         <PermissionGate permission={PERMISSIONS.AUDIT_LOG_READ}>
           <section aria-labelledby="admin-activity-heading">

@@ -69,13 +69,18 @@
     "recurringTransactions": "Giao dịch Tự động Định kỳ",
     "query": "Truy vấn Thông minh DSL",
     "notifications": "Thông báo & nhắc nhở",
+    "integrations": "API Key & Webhook Callback",
     "admin": "Trung tâm quản trị",
     "adminUsers": "Quản lý người dùng",
     "adminUserDetail": "Chi tiết người dùng",
     "adminAuditLogs": "Nhật ký kiểm toán",
+    "adminSettings": "Cấu hình hệ thống",
+    "adminNotifications": "Quản lý thông báo",
+    "adminAi": "Quản trị AI",
     "roles": "Phân quyền & Vai trò",
     "aiAssistant": "Trợ lý tài chính AI"
   },
+
   "validation": {
     "emailRequired": "Email không được để trống",
     "emailInvalid": "Email không hợp lệ",
@@ -1764,6 +1769,136 @@
     "breakdownTitle": "Phân tích theo Nhóm",
     "detailedItemsTitle": "Danh sách Giao dịch Chi tiết"
   },
+  "integrations": {
+    "header": "Tích hợp hệ thống",
+    "title": "API Key & Webhook Callback",
+    "subtitle": "Kết nối FinWise an toàn với hệ thống và quy trình tự động bên ngoài.",
+    "tabs": {
+      "apiKeys": "API Keys",
+      "webhooks": "Webhook Callback"
+    },
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "DISABLED": "Đã tắt",
+      "REVOKED": "Đã thu hồi",
+      "EXPIRED": "Đã hết hạn",
+      "PENDING": "Đang chờ",
+      "SUCCESS": "Thành công",
+      "FAILED": "Thất bại"
+    },
+    "secret": {
+      "apiKeyTitle": "Lưu API Key mới",
+      "webhookTitle": "Lưu signing secret",
+      "apiKeyLabel": "API Key",
+      "webhookLabel": "Webhook signing secret",
+      "onceTitle": "Thông tin này chỉ hiển thị một lần",
+      "onceHint": "Sao chép và lưu trong secret manager an toàn. FinWise không thể hiển thị lại sau khi đóng cửa sổ này.",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "done": "Tôi đã lưu an toàn"
+    },
+    "apiKeys": {
+      "title": "API Keys",
+      "subtitle": "Cấp quyền có giới hạn cho ứng dụng và dịch vụ bên ngoài.",
+      "create": "Tạo API Key",
+      "securityHint": "Mỗi key chỉ nên có đúng quyền cần dùng. Hãy đặt ngày hết hạn, giới hạn IP khi có thể và thu hồi ngay khi không còn sử dụng.",
+      "permissions": "Phạm vi quyền",
+      "unscoped": "Toàn bộ quyền tài khoản (key legacy)",
+      "ipWhitelist": "IP được phép",
+      "anyIp": "Mọi địa chỉ IP",
+      "lastUsed": "Dùng gần nhất",
+      "never": "Chưa sử dụng",
+      "expires": "Hết hạn",
+      "noExpiry": "Không hết hạn",
+      "emptyTitle": "Chưa có API Key",
+      "emptyHint": "Tạo key đầu tiên để bắt đầu kết nối hệ thống bên ngoài.",
+      "loadFailed": "Không thể tải danh sách API Key.",
+      "createSuccess": "Đã tạo API Key. Hãy lưu key trước khi đóng cửa sổ.",
+      "createFailed": "Không thể tạo API Key.",
+      "revoke": "Thu hồi key",
+      "revokeTitle": "Thu hồi API Key?",
+      "revokeConfirm": "Key “{{name}}” sẽ ngừng hoạt động ngay lập tức và không thể khôi phục.",
+      "revokeSuccess": "Đã thu hồi API Key.",
+      "revokeFailed": "Không thể thu hồi API Key.",
+      "form": {
+        "title": "Tạo API Key mới",
+        "name": "Tên nhận biết",
+        "namePlaceholder": "Ví dụ: Đồng bộ kế toán",
+        "nameRequired": "Vui lòng nhập tên API Key.",
+        "nameMax": "Tên không được vượt quá 100 ký tự.",
+        "permissions": "Phạm vi quyền",
+        "permissionsHint": "Chỉ các quyền tài khoản của bạn đang có mới xuất hiện ở đây.",
+        "permissionsRequired": "Chọn ít nhất một quyền.",
+        "noScopes": "Tài khoản chưa có quyền phù hợp để cấp cho API Key.",
+        "ipWhitelist": "Danh sách IP cho phép (tùy chọn)",
+        "ipPlaceholder": "203.0.113.10\n198.51.100.20",
+        "ipHint": "Mỗi IP một dòng hoặc phân tách bằng dấu phẩy. Để trống nghĩa là cho phép mọi IP.",
+        "ipInvalid": "Danh sách chỉ được chứa địa chỉ IPv4 hoặc IPv6 hợp lệ.",
+        "expiresAt": "Thời điểm hết hạn (tùy chọn)"
+      },
+      "scopes": {
+        "walletRead": "Xem ví", "walletCreate": "Tạo ví", "walletUpdate": "Cập nhật ví", "walletDelete": "Lưu trữ ví",
+        "categoryRead": "Xem danh mục", "categoryCreate": "Tạo danh mục", "categoryUpdate": "Cập nhật danh mục", "categoryDelete": "Lưu trữ danh mục",
+        "transactionRead": "Xem giao dịch", "transactionCreate": "Tạo giao dịch", "transactionUpdate": "Cập nhật giao dịch", "transactionDelete": "Xóa giao dịch",
+        "reportRead": "Xem báo cáo", "jobRead": "Xem async job", "jobCreate": "Tạo async job"
+      }
+    },
+    "webhooks": {
+      "title": "Webhook Callback",
+      "subtitle": "Nhận sự kiện FinWise theo thời gian gần thực với chữ ký HMAC.",
+      "create": "Thêm webhook",
+      "emptyTitle": "Chưa có webhook",
+      "emptyHint": "Đăng ký endpoint công khai để nhận callback từ FinWise.",
+      "loadFailed": "Không thể tải danh sách webhook.",
+      "subscribedEvents": "Sự kiện đăng ký",
+      "updatedAt": "Cập nhật {{date}}",
+      "test": "Gửi thử",
+      "testSuccess": "Đã đưa ping thử nghiệm vào hàng đợi.",
+      "testFailed": "Không thể gửi ping thử nghiệm.",
+      "createSuccess": "Đã tạo webhook. Hãy lưu signing secret trước khi đóng cửa sổ.",
+      "createFailed": "Không thể tạo webhook.",
+      "updateSuccess": "Đã cập nhật webhook.",
+      "updateFailed": "Không thể cập nhật webhook.",
+      "deleteTitle": "Xóa webhook?",
+      "deleteConfirm": "Endpoint {{url}} sẽ ngừng nhận callback và bị xóa khỏi danh sách.",
+      "deleteSuccess": "Đã xóa webhook.",
+      "deleteFailed": "Không thể xóa webhook.",
+      "form": {
+        "createTitle": "Đăng ký webhook",
+        "editTitle": "Chỉnh sửa webhook",
+        "url": "Callback URL công khai",
+        "urlInvalid": "Nhập URL HTTP/HTTPS công khai hợp lệ; localhost không được hỗ trợ.",
+        "description": "Mô tả (tùy chọn)",
+        "descriptionPlaceholder": "Ví dụ: Endpoint production của hệ thống kế toán",
+        "descriptionMax": "Mô tả không được vượt quá 255 ký tự.",
+        "events": "Sự kiện muốn nhận",
+        "eventsRequired": "Chọn ít nhất một sự kiện.",
+        "active": "Kích hoạt endpoint",
+        "activeHint": "Endpoint đã tắt sẽ không nhận callback mới."
+      },
+      "events": {
+        "transactionCreated": "Giao dịch được tạo",
+        "budgetWarning": "Ngân sách sắp vượt",
+        "budgetExceeded": "Ngân sách đã vượt",
+        "savingGoalAchieved": "Đạt mục tiêu tiết kiệm",
+        "anomalyDetected": "Phát hiện giao dịch bất thường",
+        "jobCompleted": "Async job hoàn tất",
+        "jobFailed": "Async job thất bại"
+      },
+      "deliveries": {
+        "button": "Lịch sử gửi",
+        "title": "Lịch sử webhook delivery",
+        "createdAt": "Khởi tạo",
+        "attempts": "Số lần thử",
+        "empty": "Chưa có delivery",
+        "emptyHint": "Gửi ping thử nghiệm hoặc chờ một sự kiện được phát sinh.",
+        "loadFailed": "Không thể tải lịch sử delivery.",
+        "retry": "Phát lại ngay",
+        "retrySuccess": "Đã đưa delivery vào hàng đợi phát lại.",
+        "retryFailed": "Không thể phát lại delivery."
+      }
+    }
+  },
   "admin": {
     "controlCenter": "Trung tâm quản trị",
     "manageUsersAndRoles": "Quản lý người dùng, vai trò, quyền hạn và hoạt động kiểm toán",
@@ -1782,9 +1917,193 @@
     "actions": {
       "users": "Quản lý người dùng",
       "roles": "Quản lý vai trò",
-      "auditLogs": "Nhật ký kiểm toán"
+      "auditLogs": "Nhật ký kiểm toán",
+      "settings": "Cấu hình hệ thống",
+      "notifications": "Quản lý thông báo",
+      "ai": "Quản trị AI",
+      "integrations": "API Key & Webhook Callback"
+    },
+    "settings": {
+      "header": "Cấu hình hệ thống",
+      "title": "Quản trị cấu hình & Bảo trì",
+      "subtitle": "Điều chỉnh thông số hoạt động, quản lý bộ nhớ đệm và kích hoạt chế độ bảo trì",
+      "maintenance": {
+        "title": "Chế độ bảo trì hệ thống",
+        "active": "ĐANG BẢO TRÌ",
+        "normal": "HOẠT ĐỘNG BÌNH THƯỜNG",
+        "description": "Khi kích hoạt, người dùng thông thường sẽ nhận phản hồi 503 với thông báo bên dưới. Admin vẫn truy cập bình thường.",
+        "messageLabel": "Thông điệp hiển thị cho người dùng:",
+        "messagePlaceholder": "Nhập thông báo bảo trì...",
+        "startAtLabel": "Thời gian bắt đầu:",
+        "endAtLabel": "Dự kiến hoàn tất:",
+        "quickSelect": "Chọn nhanh:",
+        "minutes": "{{count}} phút",
+        "hours": "{{count}} giờ",
+        "clearSchedule": "Xóa lịch",
+        "cancel": "Hủy bỏ",
+        "save": "Lưu trạng thái bảo trì",
+        "saving": "Đang lưu...",
+        "success": "Đã cập nhật cấu hình bảo trì hệ thống thành công",
+        "error": "Cập nhật chế độ bảo trì thất bại"
+      },
+      "list": {
+        "title": "Tham số cấu hình hệ thống",
+        "searchPlaceholder": "Tìm kiếm theo khóa hoặc mô tả...",
+        "empty": "Không tìm thấy tham số cấu hình phù hợp.",
+        "public": "PUBLIC",
+        "private": "INTERNAL",
+        "immutable": "Bất biến",
+        "edit": "Sửa",
+        "saveSuccess": "Cập nhật cấu hình thành công."
+      },
+      "categories": {
+        "ALL": "Tất cả",
+        "GENERAL": "Chung",
+        "SECURITY": "Bảo mật",
+        "NOTIFICATION": "Thông báo",
+        "AI": "Trí tuệ nhân tạo",
+        "SYSTEM": "Hệ thống"
+      },
+      "modal": {
+        "title": "Chỉnh sửa cấu hình",
+        "immutableDesc": "Tham số này là thông số hệ thống và không thể thay đổi giá trị.",
+        "valueLabel": "Giá trị mới ({{type}}):",
+        "cancel": "Hủy",
+        "save": "Lưu cấu hình",
+        "saving": "Đang lưu...",
+        "numberError": "Giá trị phải là một số hợp lệ",
+        "booleanError": "Giá trị phải là true hoặc false",
+        "jsonError": "Chuỗi JSON không hợp lệ"
+      }
+    },
+    "notifications": {
+      "header": "Quản lý thông báo",
+      "title": "Trung tâm quản trị Thông báo",
+      "subtitle": "Giám sát tình trạng gửi tin đa kênh, xử lý lỗi phân phối và quản lý mẫu song ngữ",
+      "tabs": {
+        "overview": "Tổng quan & Thống kê",
+        "deliveries": "Nhật ký gửi tin",
+        "templates": "Mẫu thông báo",
+        "channels": "Cấu hình kênh"
+      },
+      "overview": {
+        "total": "Tổng thông báo",
+        "sent": "Đã gửi thành công",
+        "pending": "Đang chờ xử lý",
+        "failed": "Gửi thất bại",
+        "performance": "Hiệu suất phân phối",
+        "successRate": "tỷ lệ gửi thành công",
+        "read": "Đã đọc: {{count}}",
+        "unread": "Chưa đọc: {{count}}",
+        "channelBreakdown": "Phân bổ theo kênh",
+        "channelItem": "{{sent}} thành công / {{failed}} lỗi",
+        "error": "Không thể tải dữ liệu thống kê."
+      },
+      "deliveries": {
+        "searchPlaceholder": "Tìm người nhận, tiêu đề, nội dung...",
+        "allChannels": "Tất cả kênh",
+        "allStatuses": "Tất cả trạng thái",
+        "empty": "Không tìm thấy bản ghi phân phối thông báo nào.",
+        "anonymousUser": "Người dùng ẩn danh",
+        "retry": "Thử lại gửi",
+        "retrying": "Đang thử...",
+        "retrySuccess": "Đã kích hoạt thử lại gửi thông báo.",
+        "retryError": "Thử lại gửi thông báo thất bại",
+        "attempts": "Đã thử: {{count}} lần",
+        "errorLabel": "Lỗi:"
+      },
+      "templates": {
+        "empty": "Chưa có mẫu thông báo nào trong hệ thống.",
+        "edit": "Sửa mẫu",
+        "variables": "Biến thay thế:",
+        "modalTitle": "Chỉnh sửa mẫu thông báo",
+        "titleLabel": "Mẫu tiêu đề (Title Template):",
+        "bodyLabel": "Mẫu nội dung (Body Template):",
+        "availableVars": "Biến khả dụng:",
+        "cancel": "Hủy",
+        "save": "Lưu mẫu",
+        "saving": "Đang lưu...",
+        "success": "Cập nhật mẫu thông báo thành công.",
+        "error": "Cập nhật mẫu thông báo thất bại"
+      },
+      "channels": {
+        "title": "Cấu hình kênh phát tán thông báo",
+        "subtitle": "Bật/tắt ngay các kênh truyền tải thông báo thời gian thực đến người dùng ứng dụng",
+        "syncing": "Đang đồng bộ...",
+        "inAppTitle": "Thông báo trong ứng dụng (IN_APP)",
+        "inAppDesc": "Gửi tin nhắn trực tiếp vào hộp thư thông báo trên app",
+        "emailTitle": "Email Transactional (EMAIL)",
+        "emailDesc": "Gửi email cảnh báo vượt hạn mức & sao kê tháng",
+        "zaloTitle": "Zalo Notification Service (ZNS)",
+        "zaloDesc": "Gửi tin nhắn qua Zalo Official Account",
+        "pushTitle": "Mobile Push Notifications (PUSH)",
+        "pushDesc": "Thông báo đẩy native qua FCM / Apple APNs",
+        "error": "Lưu cấu hình kênh thất bại"
+      }
+    },
+    "ai": {
+      "header": "Quản trị AI",
+      "title": "Trung tâm điều hành AI & Giới hạn tốc độ",
+      "subtitle": "Kiểm soát tính năng, theo dõi token tiêu thụ và cấu hình Sliding Window Rate Limit",
+      "tabs": {
+        "features": "Tính năng & Trạng thái",
+        "usage": "Tiêu thụ Token",
+        "logs": "Nhật ký truy vấn",
+        "rateLimit": "Cấu hình Rate Limit"
+      },
+      "features": {
+        "activeCount": "{{active}}/{{total}} tính năng đang hoạt động",
+        "enabled": "Hoạt động",
+        "disabled": "Tạm dừng",
+        "degraded": "Giảm tải",
+        "empty": "Không có dữ liệu tính năng AI.",
+        "modelLabel": "Model:",
+        "toggleSuccess": "Đã cập nhật trạng thái tính năng AI.",
+        "toggleError": "Không thể cập nhật trạng thái tính năng AI"
+      },
+      "usage": {
+        "periods": {
+          "today": "Hôm nay",
+          "week": "7 ngày qua",
+          "month": "30 ngày qua"
+        },
+        "totalTokens": "Tổng Token tiêu thụ",
+        "totalRequests": "Tổng số truy vấn",
+        "avgLatency": "Độ trễ trung bình",
+        "successRate": "Tỷ lệ thành công",
+        "promptTokens": "Prompt: {{count}}",
+        "completionTokens": "Completion: {{count}}",
+        "tokenBreakdown": "Phân bổ Token Prompt / Completion",
+        "latencyMetrics": "Chỉ số độ trễ phản hồi AI",
+        "avgLabel": "Trung bình:",
+        "minMaxLabel": "Thấp nhất / Cao nhất:",
+        "error": "Không thể tải dữ liệu sử dụng AI."
+      },
+      "logs": {
+        "searchPlaceholder": "Tìm theo tính năng, model, mã lỗi...",
+        "allFeatures": "Tất cả tính năng",
+        "allStatuses": "Tất cả trạng thái",
+        "empty": "Không tìm thấy nhật ký truy vấn AI nào.",
+        "anonymousUser": "Người dùng ẩn danh",
+        "tokens": "Tokens: {{count}}",
+        "latency": "Độ trễ: {{latency}}ms",
+        "errorLabel": "Lỗi:"
+      },
+      "rateLimit": {
+        "title": "Cấu hình AI Sliding Window Rate Limit",
+        "subtitle": "Bảo vệ hệ thống và giới hạn tần suất gọi API OpenAI / Gemini theo từng cửa sổ thời gian",
+        "maxRequestsLabel": "Số yêu cầu tối đa cho mỗi cửa sổ:",
+        "windowSecondsLabel": "Thời lượng cửa sổ trượt (giây):",
+        "summary": "Mỗi người dùng được thực hiện tối đa {{max}} yêu cầu AI trong mỗi {{window}} giây.",
+        "quickPresets": "Preset nhanh:",
+        "save": "Lưu giới hạn AI",
+        "saving": "Đang lưu...",
+        "success": "Đã lưu giới hạn AI thành công.",
+        "error": "Cập nhật giới hạn tốc độ AI thất bại"
+      }
     },
     "users": {
+
       "title": "Quản lý người dùng",
       "heading": "Người dùng",
       "description": "Tìm kiếm tài khoản, cập nhật trạng thái truy cập và quản lý vai trò.",

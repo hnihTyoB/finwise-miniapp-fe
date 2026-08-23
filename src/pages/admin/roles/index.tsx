@@ -35,7 +35,14 @@ const ACTION_COLORS: Record<string, string> = {
   USE: 'bg-indigo-500/15 text-indigo-600 border-indigo-500/30',
   MANAGE: 'bg-teal-500/15 text-teal-600 border-teal-500/30',
   EVALUATE: 'bg-amber-500/15 text-amber-600 border-amber-500/30',
+  CONFIG_UPDATE: 'bg-rose-500/15 text-rose-600 border-rose-500/30',
+  USAGE_READ: 'bg-sky-500/15 text-sky-600 border-sky-500/30',
+  MAINTENANCE_UPDATE: 'bg-orange-500/15 text-orange-600 border-orange-500/30',
+  TEMPLATE_READ: 'bg-blue-500/15 text-blue-600 border-blue-500/30',
+  TEMPLATE_UPDATE: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30',
+  RETRY: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
 };
+
 
 const RolesPage: React.FC = () => {
   const navigate = useNavigate();
