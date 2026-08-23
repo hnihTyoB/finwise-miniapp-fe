@@ -31,14 +31,19 @@ const PAGE_TITLES: ReadonlyArray<{
   { matches: (pathname) => pathname === "/recurring-transactions", key: "document.recurringTransactions" },
   { matches: (pathname) => pathname === "/query", key: "document.query" },
   { matches: (pathname) => pathname === "/notifications", key: "document.notifications" },
+  { matches: (pathname) => pathname === "/admin/integrations", key: "document.integrations" },
   { matches: (pathname) => pathname === "/admin", key: "document.admin" },
   { matches: (pathname) => pathname === "/admin/users", key: "document.adminUsers" },
   { matches: (pathname) => pathname.startsWith("/admin/users/"), key: "document.adminUserDetail" },
   { matches: (pathname) => pathname === "/admin/audit-logs", key: "document.adminAuditLogs" },
+  { matches: (pathname) => pathname === "/admin/settings", key: "document.adminSettings" },
+  { matches: (pathname) => pathname === "/admin/notifications", key: "document.adminNotifications" },
+  { matches: (pathname) => pathname === "/admin/ai", key: "document.adminAi" },
   { matches: (pathname) => pathname === "/roles" || pathname === "/admin/roles", key: "document.roles" },
   { matches: (pathname) => pathname === "/ai-assistant", key: "document.aiAssistant" },
   { matches: (pathname) => pathname === "/style-guide", key: "document.styleGuide" },
 ];
+
 
 export const DocumentTitle: React.FC = () => {
   const { pathname } = useLocation();
