@@ -88,10 +88,20 @@ export interface LoginRequest {
 
 export interface UpdateProfileRequest {
   fullName?: string;
-  avatarUrl?: string | null;
+  phoneNumber?: string;
+}
+
+export interface UpdateAvatarRequest {
+  avatarUrl: string | null;
   avatarPositionX?: number;
   avatarPositionY?: number;
-  phoneNumber?: string;
+}
+
+import { PaginationMeta } from "./wallet";
+
+export interface SessionQuery {
+  page?: number;
+  limit?: number;
 }
 
 export interface Session {
@@ -102,9 +112,14 @@ export interface Session {
   isCurrent: boolean;
 }
 
+export interface SessionsResponse extends ApiResponse<Session[]> {
+  meta: PaginationMeta;
+}
+
 export interface ApiResponse<T = any> {
   success: boolean;
   message: string;
   data: T;
   errors?: any[] | null;
 }
+

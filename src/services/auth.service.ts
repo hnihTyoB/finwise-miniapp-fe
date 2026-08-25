@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { ApiResponse, LoginRequest, User, Session, UpdateProfileRequest } from "@/types/auth";
+import { ApiResponse, LoginRequest, User, Session, UpdateProfileRequest, UpdateAvatarRequest, SessionQuery, SessionsResponse } from "@/types/auth";
 
 export const authService = {
   async register(data: any): Promise<ApiResponse> {
@@ -32,6 +32,16 @@ export const authService = {
     return response.data;
   },
 
+  async updateAvatar(data: UpdateAvatarRequest): Promise<ApiResponse<User>> {
+    const response = await apiClient.put("/auth/avatar", data);
+    return response.data;
+  },
+
+  async deleteAvatar(): Promise<ApiResponse<User>> {
+    const response = await apiClient.delete("/auth/avatar");
+    return response.data;
+  },
+
   async updatePassword(data: any): Promise<ApiResponse> {
     const response = await apiClient.put("/auth/password", data);
     return response.data;
@@ -47,8 +57,8 @@ export const authService = {
     return response.data;
   },
 
-  async getSessions(): Promise<ApiResponse<Session[]>> {
-    const response = await apiClient.get("/auth/sessions");
+  async getSessions(params?: SessionQuery): Promise<SessionsResponse> {
+    const response = await apiClient.get("/auth/sessions", { params });
     return response.data;
   },
 

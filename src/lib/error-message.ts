@@ -8,10 +8,13 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     if (typeof serverMessage === "string" && serverMessage.trim().length > 0) {
       return serverMessage;
     }
+    if (error.message && error.message.trim().length > 0) {
+      return error.message;
+    }
     return fallback;
   }
 
-  if (error instanceof LocalizedError && error.message) {
+  if (error instanceof Error && error.message && error.message.trim().length > 0) {
     return error.message;
   }
 

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { CheckIcon, KeyIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
+import { copyToClipboard } from "@/lib/clipboard";
 
 interface OneTimeSecretModalProps {
   isOpen: boolean;
@@ -23,12 +24,8 @@ export const OneTimeSecretModal: React.FC<OneTimeSecretModalProps> = ({
   useEffect(() => setCopied(false), [isOpen, secret]);
 
   const copySecret = async () => {
-    try {
-      await navigator.clipboard.writeText(secret);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    const success = await copyToClipboard(secret);
+    setCopied(success);
   };
 
   return (

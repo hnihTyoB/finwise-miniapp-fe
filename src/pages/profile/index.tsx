@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,17 +11,17 @@ import { Input } from "@/components/ui/Input";
 import { Avatar } from "@/components/ui/Avatar";
 import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuthStore } from "@/stores/auth-store";
-import { useThemeStore } from "@/stores/theme-store";
 import { authService } from "@/services/auth.service";
-import { EyeIcon, EyeOffIcon, IconGradients } from "@/components/ui/icons";
+import { uploadService } from "@/services/upload.service";
+import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, IconGradients } from "@/components/ui/icons";
 import {
   AvatarEditorModal,
   AvatarPosition,
 } from "@/pages/profile/avatar-editor-modal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getErrorMessage, LocalizedError } from "@/lib/error-message";
+import { copyToClipboard } from "@/lib/clipboard";
 
 const AVATAR_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const AVATAR_ACCEPT = "image/jpeg,image/png,image/webp";
@@ -33,7 +33,6 @@ const createProfileSchema = (t: TranslationFunction) => z.object({
     .string()
     .regex(/^(0[3|5|7|8|9])+([0-9]{8})$/, t("validation.phoneInvalid"))
     .or(z.literal("")),
-  avatarUrl: z.string().url(t("validation.avatarUrlInvalid")).or(z.literal("")),
 });
 
 const createPasswordSchema = (t: TranslationFunction) => z
@@ -61,7 +60,6 @@ const ProfilePage: React.FC = () => {
   const { openSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
   const { user, setUser, clearAuth } = useAuthStore();
-  const { theme, setTheme } = useThemeStore();
   const { formatDate, t } = useI18n();
   const profileSchema = useMemo(() => createProfileSchema(t), [t]);
   const passwordSchema = useMemo(() => createPasswordSchema(t), [t]);
@@ -80,6 +78,7 @@ const ProfilePage: React.FC = () => {
     newPassword: false,
     confirmPassword: false,
   });
+  const [isIdCopied, setIsIdCopied] = useState(false);
 
   const tabs = [
     { key: "profile", label: t("profile.tabs.info") },
@@ -87,24 +86,62 @@ const ProfilePage: React.FC = () => {
     { key: "sessions", label: t("profile.tabs.devices") },
   ];
 
+  const handleCopyId = async () => {
+    if (!user?.id) return;
+    const success = await copyToClipboard(user.id);
+    if (success) {
+      setIsIdCopied(true);
+      openSnackbar({
+        type: "success",
+        text: t("profile.idCopied"),
+      });
+      setTimeout(() => {
+        setIsIdCopied(false);
+      }, 2000);
+    } else {
+      openSnackbar({
+        type: "error",
+        text: t("profile.copyIdFailed"),
+      });
+    }
+  };
+
   // Forms setup
   const {
     register: registerProfile,
     handleSubmit: handleProfileSubmit,
     formState: { errors: profileErrors },
     reset: resetProfileForm,
-    setValue: setProfileValue,
     watch: watchProfile,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       fullName: user?.fullName || "",
       phoneNumber: user?.phoneNumber || "",
-      avatarUrl: user?.avatarUrl || "",
     },
   });
 
-  const currentAvatarUrl = watchProfile("avatarUrl");
+  useEffect(() => {
+    if (user) {
+      resetProfileForm({
+        fullName: user.fullName || "",
+        phoneNumber: user.phoneNumber || "",
+      });
+    }
+  }, [user, resetProfileForm]);
+
+  const watchedFullName = watchProfile("fullName");
+  const watchedPhoneNumber = watchProfile("phoneNumber");
+
+  const isProfileChanged = useMemo(() => {
+    const origFullName = user?.fullName || "";
+    const origPhone = user?.phoneNumber || "";
+
+    const currFullName = (watchedFullName ?? "").trim();
+    const currPhone = (watchedPhoneNumber ?? "").trim();
+
+    return currFullName !== origFullName || currPhone !== origPhone;
+  }, [user, watchedFullName, watchedPhoneNumber]);
 
   const {
     register: registerPassword,
@@ -115,10 +152,17 @@ const ProfilePage: React.FC = () => {
     resolver: zodResolver(passwordSchema),
   });
 
+  const [sessionPage, setSessionPage] = useState(1);
+
   // React Query for active sessions list
-  const { data: sessionsResponse, isLoading: sessionsLoading, error: sessionsError } = useQuery({
-    queryKey: ["sessions"],
-    queryFn: authService.getSessions,
+  const {
+    data: sessionsResponse,
+    isLoading: sessionsLoading,
+    isFetching: sessionsFetching,
+    error: sessionsError,
+  } = useQuery({
+    queryKey: ["sessions", sessionPage],
+    queryFn: () => authService.getSessions({ page: sessionPage, limit: 5 }),
     enabled: activeTab === "sessions",
   });
 
@@ -135,7 +179,6 @@ const ProfilePage: React.FC = () => {
         resetProfileForm({
           fullName: response.data.fullName || "",
           phoneNumber: response.data.phoneNumber || "",
-          avatarUrl: response.data.avatarUrl || "",
         });
       }
     },
@@ -149,7 +192,7 @@ const ProfilePage: React.FC = () => {
 
   const saveAvatarMutation = useMutation({
     mutationFn: async () => {
-      let avatarUrl = currentAvatarUrl || user?.avatarUrl || null;
+      let avatarUrl = user?.avatarUrl || null;
       if (avatarFile) {
         const upload = await uploadService.uploadAvatar(avatarFile);
         avatarUrl = upload.publicUrl;
@@ -158,7 +201,17 @@ const ProfilePage: React.FC = () => {
         throw new LocalizedError(t("profile.avatarSelectRequired"));
       }
 
-      const response = await authService.updateProfile({
+      const isAvatarUnchanged =
+        !avatarFile &&
+        avatarUrl === user?.avatarUrl &&
+        avatarPosition.x === (user?.avatarPositionX ?? 50) &&
+        avatarPosition.y === (user?.avatarPositionY ?? 50);
+
+      if (isAvatarUnchanged && user) {
+        return user;
+      }
+
+      const response = await authService.updateAvatar({
         avatarUrl,
         avatarPositionX: avatarPosition.x,
         avatarPositionY: avatarPosition.y,
@@ -169,7 +222,6 @@ const ProfilePage: React.FC = () => {
       return response.data;
     },
     onSuccess: (updatedUser) => {
-      setProfileValue("avatarUrl", updatedUser.avatarUrl || "", { shouldDirty: false });
       setUser(updatedUser);
       setAvatarFile(null);
       setAvatarPreviewUrl(null);
@@ -180,6 +232,7 @@ const ProfilePage: React.FC = () => {
       });
     },
     onError: (error: unknown) => {
+      console.error("Save avatar error:", error);
       openSnackbar({
         type: "error",
         text: getErrorMessage(error, t("profile.avatarUploadFailed")),
@@ -189,14 +242,13 @@ const ProfilePage: React.FC = () => {
 
   const deleteAvatarMutation = useMutation({
     mutationFn: async () => {
-      const response = await authService.updateProfile({ avatarUrl: null });
+      const response = await authService.deleteAvatar();
       if (!response.success || !response.data) {
         throw new LocalizedError(t("profile.avatarDeleteFailed"));
       }
       return response.data;
     },
     onSuccess: (updatedUser) => {
-      setProfileValue("avatarUrl", "", { shouldDirty: false });
       setUser(updatedUser);
       setAvatarFile(null);
       setAvatarPreviewUrl(null);
@@ -244,6 +296,9 @@ const ProfilePage: React.FC = () => {
         type: "success",
         text: t("profile.revokeSuccess"),
       });
+      if (sessionsResponse?.data && sessionsResponse.data.length === 1 && sessionPage > 1) {
+        setSessionPage((prev) => prev - 1);
+      }
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
     onError: (error: unknown) => {
@@ -261,6 +316,7 @@ const ProfilePage: React.FC = () => {
         type: "success",
         text: t("profile.logoutOthersSuccess"),
       });
+      setSessionPage(1);
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
     onError: (error: unknown) => {
@@ -287,6 +343,7 @@ const ProfilePage: React.FC = () => {
   };
 
   const onProfileSubmit = (values: ProfileFormValues) => {
+    if (!isProfileChanged) return;
     updateProfileMutation.mutate(values);
   };
 
@@ -376,8 +433,8 @@ const ProfilePage: React.FC = () => {
 
       <div className="flex flex-col gap-6 mt-4 pb-20">
         {/* User Card Header */}
-        <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/50">
-          <div className="relative h-20 w-20 flex-none">
+        <Card className="flex items-start gap-4 py-4 bg-clay-surface border border-clay-highlight/50">
+          <div className="relative h-20 w-20 flex-none self-center sm:self-start">
             <button
               type="button"
               aria-label={t("profile.editAvatar")}
@@ -386,7 +443,7 @@ const ProfilePage: React.FC = () => {
             >
               <Avatar
                 size="lg"
-                src={currentAvatarUrl || ""}
+                src={user?.avatarUrl || ""}
                 positionX={user?.avatarPositionX}
                 positionY={user?.avatarPositionY}
                 className="pointer-events-none border-clay-primary shadow-clay-hover"
@@ -399,23 +456,53 @@ const ProfilePage: React.FC = () => {
               </svg>
             </span>
           </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || t("profile.notSet")}</h2>
-            <p className="clay-caption truncate">{user?.email}</p>
-            <div className="mt-1 flex gap-2">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div>
+              <h2 className="clay-title-h2 truncate text-clay-primary">{user?.fullName || t("profile.notSet")}</h2>
+              <p className="clay-caption truncate text-clay-text-muted">{user?.email || "—"}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge type="primary">{user?.role?.name || "USER"}</Badge>
               {user?.isActive && <Badge type="income">{t("common.active")}</Badge>}
+            </div>
+            <div className="flex flex-col gap-1 border-t border-clay-highlight/40 pt-2 text-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-semibold text-clay-text-muted shrink-0">{t("profile.userId")}:</span>
+                <span className="font-mono text-[11px] text-clay-text truncate select-all" title={user?.id}>
+                  {user?.id || "—"}
+                </span>
+                {user?.id && (
+                  <button
+                    type="button"
+                    onClick={handleCopyId}
+                    aria-label={t("profile.copyId")}
+                    title={t("profile.copyId")}
+                    className="ml-auto inline-flex shrink-0 items-center justify-center rounded-clay-sm p-1 text-clay-text-muted transition-all duration-200 ease-in-out hover:bg-clay-primary/10 hover:text-clay-primary active:scale-95"
+                  >
+                    {isIdCopied ? (
+                      <CheckIcon size={14} className="text-clay-income" />
+                    ) : (
+                      <CopyIcon size={14} />
+                    )}
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-clay-text-muted shrink-0">{t("profile.createdAt")}:</span>
+                <span className="text-[11px] font-medium text-clay-text">
+                  {user?.createdAt
+                    ? formatDate(user.createdAt, {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })
+                    : "—"}
+                </span>
+              </div>
             </div>
           </div>
         </Card>
 
-        <Card className="flex items-center justify-between gap-4 p-4">
-          <div className="min-w-0">
-            <h3 className="clay-title-h3">{t("theme.section")}</h3>
-            <p className="clay-caption">{t(theme === "dark" ? "theme.dark" : "theme.light")} · {t("theme.saved")}</p>
-          </div>
-          <ThemeToggle theme={theme} onChange={setTheme} />
-        </Card>
 
         {/* Navigation Tabs */}
         <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -441,13 +528,11 @@ const ProfilePage: React.FC = () => {
                 disabled={updateProfileMutation.isPending}
               />
 
-              <input type="hidden" {...registerProfile("avatarUrl")} />
-
               <Button
                 variant="primary"
                 type="submit"
                 fullWidth
-                disabled={updateProfileMutation.isPending}
+                disabled={!isProfileChanged || updateProfileMutation.isPending}
                 className="mt-2"
               >
                 {updateProfileMutation.isPending ? t("common.saving") : t("profile.update")}
@@ -526,11 +611,18 @@ const ProfilePage: React.FC = () => {
 
             {/* List of active sessions */}
             <Card>
-              <h3 className="clay-title-h3 text-clay-primary-dark mb-4 border-b pb-2">{t("profile.activeDevices")}</h3>
+              <div className="flex items-center justify-between mb-4 border-b pb-2">
+                <h3 className="clay-title-h3 text-clay-primary-dark">{t("profile.activeDevices")}</h3>
+                {sessionsResponse?.meta && (
+                  <span className="clay-caption text-xs">
+                    {t("common.results", { count: sessionsResponse.meta.total })}
+                  </span>
+                )}
+              </div>
               
               {sessionsLoading && (
                 <div className="flex flex-col gap-3" aria-label={t("profile.sessionsLoading")}>
-                  {[1, 2].map((i) => (
+                  {[1, 2, 3].map((i) => (
                     <div key={i} className="animate-pulse bg-clay-bg h-16 w-full rounded-clay-sm"></div>
                   ))}
                 </div>
@@ -582,6 +674,30 @@ const ProfilePage: React.FC = () => {
 
                   {sessionsResponse.data.length === 0 && (
                     <p className="text-center clay-caption py-4">{t("profile.noSessions")}</p>
+                  )}
+
+                  {sessionsResponse.meta && sessionsResponse.meta.totalPages > 1 && (
+                    <nav className="flex items-center justify-between gap-3 pt-3 border-t border-clay-text/5 mt-1" aria-label={t("profile.paginationLabel")}>
+                      <Button
+                        variant="secondary"
+                        className="px-3 py-1.5 text-xs font-semibold"
+                        disabled={sessionPage <= 1 || sessionsFetching}
+                        onClick={() => setSessionPage((prev) => Math.max(1, prev - 1))}
+                      >
+                        {t("common.previous")}
+                      </Button>
+                      <span className="font-nunito text-xs font-bold text-clay-text">
+                        {t("common.pageOf", { page: sessionPage, total: sessionsResponse.meta.totalPages })}
+                      </span>
+                      <Button
+                        variant="secondary"
+                        className="px-3 py-1.5 text-xs font-semibold"
+                        disabled={sessionPage >= sessionsResponse.meta.totalPages || sessionsFetching}
+                        onClick={() => setSessionPage((prev) => prev + 1)}
+                      >
+                        {t("common.next")}
+                      </Button>
+                    </nav>
                   )}
                 </div>
               )}
