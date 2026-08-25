@@ -168,6 +168,28 @@ const RolesPage: React.FC = () => {
     },
   });
 
+  // Dirty checks
+  const initialPermissionIds = useMemo(() => {
+    if (!selectedRole) return [];
+    return (selectedRole.rolePermissions || [])
+      .map((rp) => rp.permissionId || rp.permission?.id || '')
+      .filter(Boolean);
+  }, [selectedRole]);
+
+  const isMatrixDirty = useMemo(() => {
+    if (!selectedRole) return false;
+    if (selectedPermissionIds.length !== initialPermissionIds.length) return true;
+    const initialSet = new Set(initialPermissionIds);
+    return selectedPermissionIds.some((id) => !initialSet.has(id));
+  }, [selectedRole, selectedPermissionIds, initialPermissionIds]);
+
+  const isEditRoleDirty = useMemo(() => {
+    if (!selectedRole) return false;
+    const origName = selectedRole.name || '';
+    const origDesc = selectedRole.description || '';
+    return editRoleName.trim().toUpperCase() !== origName || editRoleDesc.trim() !== origDesc;
+  }, [selectedRole, editRoleName, editRoleDesc]);
+
   // Handlers
   const handleOpenMatrix = (role: Role) => {
     setSelectedRole(role);
@@ -206,6 +228,10 @@ const RolesPage: React.FC = () => {
 
   const handleSaveMatrix = () => {
     if (!selectedRole) return;
+    if (!isMatrixDirty) {
+      setIsMatrixModalOpen(false);
+      return;
+    }
     assignPermissionsMutation.mutate({
       roleId: selectedRole.id,
       permissionIds: selectedPermissionIds,
@@ -224,6 +250,10 @@ const RolesPage: React.FC = () => {
   const handleUpdateRole = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRole) return;
+    if (!isEditRoleDirty) {
+      setIsEditModalOpen(false);
+      return;
+    }
     updateRoleMutation.mutate({
       id: selectedRole.id,
       data: {
@@ -417,7 +447,7 @@ const RolesPage: React.FC = () => {
                 <Button
                   variant="primary"
                   onClick={handleSaveMatrix}
-                  disabled={assignPermissionsMutation.isPending}
+                  disabled={!isMatrixDirty || assignPermissionsMutation.isPending}
                 >
                   {assignPermissionsMutation.isPending
                     ? t('common.saving') || 'Đang lưu...'
@@ -578,7 +608,7 @@ const RolesPage: React.FC = () => {
             <Button
               variant="primary"
               type="submit"
-              disabled={updateRoleMutation.isPending}
+              disabled={!isEditRoleDirty || updateRoleMutation.isPending}
             >
               {updateRoleMutation.isPending
                 ? t('common.saving') || 'Đang lưu...'

@@ -34,13 +34,18 @@ export const uploadService = {
     }
 
     const upload = presignResponse.data;
-    const response = await fetch(upload.uploadUrl, {
-      method: "PUT",
-      headers: upload.requiredHeaders,
-      body: file,
-    });
-    if (!response.ok) {
-      throw new Error(`Tải ảnh lên thất bại (${response.status}).`);
+    try {
+      const response = await fetch(upload.uploadUrl, {
+        method: "PUT",
+        headers: upload.requiredHeaders,
+        body: file,
+      });
+      if (!response.ok) {
+        throw new Error(`Tải ảnh lên dịch vụ lưu trữ thất bại (HTTP ${response.status}: ${response.statusText || "Lỗi lưu trữ"}).`);
+      }
+    } catch (err: unknown) {
+      if (err instanceof Error) throw err;
+      throw new Error(`Lỗi kết nối khi tải ảnh lên: ${String(err)}`);
     }
 
     return upload;
