@@ -60,6 +60,30 @@ module.exports = {
         baloo: ["'Baloo 2'", "sans-serif"],
         nunito: ["Nunito", "sans-serif"],
       },
+      keyframes: {
+        "modal-backdrop-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        "modal-content-in": {
+          "0%": {
+            opacity: "0",
+            transform: "translateY(24px) scale(0.96)",
+          },
+          "70%": {
+            opacity: "1",
+            transform: "translateY(-3px) scale(1.01)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translateY(0) scale(1)",
+          },
+        },
+      },
+      animation: {
+        "modal-backdrop-in": "modal-backdrop-in 180ms ease-out both",
+        "modal-content-in": "modal-content-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both",
+      },
     },
   },
   plugins: [],

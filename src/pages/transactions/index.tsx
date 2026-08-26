@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +17,7 @@ import { getCategoryDisplayName } from "@/lib/category-format";
 import {
   useCreateTransaction,
   useDeleteTransaction,
+  useTransaction,
   useTransactions,
   useUpdateTransaction,
   transactionKeys,
@@ -24,7 +25,7 @@ import {
 import { useWallets, walletKeys } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { getErrorMessage } from "@/lib/error-message";
-import { isFromNotifications } from "@/lib/navigation-state";
+import { getTransactionId, getTransactionTypeFilter, isFromNotifications, isFromReports } from "@/lib/navigation-state";
 import {
   CreateTransactionInput,
   Transaction,
@@ -126,13 +127,17 @@ const TransactionsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { openSnackbar } = useSnackbar();
   const { t, intlLocale, formatDate } = useI18n();
+  const initialTransactionType = getTransactionTypeFilter(location.state);
+  const notificationTransactionId = getTransactionId(location.state);
+  const openedNotificationTransactionRef = useRef<string>();
+  const notifiedDetailErrorRef = useRef(false);
 
   // Search & Filter state
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
   const [walletId, setWalletId] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [type, setType] = useState("");
+  const [type, setType] = useState(initialTransactionType || "");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [minAmount, setMinAmount] = useState("");
@@ -141,7 +146,7 @@ const TransactionsPage: React.FC = () => {
   const [page, setPage] = useState(1);
 
   // Filter Panel Visibility
-  const [isFilterExpanded, setIsFilterExpanded] = useState(false);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(Boolean(initialTransactionType));
 
   // Modals Visibility
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -210,6 +215,23 @@ const TransactionsPage: React.FC = () => {
 
   // Main Transactions Query
   const transactionsQuery = useTransactions(query);
+  const notificationTransactionQuery = useTransaction(notificationTransactionId || "");
+
+  useEffect(() => {
+    const transaction = notificationTransactionQuery.data?.data;
+    if (!transaction || openedNotificationTransactionRef.current === transaction.id) return;
+
+    openedNotificationTransactionRef.current = transaction.id;
+    setSelectedTransaction(transaction);
+    setIsDetailOpen(true);
+  }, [notificationTransactionQuery.data?.data]);
+
+  useEffect(() => {
+    if (!notificationTransactionQuery.isError || notifiedDetailErrorRef.current) return;
+
+    notifiedDetailErrorRef.current = true;
+    openSnackbar({ type: "error", text: t("transaction.loadFailed") });
+  }, [notificationTransactionQuery.isError, openSnackbar, t]);
 
   // Mutations
   const createMutation = useCreateTransaction();
@@ -468,7 +490,7 @@ const TransactionsPage: React.FC = () => {
       <Header
         title={t("transaction.header")}
         showBackIcon
-        onBackClick={() => isFromNotifications(location.state) ? navigate(-1) : navigate("/")}
+        onBackClick={() => isFromNotifications(location.state) || isFromReports(location.state) ? navigate(-1) : navigate("/")}
       />
       <IconGradients />
 

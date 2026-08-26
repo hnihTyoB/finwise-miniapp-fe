@@ -12,7 +12,7 @@ import { useCategoryTree } from "@/hooks/use-categories";
 import { useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { getErrorMessage } from "@/lib/error-message";
-import { isFromAIRecommendations } from "@/lib/navigation-state";
+import { isFromAIRecommendations, isFromReports } from "@/lib/navigation-state";
 import {
   BudgetPeriod,
   BudgetQuery,
@@ -147,7 +147,7 @@ const BudgetsPage: React.FC = () => {
       <Header
         title={t("budget.header")}
         showBackIcon
-        onBackClick={() => isFromAIRecommendations(location.state) ? navigate(-1) : navigate("/")}
+        onBackClick={() => isFromAIRecommendations(location.state) || isFromReports(location.state) ? navigate(-1) : navigate("/")}
       />
       <IconGradients />
 

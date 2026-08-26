@@ -1,5 +1,6 @@
 import React from "react";
 import { Card } from "@/components/ui/Card";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useI18n } from "@/i18n";
 import { SavingGoalSummary } from "@/types/report";
@@ -7,7 +8,7 @@ import { SavingGoalSummary } from "@/types/report";
 interface SavingGoalsAnalyticsProps {
   summary: SavingGoalSummary;
   currency: string;
-  onOpenGoals: () => void;
+  onOpenGoals?: () => void;
 }
 
 export const SavingGoalsAnalytics: React.FC<SavingGoalsAnalyticsProps> = ({ summary, currency, onOpenGoals }) => {
@@ -16,17 +17,31 @@ export const SavingGoalsAnalytics: React.FC<SavingGoalsAnalyticsProps> = ({ summ
   const progress = Number(totals?.progressPercentage) || 0;
 
   return (
-    <Card hoverable className="p-5" role="button" tabIndex={0} onClick={onOpenGoals} onKeyDown={(event) => {
-      if (event.key === "Enter" || event.key === " ") onOpenGoals();
-    }}>
+    <Card
+      hoverable={Boolean(onOpenGoals)}
+      className="p-5 focus:outline-none focus:ring-2 focus:ring-clay-primary/30"
+      role={onOpenGoals ? "button" : undefined}
+      tabIndex={onOpenGoals ? 0 : undefined}
+      aria-label={onOpenGoals ? `${t("report.goals.title")}. ${t("common.viewDetails")}` : undefined}
+      onClick={onOpenGoals}
+      onKeyDown={onOpenGoals ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpenGoals();
+        }
+      } : undefined}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="clay-title-h2">{t("report.goals.title")}</h2>
           <p className="clay-caption">{t("report.goals.subtitle")}</p>
         </div>
-        <span className="rounded-full bg-clay-income/15 px-3 py-1 font-nunito text-xs font-bold text-clay-income">
-          {t("report.goals.active", { count: summary.activeCount })}
-        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="rounded-full bg-clay-income/15 px-3 py-1 font-nunito text-xs font-bold text-clay-income">
+            {t("report.goals.active", { count: summary.activeCount })}
+          </span>
+          {onOpenGoals && <ChevronRightIcon size={16} aria-hidden="true" />}
+        </div>
       </div>
 
       <div className="mt-5 rounded-clay bg-clay-bg p-4 shadow-clay-pressed">

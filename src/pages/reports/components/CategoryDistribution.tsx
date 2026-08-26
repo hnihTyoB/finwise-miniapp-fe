@@ -1,11 +1,13 @@
 import React from "react";
 import { Card } from "@/components/ui/Card";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { SpendingCategoryCurrency } from "@/types/report";
 
 interface CategoryDistributionProps {
   data: SpendingCategoryCurrency;
+  onOpenCategories?: () => void;
 }
 
 const chartColors = [
@@ -17,17 +19,33 @@ const chartColors = [
   "rgb(var(--color-clay-text-muted))",
 ];
 
-export const CategoryDistribution: React.FC<CategoryDistributionProps> = ({ data }) => {
+export const CategoryDistribution: React.FC<CategoryDistributionProps> = ({ data, onOpenCategories }) => {
   const { t, formatCurrency, formatNumber } = useI18n();
   const radius = 46;
   const circumference = 2 * Math.PI * radius;
   let cumulativePercentage = 0;
 
   return (
-    <Card className="p-5">
-      <div>
-        <h2 className="clay-title-h2">{t("report.categories.title")}</h2>
-        <p className="clay-caption">{t("report.categories.subtitle")}</p>
+    <Card
+      hoverable={Boolean(onOpenCategories)}
+      className="p-5 focus:outline-none focus:ring-2 focus:ring-clay-primary/30"
+      role={onOpenCategories ? "button" : undefined}
+      tabIndex={onOpenCategories ? 0 : undefined}
+      aria-label={onOpenCategories ? `${t("report.categories.title")}. ${t("common.viewDetails")}` : undefined}
+      onClick={onOpenCategories}
+      onKeyDown={onOpenCategories ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpenCategories();
+        }
+      } : undefined}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="clay-title-h2">{t("report.categories.title")}</h2>
+          <p className="clay-caption">{t("report.categories.subtitle")}</p>
+        </div>
+        {onOpenCategories && <ChevronRightIcon size={18} aria-hidden="true" />}
       </div>
 
       <div className="mt-5 grid grid-cols-1 items-center gap-5 sm:grid-cols-[160px_1fr]">

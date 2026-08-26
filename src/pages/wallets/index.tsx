@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { WalletCard } from "@/components/shared/WalletCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { IconGradients, PlusIcon, WalletIcon } from "@/components/ui/icons";
 import { useCreateWallet, useSetDefaultWallet, useWalletSearch, useWallets } from "@/hooks/use-wallets";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromReports } from "@/lib/navigation-state";
 import { formatWalletBalance, groupBalancesByCurrency } from "@/lib/wallet-format";
 import { SortOrder, WalletInput, WalletQuery, WalletSortField } from "@/types/wallet";
 import { WalletFormModal } from "./components/WalletFormModal";
@@ -18,6 +19,7 @@ const PAGE_SIZE = 6;
 
 const WalletsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const [search, setSearch] = useState("");
   const { intlLocale, t } = useI18n();
@@ -115,7 +117,7 @@ const WalletsPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("wallet.header")} showBackIcon onBackClick={() => navigate("/")} />
+      <Header title={t("wallet.header")} showBackIcon onBackClick={() => isFromReports(location.state) ? navigate(-1) : navigate("/")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

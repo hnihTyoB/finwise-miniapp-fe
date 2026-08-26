@@ -34,10 +34,10 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div className="fixed inset-0 z-[999] flex items-end justify-center p-0 sm:items-center sm:p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-clay-overlay/55 backdrop-blur-[6px] transition-opacity"
+        className="absolute inset-0 animate-modal-backdrop-in bg-clay-overlay/55 backdrop-blur-[6px] motion-reduce:animate-none"
         onClick={onClose}
       />
 
@@ -46,8 +46,7 @@ export const Modal: React.FC<ModalProps> = ({
         className="
           relative w-full max-w-lg bg-clay-surface rounded-t-clay-lg sm:rounded-clay-lg 
           shadow-clay-modal border-t border-x sm:border border-clay-highlight/60 p-6 flex flex-col gap-4
-          transform transition-all duration-300 ease-out translate-y-0 sm:scale-100
-          animate-slide-up
+          origin-bottom animate-modal-content-in transform motion-reduce:animate-none sm:origin-center
         "
       >
         {/* Header */}

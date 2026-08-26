@@ -1,11 +1,13 @@
 import React from "react";
 import { Card } from "@/components/ui/Card";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { CashFlowReport } from "@/types/report";
 
 interface CashFlowChartProps {
   report: CashFlowReport;
   currency: string;
+  onOpenTransactions?: () => void;
 }
 
 const safeNumber = (value?: string): number => {
@@ -13,7 +15,7 @@ const safeNumber = (value?: string): number => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency }) => {
+export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency, onOpenTransactions }) => {
   const { t, formatCurrency, formatDate, formatNumber } = useI18n();
   const width = 360;
   const height = 190;
@@ -46,17 +48,33 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({ report, currency }
   });
 
   return (
-    <Card className="overflow-hidden p-5">
+    <Card
+      hoverable={Boolean(onOpenTransactions)}
+      className="overflow-hidden p-5 focus:outline-none focus:ring-2 focus:ring-clay-primary/30"
+      role={onOpenTransactions ? "button" : undefined}
+      tabIndex={onOpenTransactions ? 0 : undefined}
+      aria-label={onOpenTransactions ? `${t("report.cashFlow.title")}. ${t("common.viewDetails")}` : undefined}
+      onClick={onOpenTransactions}
+      onKeyDown={onOpenTransactions ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpenTransactions();
+        }
+      } : undefined}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="clay-title-h2">{t("report.cashFlow.title")}</h2>
           <p className="clay-caption">{t("report.cashFlow.subtitle")}</p>
         </div>
-        {expenseTrend !== null && (
-          <span className={`rounded-full px-3 py-1 font-nunito text-xs font-bold ${expenseTrend > 0 ? "bg-clay-expense/15 text-clay-expense" : "bg-clay-income/15 text-clay-income"}`}>
-            {t("report.cashFlow.expenseTrend", { value: `${expenseTrend > 0 ? "+" : ""}${formatNumber(expenseTrend, { maximumFractionDigits: 1 })}%` })}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {expenseTrend !== null && (
+            <span className={`rounded-full px-3 py-1 font-nunito text-xs font-bold ${expenseTrend > 0 ? "bg-clay-expense/15 text-clay-expense" : "bg-clay-income/15 text-clay-income"}`}>
+              {t("report.cashFlow.expenseTrend", { value: `${expenseTrend > 0 ? "+" : ""}${formatNumber(expenseTrend, { maximumFractionDigits: 1 })}%` })}
+            </span>
+          )}
+          {onOpenTransactions && <ChevronRightIcon size={18} aria-hidden="true" />}
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-4 text-xs font-bold">

@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
-import { Header, Page, useNavigate, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useSnackbar } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -17,6 +17,7 @@ import {
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getCategoryDisplayName, normalizeCategorySearch } from "@/lib/category-format";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromReports } from "@/lib/navigation-state";
 import {
   Category,
   CategoryInput,
@@ -85,6 +86,7 @@ function flattenTree(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
 
 const CategoriesPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { intlLocale, t } = useI18n();
   const [search, setSearch] = useState("");
@@ -169,7 +171,7 @@ const CategoriesPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("category.header")} showBackIcon onBackClick={() => navigate("/")} />
+      <Header title={t("category.header")} showBackIcon onBackClick={() => isFromReports(location.state) ? navigate(-1) : navigate("/")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

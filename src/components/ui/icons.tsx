@@ -124,6 +124,16 @@ export const UserIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   </svg>
 );
 
+// Role / identity badge
+export const RoleIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#clay-3d-shadow)" {...props}>
+    <rect x="3" y="5" width="18" height="16" rx="3" fill="url(#clay-grad-info)" fillOpacity="0.3" stroke="rgb(var(--color-clay-info))" />
+    <path d="M9 5V3h6v2" stroke="rgb(var(--color-clay-text))" />
+    <circle cx="9" cy="12" r="2.5" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary))" />
+    <path d="M5.5 18c.7-2 2-3 3.5-3s2.8 1 3.5 3M15 11h3M15 15h3" stroke="rgb(var(--color-clay-text))" />
+  </svg>
+);
+
 // Plus / Add
 export const PlusIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -241,10 +251,12 @@ export const LockIcon: React.FC<IconProps> = ({ size = 20, ...props }) => (
   </svg>
 );
 
-// Key (Permission / Authorization)
+// Key (API key / Authorization)
 export const KeyIcon: React.FC<IconProps> = ({ size = 20, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l1.5 1.5-1.5 1.5L9.5 10.5 8 12l2 2-6.5 6.5a3 3 0 1 1-4.24-4.24L5.76 9.76a7 7 0 1 1 9.9 0L17.5 7.9" />
+    <circle cx="7.5" cy="16.5" r="4.5" fill="url(#clay-grad-warning)" fillOpacity="0.35" />
+    <path d="M10.7 13.3 21 3" />
+    <path d="M15.5 8.5 18.5 11.5 22 8 19 5" />
   </svg>
 );
 
@@ -314,6 +326,4 @@ export const CopyIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
   </svg>
 );
-
-
 

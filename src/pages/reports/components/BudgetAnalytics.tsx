@@ -1,6 +1,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useI18n } from "@/i18n";
 import { BudgetPerformanceItem, BudgetPerformanceStatus } from "@/types/report";
@@ -8,7 +9,7 @@ import { BudgetPerformanceItem, BudgetPerformanceStatus } from "@/types/report";
 interface BudgetAnalyticsProps {
   budgets: BudgetPerformanceItem[];
   currency: string;
-  onOpenBudget: (id: string) => void;
+  onOpenBudget?: (id: string) => void;
 }
 
 const statusType: Record<BudgetPerformanceStatus, "income" | "warning" | "expense"> = {
@@ -42,17 +43,21 @@ export const BudgetAnalytics: React.FC<BudgetAnalyticsProps> = ({ budgets, curre
             <button
               key={budget.id}
               type="button"
-              onClick={() => onOpenBudget(budget.id)}
-              className="w-full rounded-clay bg-clay-bg p-4 text-left shadow-clay-pressed transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-raised focus:outline-none focus:ring-2 focus:ring-clay-primary/30"
+              disabled={!onOpenBudget}
+              onClick={() => onOpenBudget?.(budget.id)}
+              className="w-full rounded-clay bg-clay-bg p-4 text-left shadow-clay-pressed transition-all duration-200 ease-in-out enabled:hover:-translate-y-0.5 enabled:hover:shadow-clay-raised enabled:focus:outline-none enabled:focus:ring-2 enabled:focus:ring-clay-primary/30 disabled:cursor-default"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-nunito text-sm font-bold text-clay-text">{budget.name}</p>
                   <p className="clay-caption">{formatCurrency(Number(budget.spentAmount), currency)} / {formatCurrency(Number(budget.budgetAmount), currency)}</p>
                 </div>
-                <Badge type={statusType[budget.status]} className="shrink-0">
-                  {t(`report.budgets.status.${budget.status.toLowerCase()}`)}
-                </Badge>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <Badge type={statusType[budget.status]}>
+                    {t(`report.budgets.status.${budget.status.toLowerCase()}`)}
+                  </Badge>
+                  {onOpenBudget && <ChevronRightIcon size={15} aria-hidden="true" />}
+                </div>
               </div>
               <div className="mt-3 flex items-center gap-3">
                 <ProgressBar value={usage} type={statusType[budget.status]} className="flex-1" />

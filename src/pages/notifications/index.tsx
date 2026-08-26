@@ -92,10 +92,20 @@ const NotificationsPage: React.FC = () => {
     const go = () => {
       if (!item.actionUrl) return;
       if (/^https:\/\//i.test(item.actionUrl)) window.open(item.actionUrl, "_blank", "noopener,noreferrer");
-      else navigate(
-        item.actionUrl.startsWith("/transactions/") ? "/transactions" : item.actionUrl,
-        { state: { fromNotifications: true } },
-      );
+      else {
+        const transactionPathMatch = item.actionUrl.match(/^\/transactions\/([^/?#]+)/);
+        const dataTransactionId = item.data?.transactionId;
+        const transactionId = typeof dataTransactionId === "string"
+          ? dataTransactionId
+          : item.sourceType === "TRANSACTION" && item.sourceId
+            ? item.sourceId
+            : transactionPathMatch?.[1];
+
+        navigate(
+          transactionPathMatch ? "/transactions" : item.actionUrl,
+          { state: { fromNotifications: true, ...(transactionId ? { transactionId } : {}) } },
+        );
+      }
     };
     if (item.readAt) go(); else markRead(item.id, go);
   };

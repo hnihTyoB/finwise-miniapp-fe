@@ -3,6 +3,7 @@ import { Header, Page, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconGradients, ReportIcon } from "@/components/ui/icons";
+import { PERMISSIONS } from "@/common/constants";
 import {
   useBudgetPerformanceReport,
   useCashFlowReport,
@@ -10,8 +11,10 @@ import {
   useSpendingReport,
 } from "@/hooks/use-reports";
 import { useWalletSearch } from "@/hooks/use-wallets";
+import { usePermission } from "@/hooks/use-permission";
 import { useI18n } from "@/i18n";
 import { ReportPeriodPreset, ReportQuery } from "@/types/report";
+import { TransactionType } from "@/types/category";
 import { AIInsightsPreview } from "./components/AIInsightsPreview";
 import { BudgetAnalytics } from "./components/BudgetAnalytics";
 import { CashFlowChart } from "./components/CashFlowChart";
@@ -37,6 +40,12 @@ function toInclusiveBoundary(value: string, endBoundary: boolean): string {
 const ReportsPage: React.FC = () => {
   const navigate = useNavigate();
   const { t, formatDate } = useI18n();
+  const { hasPermission } = usePermission();
+  const canReadWallets = hasPermission(PERMISSIONS.WALLET_READ);
+  const canReadTransactions = hasPermission(PERMISSIONS.TRANSACTION_READ);
+  const canReadCategories = hasPermission(PERMISSIONS.CATEGORY_READ);
+  const canReadBudgets = hasPermission(PERMISSIONS.BUDGET_READ);
+  const canReadSavingGoals = hasPermission(PERMISSIONS.SAVING_GOAL_READ);
   const initialDates = useMemo(initialCustomDates, []);
   const [period, setPeriod] = useState<ReportPeriodPreset>("MONTH");
   const [dateFrom, setDateFrom] = useState(initialDates.from);
@@ -126,6 +135,14 @@ const ReportsPage: React.FC = () => {
     void budgetQuery.refetch();
   };
 
+  const openFromReports = (path: string) => {
+    navigate(path, { state: { fromReports: true } });
+  };
+
+  const openTransactionsFromReports = (transactionTypeFilter?: TransactionType) => {
+    navigate("/transactions", { state: { fromReports: true, transactionTypeFilter } });
+  };
+
   const periodLabel = overview
     ? `${formatDate(overview.period.from, { day: "2-digit", month: "short", year: "numeric" })} – ${formatDate(new Date(new Date(overview.period.to).getTime() - 1), { day: "2-digit", month: "short", year: "numeric" })}`
     : t(`report.period.${period.toLowerCase()}`);
@@ -191,7 +208,13 @@ const ReportsPage: React.FC = () => {
         {queryEnabled && overviewQuery.isLoading && <ReportSectionSkeleton rows={4} />}
         {queryEnabled && overviewQuery.isError && <ReportErrorState onRetry={() => void overviewQuery.refetch()} />}
         {queryEnabled && overview && metric && (
-          <OverviewMetrics metric={metric} wallets={currencyWallets} />
+          <OverviewMetrics
+            metric={metric}
+            wallets={currencyWallets}
+            onOpenBalance={canReadWallets ? () => openFromReports("/wallets") : undefined}
+            onOpenTransactions={canReadTransactions ? openTransactionsFromReports : undefined}
+            onOpenWallet={canReadWallets ? (id) => openFromReports(`/wallets/${id}`) : undefined}
+          />
         )}
         {queryEnabled && overview && !metric && <ReportEmptyState />}
 
@@ -200,13 +223,13 @@ const ReportsPage: React.FC = () => {
             <div>
               {cashFlowQuery.isLoading && <ReportSectionSkeleton />}
               {cashFlowQuery.isError && <ReportErrorState onRetry={() => void cashFlowQuery.refetch()} />}
-              {cashFlow && activeCurrency && cashFlowTotal && cashFlowTotal.transactionCount > 0 && <CashFlowChart report={cashFlow} currency={activeCurrency} />}
+              {cashFlow && activeCurrency && cashFlowTotal && cashFlowTotal.transactionCount > 0 && <CashFlowChart report={cashFlow} currency={activeCurrency} onOpenTransactions={canReadTransactions ? () => openTransactionsFromReports() : undefined} />}
               {cashFlow && (!cashFlowTotal || cashFlowTotal.transactionCount === 0) && <ReportEmptyState title={t("report.cashFlow.empty")} hint={t("report.cashFlow.emptyHint")} />}
             </div>
             <div>
               {spendingQuery.isLoading && <ReportSectionSkeleton />}
               {spendingQuery.isError && <ReportErrorState onRetry={() => void spendingQuery.refetch()} />}
-              {categoryData && categoryData.categories.length > 0 && <CategoryDistribution data={categoryData} />}
+              {categoryData && categoryData.categories.length > 0 && <CategoryDistribution data={categoryData} onOpenCategories={canReadCategories ? () => openFromReports("/categories") : undefined} />}
               {spendingQuery.data && (!categoryData || categoryData.categories.length === 0) && <ReportEmptyState title={t("report.categories.empty")} hint={t("report.categories.emptyHint")} />}
             </div>
           </div>
@@ -217,12 +240,12 @@ const ReportsPage: React.FC = () => {
             <div>
               {budgetQuery.isLoading && <ReportSectionSkeleton />}
               {budgetQuery.isError && <ReportErrorState onRetry={() => void budgetQuery.refetch()} />}
-              {budgetQuery.data && currencyBudgets.length > 0 && <BudgetAnalytics budgets={currencyBudgets} currency={activeCurrency} onOpenBudget={(id) => navigate(`/budgets/${id}`)} />}
+              {budgetQuery.data && currencyBudgets.length > 0 && <BudgetAnalytics budgets={currencyBudgets} currency={activeCurrency} onOpenBudget={canReadBudgets ? (id) => openFromReports(`/budgets/${id}`) : undefined} />}
               {budgetQuery.data && currencyBudgets.length === 0 && <ReportEmptyState title={t("report.budgets.empty")} hint={t("report.budgets.emptyHint")} />}
             </div>
             <div>
               {overviewQuery.isLoading && <ReportSectionSkeleton />}
-              {overview && overview.savingGoals.totalGoals > 0 && <SavingGoalsAnalytics summary={overview.savingGoals} currency={activeCurrency} onOpenGoals={() => navigate("/saving-goals")} />}
+              {overview && overview.savingGoals.totalGoals > 0 && <SavingGoalsAnalytics summary={overview.savingGoals} currency={activeCurrency} onOpenGoals={canReadSavingGoals ? () => openFromReports("/saving-goals") : undefined} />}
               {overview && overview.savingGoals.totalGoals === 0 && <ReportEmptyState title={t("report.goals.empty")} hint={t("report.goals.emptyHint")} />}
             </div>
           </div>
