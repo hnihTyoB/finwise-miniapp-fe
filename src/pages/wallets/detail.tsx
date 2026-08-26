@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Header, Page, useNavigate, useParams, useSnackbar } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { WalletArtwork } from "@/components/shared/WalletArtwork";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ import {
   useWallet,
 } from "@/hooks/use-wallets";
 import { getErrorMessage } from "@/lib/error-message";
+import { isFromReports } from "@/lib/navigation-state";
 import { formatWalletBalance } from "@/lib/wallet-format";
 import { WalletInput } from "@/types/wallet";
 import { WalletFormModal } from "./components/WalletFormModal";
@@ -24,6 +25,7 @@ const WalletDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
   const walletId = params.id || "";
   const navigate = useNavigate();
+  const location = useLocation();
   const { openSnackbar } = useSnackbar();
   const { formatDate, intlLocale, t } = useI18n();
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -76,7 +78,7 @@ const WalletDetailPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("wallet.detailHeader")} showBackIcon onBackClick={() => navigate("/wallets")} />
+      <Header title={t("wallet.detailHeader")} showBackIcon onBackClick={() => isFromReports(location.state) ? navigate(-1) : navigate("/wallets")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

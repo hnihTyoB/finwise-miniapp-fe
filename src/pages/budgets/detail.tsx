@@ -16,7 +16,7 @@ import {
 import { useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { getErrorMessage } from "@/lib/error-message";
-import { isFromNotifications } from "@/lib/navigation-state";
+import { isFromNotifications, isFromReports } from "@/lib/navigation-state";
 import { BudgetUsageStatus, CreateBudgetInput } from "@/types/budget";
 import { BudgetFormModal } from "./components/BudgetFormModal";
 import { BudgetSkeleton } from "./components/BudgetSkeleton";
@@ -71,7 +71,7 @@ const BudgetDetailPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("budget.detailHeader")} showBackIcon onBackClick={() => isFromNotifications(location.state) ? navigate(-1) : navigate("/budgets")} />
+      <Header title={t("budget.detailHeader")} showBackIcon onBackClick={() => isFromNotifications(location.state) || isFromReports(location.state) ? navigate(-1) : navigate("/budgets")} />
       <IconGradients />
 
       <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">

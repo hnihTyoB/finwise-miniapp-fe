@@ -10,6 +10,7 @@ import {
   IconGradients,
   KeyIcon,
   NotificationIcon,
+  RoleIcon,
   SettingsIcon,
   ShieldIcon,
   UserIcon,
@@ -92,7 +93,7 @@ const AdminDashboardPage: React.FC = () => {
                 onClick={() => navigate('/admin/roles')}
                 className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-surface p-5 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
               >
-                <span className="flex items-center gap-3"><KeyIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.roles')}</span></span>
+                <span className="flex items-center gap-3"><RoleIcon /><span className="font-baloo font-bold text-clay-text">{t('admin.actions.roles')}</span></span>
                 <ChevronRightIcon />
               </button>
             </PermissionGate>

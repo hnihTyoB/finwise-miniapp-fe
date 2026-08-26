@@ -10,7 +10,7 @@ import { IconGradients, PlusIcon, SavingGoalIcon } from "@/components/ui/icons";
 import { useCreateSavingGoal, useSavingGoals } from "@/hooks/use-saving-goals";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
-import { isFromAIRecommendations } from "@/lib/navigation-state";
+import { isFromAIRecommendations, isFromReports } from "@/lib/navigation-state";
 import { toLocalDate } from "@/lib/money-input";
 import {
   CreateSavingGoalInput,
@@ -117,7 +117,7 @@ const SavingGoalsPage: React.FC = () => {
       <Header
         title={t("savingGoal.header")}
         showBackIcon
-        onBackClick={() => isFromAIRecommendations(location.state) ? navigate(-1) : navigate("/")}
+        onBackClick={() => isFromAIRecommendations(location.state) || isFromReports(location.state) ? navigate(-1) : navigate("/")}
       />
       <IconGradients />
 
