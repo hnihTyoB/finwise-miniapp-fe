@@ -160,7 +160,21 @@
       "registerNow": "Sign up now",
       "success": "Signed in successfully!",
       "failed": "Sign-in failed",
-      "failedDetail": "Sign-in failed. Please check your details and try again."
+      "failedDetail": "Sign-in failed. Please check your details and try again.",
+      "feature": {
+        "wallet": "Manage Wallets",
+        "report": "Reports",
+        "ai": "AI Assistant"
+      }
+    },
+    "zalo": {
+      "loginButton": "Sign in with Zalo",
+      "loggingIn": "Signing in...",
+      "loginSuccess": "Signed in successfully!",
+      "loginFailed": "Sign-in failed, please try again.",
+      "tokenFailed": "Could not retrieve Zalo info, please try again.",
+      "phoneDenied": "Phone number permission is required to sign in.",
+      "termsNote": "By signing in, you agree to FinWise's terms of service."
     },
     "register": {
       "header": "Sign Up",

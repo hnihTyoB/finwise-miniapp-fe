@@ -71,4 +71,12 @@ export const authService = {
     const response = await apiClient.delete("/auth/sessions");
     return response.data;
   },
+
+  async loginWithZalo(data: {
+    accessToken: string;
+    phoneNumber: string;
+  }): Promise<ApiResponse<{ user: User; accessToken?: string; refreshToken?: string }>> {
+    const response = await apiClient.post("/auth/zalo-login", data);
+    return response.data;
+  },
 };
