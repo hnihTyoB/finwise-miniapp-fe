@@ -78,22 +78,7 @@ const LoginPage: React.FC = () => {
               <span>{t("auth.zalo.loggingIn")}</span>
             </>
           ) : (
-            <>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <rect width="24" height="24" rx="6" fill="white" />
-                <text x="3" y="18" fontSize="14" fontWeight="bold" fill="#0068FF">
-                  Z
-                </text>
-              </svg>
-              <span>{t("auth.zalo.loginButton")}</span>
-            </>
+            <span>{t("auth.zalo.loginButton")}</span>
           )}
         </button>
 

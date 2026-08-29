@@ -74,7 +74,11 @@ export const authService = {
 
   async loginWithZalo(data: {
     accessToken: string;
-    phoneNumber: string;
+    phoneToken?: string;
+    phoneNumber?: string;
+    zaloId?: string;
+    name?: string;
+    avatar?: string;
   }): Promise<ApiResponse<{ user: User; accessToken?: string; refreshToken?: string }>> {
     const response = await apiClient.post("/auth/zalo-login", data);
     return response.data;
