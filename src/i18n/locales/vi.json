@@ -160,7 +160,21 @@
       "registerNow": "Đăng ký ngay",
       "success": "Đăng nhập thành công! 🎉",
       "failed": "Đăng nhập thất bại",
-      "failedDetail": "Đăng nhập thất bại, vui lòng kiểm tra lại thông tin."
+      "failedDetail": "Đăng nhập thất bại, vui lòng kiểm tra lại thông tin.",
+      "feature": {
+        "wallet": "Quản lý ví",
+        "report": "Báo cáo",
+        "ai": "Trợ lý AI"
+      }
+    },
+    "zalo": {
+      "loginButton": "Đăng nhập bằng Zalo",
+      "loggingIn": "Đang đăng nhập...",
+      "loginSuccess": "Đăng nhập thành công!",
+      "loginFailed": "Đăng nhập thất bại, vui lòng thử lại.",
+      "tokenFailed": "Không thể lấy thông tin Zalo, vui lòng thử lại.",
+      "phoneDenied": "Bạn cần cấp quyền số điện thoại để đăng nhập.",
+      "termsNote": "Bằng cách đăng nhập, bạn đồng ý với điều khoản sử dụng của FinWise."
     },
     "register": {
       "header": "Đăng Ký",
