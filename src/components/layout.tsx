@@ -17,6 +17,7 @@ import { applyTheme, useThemeStore } from "@/stores/theme-store";
 import { I18nProvider } from "@/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitcher";
 import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
+import { NotificationRealtimeListener } from "@/components/shared/NotificationRealtimeListener";
 
 import HomePage from "@/pages/index";
 import StyleGuidePage from "@/pages/style-guide";
@@ -103,6 +104,7 @@ export const Layout = () => {
                 <LanguageSwitcher />
               </div>
               <AuthInitializer>
+                <NotificationRealtimeListener />
                 <AnimationRoutes>
                   {/* Public Auth Routes */}
                   <Route path="/login" element={<LoginPage />}></Route>
