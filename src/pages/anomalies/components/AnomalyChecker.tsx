@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { useEvaluateAnomaly } from "@/hooks/use-anomalies";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { useWallets } from "@/hooks/use-wallets";
@@ -49,6 +50,7 @@ export const AnomalyChecker: React.FC = () => {
     includeArchived: false,
   });
   const [result, setResult] = useState<AnomalyEvaluationResult | null>(null);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const schema = useMemo(() => createSchema(t), [t]);
   const categories = flattenCategories(categoriesQuery.data?.data || []);
   const wallets = walletsQuery.data?.data || [];
@@ -56,6 +58,7 @@ export const AnomalyChecker: React.FC = () => {
     control,
     handleSubmit,
     register,
+    setValue,
     watch,
     formState: { errors },
   } = useForm<AnomalyFormValues>({
@@ -143,22 +146,33 @@ export const AnomalyChecker: React.FC = () => {
             </p>
           )}
 
-          <Controller
-            name="amount"
-            control={control}
-            render={({ field }) => (
-              <Input
-                label={t("anomalies.amountToTest")}
-                inputMode="decimal"
-                placeholder={t("anomalies.amountPlaceholder")}
-                value={formatMoneyInput(field.value, intlLocale)}
-                disabled={optionsLoading || evaluateMutation.isPending}
-                error={errors.amount?.message}
-                onBlur={field.onBlur}
-                onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
+          <div className="flex items-end gap-2">
+            <div className="flex-1 min-w-0">
+              <Controller
+                name="amount"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    label={t("anomalies.amountToTest")}
+                    inputMode="decimal"
+                    placeholder={t("anomalies.amountPlaceholder")}
+                    value={formatMoneyInput(field.value, intlLocale)}
+                    disabled={optionsLoading || evaluateMutation.isPending}
+                    error={errors.amount?.message}
+                    onBlur={field.onBlur}
+                    onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
+                  />
+                )}
               />
-            )}
-          />
+            </div>
+            <div className="flex flex-col items-center justify-end pb-0.5">
+              <CalculatorButton
+                id="btn-anomaly-calculator"
+                onClick={() => setIsCalculatorOpen(true)}
+                disabled={optionsLoading || evaluateMutation.isPending}
+              />
+            </div>
+          </div>
 
           <Button
             type="submit"
@@ -205,6 +219,18 @@ export const AnomalyChecker: React.FC = () => {
           </div>
         </div>
       )}
+
+      <CalculatorModal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+        initialAmount={watch("amount")}
+        onApply={(calculatedAmount) => {
+          setValue("amount", calculatedAmount, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+        }}
+      />
     </Card>
   );
 };

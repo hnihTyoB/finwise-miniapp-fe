@@ -51,7 +51,6 @@ const ReportsPage: React.FC = () => {
   const [dateFrom, setDateFrom] = useState(initialDates.from);
   const [dateTo, setDateTo] = useState(initialDates.to);
   const [walletId, setWalletId] = useState("");
-  const [currency, setCurrency] = useState("");
   const [activeCurrency, setActiveCurrency] = useState("");
 
   const walletsQuery = useWalletSearch({ includeArchived: false, sortBy: "name", order: "asc" }, true);
@@ -71,9 +70,8 @@ const ReportsPage: React.FC = () => {
       dateTo: toInclusiveBoundary(dateTo, true),
     } : {}),
     ...(walletId ? { walletId } : {}),
-    ...(!walletId && currency ? { currency } : {}),
     granularity: "AUTO",
-  }), [currency, customDateOrderValid, dateFrom, dateTo, period, walletId]);
+  }), [customDateOrderValid, dateFrom, dateTo, period, walletId]);
 
   const overviewQuery = useReportOverview(reportQuery, queryEnabled);
   const cashFlowQuery = useCashFlowReport(reportQuery, queryEnabled);
@@ -90,10 +88,6 @@ const ReportsPage: React.FC = () => {
   }, [overview]);
 
   useEffect(() => {
-    if (currency && availableCurrencies.includes(currency)) {
-      setActiveCurrency(currency);
-      return;
-    }
     if (selectedWallet && availableCurrencies.includes(selectedWallet.currency)) {
       setActiveCurrency(selectedWallet.currency);
       return;
@@ -101,7 +95,7 @@ const ReportsPage: React.FC = () => {
     if (activeCurrency && availableCurrencies.includes(activeCurrency)) return;
     const defaultCurrency = wallets.find((wallet) => wallet.isDefault)?.currency;
     setActiveCurrency((defaultCurrency && availableCurrencies.includes(defaultCurrency)) ? defaultCurrency : (availableCurrencies[0] || ""));
-  }, [activeCurrency, availableCurrencies.join("|"), currency, selectedWallet, wallets]);
+  }, [activeCurrency, availableCurrencies.join("|"), selectedWallet, wallets]);
 
   const metric = overview?.metricsByCurrency.find((item) => item.currency === activeCurrency);
   const currencyWallets = overview?.wallets.items.filter((wallet) => wallet.currency === activeCurrency) || [];
@@ -115,7 +109,6 @@ const ReportsPage: React.FC = () => {
     setWalletId(value);
     const wallet = wallets.find((item) => item.id === value);
     if (wallet) {
-      setCurrency("");
       setActiveCurrency(wallet.currency);
     }
   };
@@ -125,7 +118,6 @@ const ReportsPage: React.FC = () => {
     setDateFrom(initialDates.from);
     setDateTo(initialDates.to);
     setWalletId("");
-    setCurrency("");
   };
 
   const retryAll = () => {
@@ -176,7 +168,6 @@ const ReportsPage: React.FC = () => {
           dateFrom={dateFrom}
           dateTo={dateTo}
           walletId={walletId}
-          currency={currency}
           wallets={wallets}
           isLoadingWallets={walletsQuery.isLoading}
           dateError={dateError}
@@ -184,11 +175,10 @@ const ReportsPage: React.FC = () => {
           onDateFromChange={setDateFrom}
           onDateToChange={setDateTo}
           onWalletChange={handleWalletChange}
-          onCurrencyChange={(value) => { setCurrency(value); setActiveCurrency(value); }}
           onReset={resetFilters}
         />
 
-        {availableCurrencies.length > 1 && !currency && !walletId && (
+        {availableCurrencies.length > 1 && !walletId && (
           <div className="flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label={t("report.currencyTabs")}> 
             {availableCurrencies.map((code) => (
               <Button key={code} variant={activeCurrency === code ? "primary" : "secondary"} shape="pill" className="shrink-0 px-5 py-2 text-sm" onClick={() => setActiveCurrency(code)}>

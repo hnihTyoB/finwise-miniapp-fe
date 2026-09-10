@@ -1035,7 +1035,7 @@
     },
     "filters": {
       "title": "Phạm vi báo cáo",
-      "hint": "Lọc theo thời gian, ví hoặc loại tiền tệ",
+      "hint": "Lọc theo thời gian hoặc ví",
       "reset": "Đặt lại",
       "dateFrom": "Từ ngày",
       "dateTo": "Đến hết ngày",

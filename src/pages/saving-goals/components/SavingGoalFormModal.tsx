@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { formatMoneyInput, parseMoneyInput, positiveAmountPattern, toLocalDate } from "@/lib/money-input";
 import { CreateSavingGoalInput, SavingGoal } from "@/types/saving-goal";
@@ -84,6 +85,7 @@ export const SavingGoalFormModal: React.FC<SavingGoalFormModalProps> = ({
   const selectedColor = watch("color");
   const selectedTargetDate = watch("targetDate");
   const currencyLocked = Boolean(goal && goal.progress.contributionCount > 0);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   const submitForm = (values: SavingGoalFormValues) => {
     onSubmit({
@@ -98,7 +100,8 @@ export const SavingGoalFormModal: React.FC<SavingGoalFormModalProps> = ({
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={goal ? t("savingGoal.form.editTitle") : t("savingGoal.form.createTitle")}
@@ -122,39 +125,50 @@ export const SavingGoalFormModal: React.FC<SavingGoalFormModalProps> = ({
 
         <Input label={t("savingGoal.form.name")} placeholder={t("savingGoal.form.namePlaceholder")} maxLength={100} disabled={isSubmitting} error={errors.name?.message} {...register("name")} />
 
-        <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-3">
-          <Controller
-            name="targetAmount"
-            control={control}
-            render={({ field }) => (
-              <Input
-                label={t("savingGoal.form.targetAmount")}
-                inputMode="decimal"
-                placeholder={t("savingGoal.form.amountPlaceholder")}
-                value={formatMoneyInput(field.value, intlLocale)}
-                disabled={isSubmitting}
-                error={errors.targetAmount?.message}
-                onBlur={field.onBlur}
-                onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
-              />
-            )}
-          />
-          <Controller
-            name="currency"
-            control={control}
-            render={({ field }) => (
-              <Input
-                label={t("savingGoal.form.currency")}
-                value={field.value}
-                maxLength={3}
-                autoCapitalize="characters"
-                disabled={isSubmitting || currencyLocked}
-                error={errors.currency?.message}
-                onBlur={field.onBlur}
-                onChange={(event) => field.onChange(event.target.value.replace(/[^A-Za-z]/g, "").toUpperCase())}
-              />
-            )}
-          />
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <Controller
+              name="targetAmount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("savingGoal.form.targetAmount")}
+                  inputMode="decimal"
+                  placeholder={t("savingGoal.form.amountPlaceholder")}
+                  value={formatMoneyInput(field.value, intlLocale)}
+                  disabled={isSubmitting}
+                  error={errors.targetAmount?.message}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
+                />
+              )}
+            />
+          </div>
+          <div className="w-[105px] shrink-0">
+            <Controller
+              name="currency"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("savingGoal.form.currency")}
+                  value={field.value}
+                  maxLength={3}
+                  autoCapitalize="characters"
+                  disabled={isSubmitting || currencyLocked}
+                  error={errors.currency?.message}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(event.target.value.replace(/[^A-Za-z]/g, "").toUpperCase())}
+                />
+              )}
+            />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <CalculatorButton
+              id="btn-saving-goal-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
         {currencyLocked && <p className="-mt-2 px-1 clay-caption">{t("savingGoal.form.currencyLocked")}</p>}
 
@@ -212,5 +226,18 @@ export const SavingGoalFormModal: React.FC<SavingGoalFormModalProps> = ({
         </fieldset>
       </form>
     </Modal>
+
+    <CalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("targetAmount")}
+      onApply={(calculatedAmount) => {
+        setValue("targetAmount", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };

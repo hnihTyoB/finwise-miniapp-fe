@@ -13,7 +13,6 @@ interface ReportFiltersProps {
   dateFrom: string;
   dateTo: string;
   walletId: string;
-  currency: string;
   wallets: Wallet[];
   isLoadingWallets: boolean;
   dateError?: string;
@@ -21,7 +20,6 @@ interface ReportFiltersProps {
   onDateFromChange: (value: string) => void;
   onDateToChange: (value: string) => void;
   onWalletChange: (value: string) => void;
-  onCurrencyChange: (value: string) => void;
   onReset: () => void;
 }
 
@@ -30,7 +28,6 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
   dateFrom,
   dateTo,
   walletId,
-  currency,
   wallets,
   isLoadingWallets,
   dateError,
@@ -38,11 +35,9 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
   onDateFromChange,
   onDateToChange,
   onWalletChange,
-  onCurrencyChange,
   onReset,
 }) => {
   const { t } = useI18n();
-  const currencies = Array.from(new Set(wallets.map((wallet) => wallet.currency))).sort();
 
   return (
     <Card className="flex flex-col gap-4 p-4">
@@ -51,7 +46,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
           <h2 className="clay-title-h3">{t("report.filters.title")}</h2>
           <p className="clay-caption">{t("report.filters.hint")}</p>
         </div>
-        {(period !== "MONTH" || walletId || currency) && (
+        {(period !== "MONTH" || walletId) && (
           <Button variant="ghost" className="shrink-0 px-3 text-sm" onClick={onReset}>
             {t("report.filters.reset")}
           </Button>
@@ -87,7 +82,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
         <Select
           label={t("report.filters.wallet")}
           value={walletId}
@@ -96,16 +91,6 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
           options={[
             { value: "", label: t("report.filters.allWallets") },
             ...wallets.map((wallet) => ({ value: wallet.id, label: `${wallet.name} · ${wallet.currency}` })),
-          ]}
-        />
-        <Select
-          label={t("report.filters.currency")}
-          value={currency}
-          disabled={Boolean(walletId) || isLoadingWallets}
-          onChange={(event) => onCurrencyChange(event.target.value)}
-          options={[
-            { value: "", label: t("report.filters.allCurrencies") },
-            ...currencies.map((code) => ({ value: code, label: code })),
           ]}
         />
       </div>

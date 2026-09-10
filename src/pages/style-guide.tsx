@@ -229,7 +229,7 @@ const StyleGuidePage: React.FC = () => {
               label={t("styleGuide.amount")}
               placeholder={t("styleGuide.amountPlaceholder")}
               inputMode="decimal"
-              className="text-right font-semibold tabular-nums"
+              className="font-semibold tabular-nums"
               value={formatAmountInput(amountValue, intlLocale)}
               onChange={(event) => setAmountValue(parseAmountInput(event.target.value, intlLocale))}
             />
@@ -413,7 +413,7 @@ const StyleGuidePage: React.FC = () => {
                 label={t("styleGuide.amount")}
                 inputMode="decimal"
                 placeholder={t("styleGuide.amountPlaceholder")}
-                className="text-right font-semibold tabular-nums"
+                className="font-semibold tabular-nums"
                 value={formatAmountInput(modalAmountValue, intlLocale)}
                 onChange={(event) => setModalAmountValue(parseAmountInput(event.target.value, intlLocale))}
               />

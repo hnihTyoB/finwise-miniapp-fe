@@ -684,7 +684,7 @@ const TransactionsPage: React.FC = () => {
                   label={t("transaction.filterMinAmount")}
                   inputMode="decimal"
                   placeholder={t("transaction.amountPlaceholder")}
-                  className="text-right tabular-nums"
+                  className="tabular-nums"
                   value={formatAmountInput(minAmount, intlLocale)}
                   onChange={(e) => setMinAmount(parseAmountInput(e.target.value, intlLocale))}
                 />
@@ -692,7 +692,7 @@ const TransactionsPage: React.FC = () => {
                   label={t("transaction.filterMaxAmount")}
                   inputMode="decimal"
                   placeholder={t("transaction.amountPlaceholder")}
-                  className="text-right tabular-nums"
+                  className="tabular-nums"
                   value={formatAmountInput(maxAmount, intlLocale)}
                   onChange={(e) => setMaxAmount(parseAmountInput(e.target.value, intlLocale))}
                 />

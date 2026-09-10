@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { WALLET_COLORS, WALLET_ICONS } from "@/lib/wallet-format";
 import { Wallet, WalletInput } from "@/types/wallet";
 import { WalletArtwork } from "@/components/shared/WalletArtwork";
@@ -152,6 +153,7 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
   const selectedIcon = watch("icon");
   const selectedColor = watch("color");
   const currentCurrency = watch("currency")?.trim()?.toUpperCase() || "VND";
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   const submitForm = (values: WalletFormValues) => {
     const currency = values.currency.trim().toUpperCase();
@@ -170,7 +172,8 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={wallet ? t("wallet.form.editTitle") : t("wallet.form.createTitle")}
@@ -196,25 +199,36 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
 
         <Input label={t("wallet.form.name")} placeholder={t("wallet.form.namePlaceholder")} error={errors.name?.message} disabled={isSubmitting} {...register("name")} />
 
-        <div className="grid grid-cols-[1fr_96px] gap-3">
-          <Controller
-            name="balance"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                label={t("wallet.form.balance")}
-                inputMode={currentCurrency === "VND" ? "numeric" : "decimal"}
-                placeholder="0"
-                error={errors.balance?.message}
-                disabled={isSubmitting}
-                className="text-right tabular-nums"
-                value={formatBalanceInput(field.value, intlLocale, currentCurrency)}
-                onChange={(event) => field.onChange(parseBalanceInput(event.target.value, intlLocale, currentCurrency))}
-              />
-            )}
-          />
-          <Input label={t("wallet.form.currency")} maxLength={3} placeholder="VND" error={errors.currency?.message} disabled={isSubmitting} className="uppercase" {...register("currency")} />
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <Controller
+              name="balance"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  label={t("wallet.form.balance")}
+                  inputMode={currentCurrency === "VND" ? "numeric" : "decimal"}
+                  placeholder="0"
+                  error={errors.balance?.message}
+                  disabled={isSubmitting}
+                  className="tabular-nums font-semibold"
+                  value={formatBalanceInput(field.value, intlLocale, currentCurrency)}
+                  onChange={(event) => field.onChange(parseBalanceInput(event.target.value, intlLocale, currentCurrency))}
+                />
+              )}
+            />
+          </div>
+          <div className="w-[96px] shrink-0">
+            <Input label={t("wallet.form.currency")} maxLength={3} placeholder="VND" error={errors.currency?.message} disabled={isSubmitting} className="uppercase" {...register("currency")} />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <CalculatorButton
+              id="btn-wallet-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
 
         <fieldset className="flex flex-col gap-2">
@@ -277,5 +291,18 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
         )}
       </form>
     </Modal>
+
+    <CalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("balance")}
+      onApply={(calculatedAmount) => {
+        setValue("balance", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };
