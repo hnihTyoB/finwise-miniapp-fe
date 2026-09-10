@@ -8,10 +8,10 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import {
   IconGradients,
-  WalletIcon,
   EyeIcon,
   EyeOffIcon,
 } from "@/components/ui/icons";
+import { Logo } from "@/components/logo";
 import { useZaloLogin } from "@/hooks/use-zalo-login";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
@@ -113,16 +113,14 @@ const LoginPage: React.FC = () => {
   const isBusy = isSubmitting || isZaloLoading;
 
   return (
-    <Page className="page flex flex-col justify-start py-6 px-4">
+    <Page className="page flex flex-col justify-start overflow-y-auto">
       <Header title={t("auth.login.header")} showBackIcon={false} />
       <IconGradients />
 
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-5 pt-1">
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-5 pt-2">
         {/* Top: Branding */}
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-clay-lg bg-clay-primary text-clay-on-primary shadow-clay-hover border border-clay-highlight/30">
-            <WalletIcon size={34} />
-          </div>
+          <Logo size={72} alt="FinWise" />
           <div className="space-y-1">
             <h1 className="clay-title-h1 text-clay-primary">FinWise</h1>
             <p className="clay-caption">{t("auth.login.subtitle")}</p>

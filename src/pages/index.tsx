@@ -1,7 +1,6 @@
 import React from "react";
 import { Page, Header, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/stores/auth-store";
 import {
@@ -26,11 +25,11 @@ function HomePage() {
   const showStyleGuide = user?.role.name !== SYSTEM_ROLES.USER;
 
   return (
-    <Page className="page flex flex-col justify-between py-8">
+    <Page className="page flex flex-col justify-start overflow-y-auto">
       <Header title={t("home.header")} showBackIcon={false} />
       <IconGradients />
 
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4">
+      <div className="flex flex-col items-center justify-start gap-5 px-4 pt-2 pb-6">
         {/* Logo/Avatar Area */}
         <div className="relative">
           <Avatar
@@ -53,18 +52,10 @@ function HomePage() {
             {t("home.account")} <span className="font-semibold text-clay-primary">{user?.email}</span>
           </p>
         </div>
-
-        {/* Info Card */}
-        <Card className="w-full max-w-sm">
-          <h3 className="font-baloo font-bold text-clay-text text-base mb-1">{t("home.authTitle")}</h3>
-          <p className="text-xs text-clay-text-muted">
-            {t("home.authDescription")}
-          </p>
-        </Card>
       </div>
 
       {/* Navigation CTA */}
-      <div className="px-4 w-full max-w-sm mx-auto flex flex-col gap-3">
+      <div className="px-4 w-full max-w-sm mx-auto flex flex-col gap-3 pb-12">
         <PermissionGate permission={PERMISSIONS.USER_READ}>
           <button
             type="button"

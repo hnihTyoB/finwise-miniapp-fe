@@ -1,7 +1,7 @@
 # FinWise Frontend - Zalo Mini App Client
 
 <p align="center">
-  <img src="./src/static/icons/app-icon.png" alt="FinWise Logo" width="96" height="96" onerror="this.style.display='none'"/>
+  <img src="./src/static/logo.png" alt="FinWise Logo" width="96" height="96" />
 </p>
 
 <p align="center">
