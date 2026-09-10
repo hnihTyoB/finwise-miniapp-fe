@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { Slider } from "@/components/ui/Slider";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
@@ -149,6 +150,7 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
   const selectedPeriod = watch("period") as BudgetPeriod;
   const selectedStartDate = watch("startDate");
   const selectedEndDate = watch("endDate");
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   useEffect(() => {
     if (selectedType === "OVERALL") {
@@ -193,7 +195,8 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
   const formId = budget ? `edit-budget-${budget.id}` : "create-budget";
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={budget ? t("budget.form.editTitle") : t("budget.form.createTitle")}
@@ -215,38 +218,49 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
           {...register("name")}
         />
 
-        <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3">
-          <Controller
-            name="amount"
-            control={control}
-            render={({ field }) => (
-              <Input
-                label={t("budget.form.amount")}
-                inputMode="decimal"
-                placeholder={t("budget.form.amountPlaceholder")}
-                value={formatAmountInput(field.value, intlLocale)}
-                onBlur={field.onBlur}
-                onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
-                error={errors.amount?.message}
-              />
-            )}
-          />
-          <Controller
-            name="currency"
-            control={control}
-            render={({ field }) => (
-              <Input
-                label={t("budget.form.currency")}
-                value={field.value}
-                maxLength={3}
-                autoCapitalize="characters"
-                placeholder="VND"
-                error={errors.currency?.message}
-                onBlur={field.onBlur}
-                onChange={(event) => field.onChange(event.target.value.replace(/[^A-Za-z]/g, "").toUpperCase())}
-              />
-            )}
-          />
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("budget.form.amount")}
+                  inputMode="decimal"
+                  placeholder={t("budget.form.amountPlaceholder")}
+                  value={formatAmountInput(field.value, intlLocale)}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                  error={errors.amount?.message}
+                />
+              )}
+            />
+          </div>
+          <div className="w-[110px] shrink-0">
+            <Controller
+              name="currency"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("budget.form.currency")}
+                  value={field.value}
+                  maxLength={3}
+                  autoCapitalize="characters"
+                  placeholder="VND"
+                  error={errors.currency?.message}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(event.target.value.replace(/[^A-Za-z]/g, "").toUpperCase())}
+                />
+              )}
+            />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <CalculatorButton
+              id="btn-budget-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -322,5 +336,18 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
         />
       </form>
     </Modal>
+
+    <CalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("amount")}
+      onApply={(calculatedAmount) => {
+        setValue("amount", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };

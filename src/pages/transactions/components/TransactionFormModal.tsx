@@ -7,8 +7,7 @@ import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
-import { CalculatorIcon } from "@/components/ui/icons";
-import { TransactionCalculatorModal } from "./TransactionCalculatorModal";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { useWallets } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
@@ -111,11 +110,15 @@ interface FlatCategoryOption {
   depth: number;
 }
 
-function flattenTree(nodes: CategoryTreeNode[], depth = 0): FlatCategoryOption[] {
-  return nodes.flatMap((node) => [
-    { category: node, depth },
-    ...flattenTree(node.children, depth + 1),
-  ]);
+function flattenTree(nodes: CategoryTreeNode[] = [], depth = 0): FlatCategoryOption[] {
+  const result: FlatCategoryOption[] = [];
+  for (const node of nodes || []) {
+    result.push({ category: node, depth });
+    if (node.children && node.children.length > 0) {
+      result.push(...flattenTree(node.children, depth + 1));
+    }
+  }
+  return result;
 }
 
 const getLocalDateString = (dateInput?: string | Date) => {
@@ -409,17 +412,11 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
             <span className="font-nunito font-semibold text-sm px-1 invisible select-none" aria-hidden="true">
               &nbsp;
             </span>
-            <button
+            <CalculatorButton
               id="btn-transaction-calculator"
-              type="button"
               onClick={() => setIsCalculatorOpen(true)}
               disabled={isSubmitting}
-              title={t("transaction.calculator") || "Máy tính"}
-              aria-label={t("transaction.calculator") || "Máy tính"}
-              className="flex h-[46px] w-[46px] items-center justify-center rounded-clay-sm bg-clay-surface text-clay-primary border border-clay-highlight/60 shadow-clay-raised transition-all duration-200 ease-in-out hover:shadow-clay-hover hover:scale-105 active:shadow-clay-pressed active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
-            >
-              <CalculatorIcon size={22} />
-            </button>
+            />
           </div>
 
           {/* Số tiền */}
@@ -435,7 +432,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
                   placeholder={t("transaction.amountPlaceholder")}
                   error={errors.amount?.message}
                   disabled={isSubmitting}
-                  className="text-right tabular-nums font-semibold"
+                  className="tabular-nums font-semibold"
                   value={formatAmountInput(field.value, intlLocale)}
                   onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
                 />
@@ -632,7 +629,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       </form>
     </Modal>
 
-    <TransactionCalculatorModal
+    <CalculatorModal
       isOpen={isCalculatorOpen}
       onClose={() => setIsCalculatorOpen(false)}
       initialAmount={watch("amount")}

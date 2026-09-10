@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Slider } from "@/components/ui/Slider";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { formatMoneyInput, parseMoneyInput, positiveAmountPattern } from "@/lib/money-input";
 import { Perturbation } from "@/types/simulation";
@@ -53,6 +54,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
     defaultValues: { type: "RECURRING_EXPENSE", name: "", amount: "" },
   });
   const adjustmentType = watch("type");
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   const submitPerturbation = (values: CustomPerturbationValues) => {
     onAddPerturbation({
@@ -172,22 +174,33 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             />
           )}
         />
-        <Controller
-          name="amount"
-          control={control}
-          render={({ field }) => (
-            <Input
-              label={t("simulations.adjustmentAmount")}
-              inputMode="decimal"
-              placeholder={t("simulations.amountPlaceholder")}
-              value={formatMoneyInput(field.value, intlLocale)}
-              disabled={isLoading}
-              error={errors.amount?.message}
-              onBlur={field.onBlur}
-              onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("simulations.adjustmentAmount")}
+                  inputMode="decimal"
+                  placeholder={t("simulations.amountPlaceholder")}
+                  value={formatMoneyInput(field.value, intlLocale)}
+                  disabled={isLoading}
+                  error={errors.amount?.message}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(parseMoneyInput(event.target.value, intlLocale))}
+                />
+              )}
             />
-          )}
-        />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <CalculatorButton
+              id="btn-simulation-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isLoading}
+            />
+          </div>
+        </div>
         <Button type="submit" variant="secondary" fullWidth disabled={isLoading} className="py-2 text-sm">
           {t("simulations.addAdjustmentBtn")}
         </Button>
@@ -203,6 +216,18 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
       >
         {isLoading ? t("common.processing") : t("simulations.runSimulationBtn")}
       </Button>
+
+      <CalculatorModal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+        initialAmount={watch("amount")}
+        onApply={(calculatedAmount) => {
+          setValue("amount", calculatedAmount, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+        }}
+      />
     </Card>
   );
 };

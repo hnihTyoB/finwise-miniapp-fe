@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { useWalletSearch } from "@/hooks/use-wallets";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
@@ -175,6 +176,7 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
   const destinationWalletId = watch("destinationWalletId");
   const amount = watch("amount");
   const transferredAt = watch("transferredAt");
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const sourceWallet = wallets.find((wallet) => wallet.id === sourceWalletId);
   const destinationWallet = wallets.find((wallet) => wallet.id === destinationWalletId);
 
@@ -227,7 +229,8 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
   const insufficientWallets = !walletsQuery.isLoading && !walletsQuery.isError && wallets.length < 2;
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={t("transfer.create")}
@@ -288,26 +291,37 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
           {...register("destinationWalletId")}
         />
 
-        <Controller
-          name="amount"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              label={t("transfer.amount")}
-              inputMode="decimal"
-              placeholder={t("transfer.amountPlaceholder")}
-              error={errors.amount?.message}
-              disabled={walletsQuery.isLoading || insufficientWallets}
-              className="text-right font-semibold tabular-nums"
-              value={formatAmountInput(field.value, intlLocale)}
-              onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
-              endAdornment={sourceWallet ? (
-                <span className="text-xs font-bold text-clay-text-muted">{sourceWallet.currency}</span>
-              ) : undefined}
+        <div className="flex items-end gap-2">
+          <div className="flex-1 min-w-0">
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  label={t("transfer.amount")}
+                  inputMode="decimal"
+                  placeholder={t("transfer.amountPlaceholder")}
+                  error={errors.amount?.message}
+                  disabled={walletsQuery.isLoading || insufficientWallets}
+                  className="font-semibold tabular-nums"
+                  value={formatAmountInput(field.value, intlLocale)}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                  endAdornment={sourceWallet ? (
+                    <span className="text-xs font-bold text-clay-text-muted">{sourceWallet.currency}</span>
+                  ) : undefined}
+                />
+              )}
             />
-          )}
-        />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <CalculatorButton
+              id="btn-transfer-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={walletsQuery.isLoading || insufficientWallets}
+            />
+          </div>
+        </div>
 
         {sourceWallet && (
           <div className="-mt-2 flex flex-wrap justify-between gap-1 px-1 text-xs font-semibold text-clay-text-muted">
@@ -345,5 +359,18 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
         />
       </form>
     </Modal>
+
+    <CalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("amount")}
+      onApply={(calculatedAmount) => {
+        setValue("amount", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
 import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { useI18n, TranslationFunction } from "@/i18n";
 import { useWallets } from "@/hooks/use-wallets";
@@ -126,6 +127,7 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
   const anchorDate = watch("anchorDate");
   const endDate = watch("endDate");
   const formId = schedule ? `edit-recurring-${schedule.id}` : "create-recurring";
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   useEffect(() => { if (isOpen) reset(defaultValues); }, [defaultValues, isOpen, reset]);
 
@@ -161,7 +163,8 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
   }, [categoryId, categoryOptions, setValue]);
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={schedule ? t("recurringTransactions.editTitle") : t("recurringTransactions.createTitle")}
@@ -184,14 +187,47 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
         missedRunPolicy: values.missedRunPolicy,
         ...(schedule ? {} : { isActive: true }),
       }))}>
-        <div className="grid grid-cols-2 gap-3">
-          <Select label={t("recurringTransactions.form.type")} options={[
-            { value: "EXPENSE", label: t("transaction.typeExpense") },
-            { value: "INCOME", label: t("transaction.typeIncome") },
-          ]} disabled={isSubmitting} {...register("type")} />
-          <Controller name="amount" control={control} render={({ field }) => (
-            <Input {...field} label={t("recurringTransactions.form.amount")} inputMode="decimal" error={errors.amount?.message} disabled={isSubmitting} value={formatAmount(field.value, intlLocale)} onChange={(event) => field.onChange(parseAmount(event.target.value, intlLocale))} />
-          )} />
+        <div className="flex items-end gap-2">
+          <div className="flex-[1] min-w-0">
+            <Select
+              label={t("recurringTransactions.form.type")}
+              options={[
+                { value: "EXPENSE", label: t("transaction.typeExpense") },
+                { value: "INCOME", label: t("transaction.typeIncome") },
+              ]}
+              disabled={isSubmitting}
+              {...register("type")}
+            />
+          </div>
+          <div className="flex flex-col items-center justify-end pb-0.5">
+            <span className="font-nunito font-semibold text-sm px-1 invisible select-none" aria-hidden="true">
+              &nbsp;
+            </span>
+            <CalculatorButton
+              id="btn-recurring-calculator"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isSubmitting}
+            />
+          </div>
+          <div className="flex-[1.2] min-w-0">
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  label={t("recurringTransactions.form.amount")}
+                  inputMode="decimal"
+                  placeholder={t("transaction.amountPlaceholder")}
+                  error={errors.amount?.message}
+                  disabled={isSubmitting}
+                  className="tabular-nums font-semibold"
+                  value={formatAmount(field.value, intlLocale)}
+                  onChange={(event) => field.onChange(parseAmount(event.target.value, intlLocale))}
+                />
+              )}
+            />
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Select label={t("recurringTransactions.form.wallet")} options={walletOptions} error={errors.walletId?.message} disabled={isSubmitting || walletsQuery.isLoading} {...register("walletId")} />
@@ -216,5 +252,18 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
         </p>
       </form>
     </Modal>
+
+    <CalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("amount")}
+      onApply={(calculatedAmount) => {
+        setValue("amount", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };

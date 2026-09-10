@@ -1001,7 +1001,7 @@
     },
     "filters": {
       "title": "Report scope",
-      "hint": "Filter by time, wallet, or currency",
+      "hint": "Filter by time or wallet",
       "reset": "Reset",
       "dateFrom": "From date",
       "dateTo": "Through date",
