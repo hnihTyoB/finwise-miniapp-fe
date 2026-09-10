@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { BudgetIcon, IconGradients } from "@/components/ui/icons";
+import { BudgetIcon, IconGradients, RefreshIcon } from "@/components/ui/icons";
 import {
   useArchiveBudget,
   useBudget,
   useRestoreBudget,
+  useToggleBudgetAutoRenew,
   useUpdateBudget,
 } from "@/hooks/use-budgets";
 import { useI18n } from "@/i18n";
@@ -40,11 +41,26 @@ const BudgetDetailPage: React.FC = () => {
   const updateMutation = useUpdateBudget(budgetId);
   const archiveMutation = useArchiveBudget();
   const restoreMutation = useRestoreBudget();
+  const toggleAutoRenewMutation = useToggleBudgetAutoRenew(budgetId);
   const budget = budgetQuery.data?.data;
   const isActionPending = archiveMutation.isPending || restoreMutation.isPending;
 
   const showError = (error: unknown, fallback: string) => {
     openSnackbar({ type: "error", text: getErrorMessage(error, fallback) });
+  };
+
+  const handleToggleAutoRenew = () => {
+    if (!budget) return;
+    const nextState = !budget.autoRenew;
+    toggleAutoRenewMutation.mutate(nextState, {
+      onSuccess: () => {
+        openSnackbar({
+          type: "success",
+          text: nextState ? t("budget.autoRenewResumed") : t("budget.autoRenewPausedMsg"),
+        });
+      },
+      onError: (error) => showError(error, t("budget.toggleRenewFailed")),
+    });
   };
 
   const handleUpdate = (input: CreateBudgetInput) => {
@@ -176,6 +192,50 @@ const BudgetDetailPage: React.FC = () => {
                 </div>
               </dl>
             </Card>
+
+            {budget.isRecurring && (
+              <Card className="flex flex-col gap-4 p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clay-sm bg-clay-primary/15 text-clay-primary shadow-clay-pressed">
+                      <RefreshIcon size={20} />
+                    </div>
+                    <div>
+                      <h2 className="clay-title-h3">{t("budget.autoRenewTitle")}</h2>
+                      <p className="clay-caption">{budget.autoRenew ? t("budget.autoRenewActiveDesc") : t("budget.autoRenewPausedDesc")}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant={budget.autoRenew ? "secondary" : "primary"}
+                    className="px-3 py-1.5 text-xs"
+                    disabled={toggleAutoRenewMutation.isPending || budget.isArchived}
+                    onClick={handleToggleAutoRenew}
+                  >
+                    {toggleAutoRenewMutation.isPending
+                      ? t("common.processing")
+                      : budget.autoRenew
+                        ? t("budget.pauseAutoRenew")
+                        : t("budget.resumeAutoRenew")}
+                  </Button>
+                </div>
+
+                <div className="flex flex-col gap-1.5 rounded-clay-sm bg-clay-bg p-3 text-xs shadow-clay-pressed">
+                  <div className="flex justify-between">
+                    <span className="font-nunito text-clay-text-muted">{t("budget.rolloverPolicy")}:</span>
+                    <span className="font-nunito font-bold text-clay-text">{t(`budget.rollover.${budget.rolloverMode.toLowerCase()}`)}</span>
+                  </div>
+                  {Number(budget.rolloverAmount) !== 0 && (
+                    <div className="flex justify-between">
+                      <span className="font-nunito text-clay-text-muted">{t("budget.rolloverAmount")}:</span>
+                      <span className="font-baloo font-bold text-clay-primary">
+                        {Number(budget.rolloverAmount) > 0 ? "+" : ""}
+                        {formatCurrency(Number(budget.rolloverAmount), budget.currency)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
 
             <Card className="flex flex-col gap-3 p-5">
               <h2 className="clay-title-h3">{t("budget.management")}</h2>

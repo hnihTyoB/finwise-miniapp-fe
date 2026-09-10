@@ -4,6 +4,12 @@ export type BudgetType = "OVERALL" | "CATEGORY";
 
 export type BudgetPeriod = "CUSTOM" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
+export type BudgetRolloverMode =
+  | "RESET"
+  | "ROLLOVER_SURPLUS"
+  | "ROLLOVER_DEFICIT"
+  | "ROLLOVER_NET";
+
 export type BudgetTimeStatus = "UPCOMING" | "ACTIVE" | "ENDED";
 
 export type BudgetUsageStatus = "ON_TRACK" | "NEAR_LIMIT" | "EXCEEDED";
@@ -48,6 +54,14 @@ export interface Budget {
   endDate: string;
   alertThreshold: string;
   isArchived: boolean;
+  isRecurring: boolean;
+  autoRenew: boolean;
+  recurrenceGroupId: string | null;
+  rolloverMode: BudgetRolloverMode;
+  rolloverAmount: string;
+  autoRenewUntil: string | null;
+  renewedAt: string | null;
+  parentBudgetId: string | null;
   createdAt: string;
   updatedAt: string;
   category: BudgetCategory | null;
@@ -62,6 +76,7 @@ export interface BudgetQuery {
   categoryId?: string;
   activeAt?: string;
   includeArchived: boolean;
+  isRecurring?: boolean;
   sortBy: BudgetSortField;
   order: BudgetSortOrder;
   page: number;
@@ -78,6 +93,10 @@ export interface CreateBudgetInput {
   startDate: string;
   endDate?: string;
   alertThreshold: string;
+  isRecurring?: boolean;
+  autoRenew?: boolean;
+  rolloverMode?: BudgetRolloverMode;
+  autoRenewUntil?: string | null;
 }
 
 export type UpdateBudgetInput = Partial<CreateBudgetInput>;
@@ -94,5 +113,12 @@ export interface BudgetResponse {
   success: boolean;
   message?: string;
   data: Budget;
+  errors?: unknown[] | null;
+}
+
+export interface BudgetSeriesResponse {
+  success: boolean;
+  message?: string;
+  data: Budget[];
   errors?: unknown[] | null;
 }

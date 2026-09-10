@@ -23,7 +23,7 @@ import { OverviewMetrics } from "./components/OverviewMetrics";
 import { ReportFilters } from "./components/ReportFilters";
 import { ReportEmptyState, ReportErrorState, ReportSectionSkeleton } from "./components/ReportState";
 import { SavingGoalsAnalytics } from "./components/SavingGoalsAnalytics";
-import { addCalendarDays, businessDateStartIso, todayInBusinessTime } from "@/lib/business-time";
+import { addCalendarDays, businessDateStartIso, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 
 function initialCustomDates(): { from: string; to: string } {
   const today = todayInBusinessTime();
@@ -131,8 +131,22 @@ const ReportsPage: React.FC = () => {
     navigate(path, { state: { fromReports: true } });
   };
 
-  const openTransactionsFromReports = (transactionTypeFilter?: TransactionType) => {
-    navigate("/transactions", { state: { fromReports: true, transactionTypeFilter } });
+  const openTransactionsFromReports = (transactionTypeFilter?: TransactionType, categoryIdFilter?: string) => {
+    const fromDate = overview?.period.from ? instantToBusinessDate(overview.period.from) : undefined;
+    const toDate = overview?.period.to
+      ? instantToBusinessDate(new Date(new Date(overview.period.to).getTime() - 1))
+      : undefined;
+
+    navigate("/transactions", {
+      state: {
+        fromReports: true,
+        transactionTypeFilter,
+        categoryIdFilter,
+        walletIdFilter: walletId || undefined,
+        dateFromFilter: fromDate,
+        dateToFilter: toDate,
+      },
+    });
   };
 
   const periodLabel = overview
@@ -219,7 +233,12 @@ const ReportsPage: React.FC = () => {
             <div>
               {spendingQuery.isLoading && <ReportSectionSkeleton />}
               {spendingQuery.isError && <ReportErrorState onRetry={() => void spendingQuery.refetch()} />}
-              {categoryData && categoryData.categories.length > 0 && <CategoryDistribution data={categoryData} onOpenCategories={canReadCategories ? () => openFromReports("/categories") : undefined} />}
+              {categoryData && categoryData.categories.length > 0 && (
+                <CategoryDistribution
+                  data={categoryData}
+                  onOpenTransactions={canReadTransactions ? (categoryId) => openTransactionsFromReports("EXPENSE", categoryId) : undefined}
+                />
+              )}
               {spendingQuery.data && (!categoryData || categoryData.categories.length === 0) && <ReportEmptyState title={t("report.categories.empty")} hint={t("report.categories.emptyHint")} />}
             </div>
           </div>

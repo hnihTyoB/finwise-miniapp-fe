@@ -3,6 +3,7 @@ import {
   BudgetListResponse,
   BudgetQuery,
   BudgetResponse,
+  BudgetSeriesResponse,
   CreateBudgetInput,
   UpdateBudgetInput,
 } from "@/types/budget";
@@ -43,6 +44,16 @@ export const budgetService = {
 
   async restoreBudget(id: string): Promise<BudgetResponse> {
     const response = await apiClient.patch<BudgetResponse>(`/budgets/${id}/restore`);
+    return ensureSuccess(response.data);
+  },
+
+  async toggleAutoRenew(id: string, autoRenew: boolean): Promise<BudgetResponse> {
+    const response = await apiClient.patch<BudgetResponse>(`/budgets/${id}/auto-renew`, { autoRenew });
+    return ensureSuccess(response.data);
+  },
+
+  async getBudgetSeries(id: string): Promise<BudgetSeriesResponse> {
+    const response = await apiClient.get<BudgetSeriesResponse>(`/budgets/${id}/series`);
     return ensureSuccess(response.data);
   },
 };
