@@ -7,6 +7,8 @@ import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { CalculatorIcon } from "@/components/ui/icons";
+import { TransactionCalculatorModal } from "./TransactionCalculatorModal";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { useWallets } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
@@ -137,6 +139,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   const [selectedFilePreviewUrl, setSelectedFilePreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [deleteCurrentReceipt, setDeleteCurrentReceipt] = useState(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   const walletsQuery = useWallets({
     includeArchived: false,
@@ -359,7 +362,8 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   };
 
   return (
-    <Modal
+    <>
+      <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={transaction ? t("transaction.edit") : t("transaction.create")}
@@ -386,34 +390,58 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       }
     >
       <form id={formId} className="flex flex-col gap-4" onSubmit={handleSubmit(submitForm)}>
-        <div className="grid grid-cols-2 gap-3">
-          <Select
-            label={t("transaction.type")}
-            options={[
-              { value: "EXPENSE", label: t("transaction.typeExpense") },
-              { value: "INCOME", label: t("transaction.typeIncome") },
-            ]}
-            disabled={isSubmitting}
-            {...register("type")}
-          />
+        <div className="flex items-end gap-2.5">
+          {/* Loại giao dịch */}
+          <div className="flex-1 min-w-0">
+            <Select
+              label={t("transaction.type")}
+              options={[
+                { value: "EXPENSE", label: t("transaction.typeExpense") },
+                { value: "INCOME", label: t("transaction.typeIncome") },
+              ]}
+              disabled={isSubmitting}
+              {...register("type")}
+            />
+          </div>
 
-          <Controller
-            name="amount"
-            control={control}
-            render={({ field }) => (
-              <Input
-                {...field}
-                label={t("transaction.amount")}
-                inputMode="decimal"
-                placeholder={t("transaction.amountPlaceholder")}
-                error={errors.amount?.message}
-                disabled={isSubmitting}
-                className="text-right tabular-nums font-semibold"
-                value={formatAmountInput(field.value, intlLocale)}
-                onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
-              />
-            )}
-          />
+          {/* Nút Máy tính (sau Loại giao dịch, trước Số tiền) */}
+          <div className="flex flex-col gap-2 shrink-0">
+            <span className="font-nunito font-semibold text-sm px-1 invisible select-none" aria-hidden="true">
+              &nbsp;
+            </span>
+            <button
+              id="btn-transaction-calculator"
+              type="button"
+              onClick={() => setIsCalculatorOpen(true)}
+              disabled={isSubmitting}
+              title={t("transaction.calculator") || "Máy tính"}
+              aria-label={t("transaction.calculator") || "Máy tính"}
+              className="flex h-[46px] w-[46px] items-center justify-center rounded-clay-sm bg-clay-surface text-clay-primary border border-clay-highlight/60 shadow-clay-raised transition-all duration-200 ease-in-out hover:shadow-clay-hover hover:scale-105 active:shadow-clay-pressed active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <CalculatorIcon size={22} />
+            </button>
+          </div>
+
+          {/* Số tiền */}
+          <div className="flex-[1.2] min-w-0">
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  label={t("transaction.amount")}
+                  inputMode="decimal"
+                  placeholder={t("transaction.amountPlaceholder")}
+                  error={errors.amount?.message}
+                  disabled={isSubmitting}
+                  className="text-right tabular-nums font-semibold"
+                  value={formatAmountInput(field.value, intlLocale)}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -603,5 +631,18 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
         </div>
       </form>
     </Modal>
+
+    <TransactionCalculatorModal
+      isOpen={isCalculatorOpen}
+      onClose={() => setIsCalculatorOpen(false)}
+      initialAmount={watch("amount")}
+      onApply={(calculatedAmount) => {
+        setValue("amount", calculatedAmount, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }}
+    />
+  </>
   );
 };
