@@ -1,7 +1,7 @@
 import React from "react";
 import { CategoryArtwork } from "@/components/shared/CategoryArtwork";
 import { Badge, BadgeType } from "@/components/ui/Badge";
-import { BudgetIcon } from "@/components/ui/icons";
+import { BudgetIcon, RefreshIcon } from "@/components/ui/icons";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useI18n } from "@/i18n";
@@ -56,6 +56,18 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ budget, onClick }) => {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate font-baloo text-lg font-bold text-clay-text">{budget.name}</h3>
+            {budget.isRecurring && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-nunito text-[11px] font-bold ${
+                  budget.autoRenew
+                    ? "bg-clay-primary/15 text-clay-primary"
+                    : "bg-clay-warning/15 text-clay-warning"
+                }`}
+              >
+                <RefreshIcon size={11} className="shrink-0" />
+                {budget.autoRenew ? t("budget.autoRenewActive") : t("budget.autoRenewPaused")}
+              </span>
+            )}
             {budget.isArchived && <Badge type="info">{t("common.archived")}</Badge>}
           </div>
           <p className="clay-caption truncate">{categoryName} · {t(`budget.period.${budget.period.toLowerCase()}`)}</p>
@@ -74,6 +86,12 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ budget, onClick }) => {
           <p className="mt-1 truncate font-baloo text-sm font-bold text-clay-text">
             {formatCurrency(Number(budget.amount), budget.currency)}
           </p>
+          {Number(budget.rolloverAmount) !== 0 && (
+            <p className="clay-caption mt-0.5 text-[10px] text-clay-primary">
+              {Number(budget.rolloverAmount) > 0 ? "+" : ""}
+              {formatCurrency(Number(budget.rolloverAmount), budget.currency)}
+            </p>
+          )}
         </div>
         <div className="rounded-clay-sm bg-clay-expense/10 p-2.5 shadow-clay-pressed">
           <p className="font-nunito text-[11px] font-bold text-clay-text-muted">{t("budget.spent")}</p>

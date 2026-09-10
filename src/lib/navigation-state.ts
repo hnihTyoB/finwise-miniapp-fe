@@ -7,6 +7,10 @@ export interface FinWiseNavigationState {
   fromReports?: boolean;
   transactionId?: string;
   transactionTypeFilter?: TransactionType;
+  categoryIdFilter?: string;
+  walletIdFilter?: string;
+  dateFromFilter?: string;
+  dateToFilter?: string;
   tab?: "chat" | "insights";
   insightsTab?: "insights" | "recommendations";
   analysisScope?: AIAnalysisScope;
@@ -38,3 +42,28 @@ export function getTransactionId(state: unknown): string | undefined {
   const value = (state as FinWiseNavigationState).transactionId;
   return typeof value === "string" && value.trim() ? value : undefined;
 }
+
+export function getCategoryIdFilter(state: unknown): string | undefined {
+  if (!state || typeof state !== "object") return undefined;
+  const value = (state as FinWiseNavigationState).categoryIdFilter;
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+export function getWalletIdFilter(state: unknown): string | undefined {
+  if (!state || typeof state !== "object") return undefined;
+  const value = (state as FinWiseNavigationState).walletIdFilter;
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+export function getDateFromFilter(state: unknown): string | undefined {
+  if (!state || typeof state !== "object") return undefined;
+  const value = (state as FinWiseNavigationState).dateFromFilter;
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+export function getDateToFilter(state: unknown): string | undefined {
+  if (!state || typeof state !== "object") return undefined;
+  const value = (state as FinWiseNavigationState).dateToFilter;
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+

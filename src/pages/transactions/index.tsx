@@ -25,7 +25,16 @@ import {
 import { useWallets, walletKeys } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { getErrorMessage } from "@/lib/error-message";
-import { getTransactionId, getTransactionTypeFilter, isFromNotifications, isFromReports } from "@/lib/navigation-state";
+import {
+  getCategoryIdFilter,
+  getDateFromFilter,
+  getDateToFilter,
+  getTransactionId,
+  getTransactionTypeFilter,
+  getWalletIdFilter,
+  isFromNotifications,
+  isFromReports,
+} from "@/lib/navigation-state";
 import {
   CreateTransactionInput,
   Transaction,
@@ -128,6 +137,10 @@ const TransactionsPage: React.FC = () => {
   const { openSnackbar } = useSnackbar();
   const { t, intlLocale, formatDate } = useI18n();
   const initialTransactionType = getTransactionTypeFilter(location.state);
+  const initialCategoryId = getCategoryIdFilter(location.state);
+  const initialDateFrom = getDateFromFilter(location.state);
+  const initialDateTo = getDateToFilter(location.state);
+  const initialWalletId = getWalletIdFilter(location.state);
   const notificationTransactionId = getTransactionId(location.state);
   const openedNotificationTransactionRef = useRef<string>();
   const notifiedDetailErrorRef = useRef(false);
@@ -135,18 +148,40 @@ const TransactionsPage: React.FC = () => {
   // Search & Filter state
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
-  const [walletId, setWalletId] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [walletId, setWalletId] = useState(initialWalletId || "");
+  const [categoryId, setCategoryId] = useState(initialCategoryId || "");
   const [type, setType] = useState(initialTransactionType || "");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [dateFrom, setDateFrom] = useState(initialDateFrom || "");
+  const [dateTo, setDateTo] = useState(initialDateTo || "");
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
   const [sort, setSort] = useState("date:desc");
   const [page, setPage] = useState(1);
 
   // Filter Panel Visibility
-  const [isFilterExpanded, setIsFilterExpanded] = useState(Boolean(initialTransactionType));
+  const [isFilterExpanded, setIsFilterExpanded] = useState(
+    Boolean(initialTransactionType || initialCategoryId || initialDateFrom || initialDateTo || initialWalletId)
+  );
+
+  // Sync filter state when arriving from Reports
+  useEffect(() => {
+    if (!isFromReports(location.state)) return;
+    const reportType = getTransactionTypeFilter(location.state);
+    const reportCategory = getCategoryIdFilter(location.state);
+    const reportDateFrom = getDateFromFilter(location.state);
+    const reportDateTo = getDateToFilter(location.state);
+    const reportWallet = getWalletIdFilter(location.state);
+
+    if (reportType !== undefined) setType(reportType);
+    if (reportCategory !== undefined) setCategoryId(reportCategory);
+    if (reportDateFrom !== undefined) setDateFrom(reportDateFrom);
+    if (reportDateTo !== undefined) setDateTo(reportDateTo);
+    if (reportWallet !== undefined) setWalletId(reportWallet);
+    if (reportType || reportCategory || reportDateFrom || reportDateTo || reportWallet) {
+      setIsFilterExpanded(true);
+    }
+    setPage(1);
+  }, [location.state]);
 
   // Modals Visibility
   const [isCreateOpen, setIsCreateOpen] = useState(false);

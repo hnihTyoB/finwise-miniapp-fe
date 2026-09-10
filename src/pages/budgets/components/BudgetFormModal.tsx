@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { Slider } from "@/components/ui/Slider";
 import { CalculatorButton, CalculatorModal } from "@/components/ui/CalculatorModal";
+import { RefreshIcon } from "@/components/ui/icons";
 import { useCategoryTree } from "@/hooks/use-categories";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getCategoryDisplayName } from "@/lib/category-format";
@@ -88,6 +89,8 @@ const createSchema = (t: TranslationFunction) => z.object({
   startDate: z.string().min(1, t("validation.budgetStartDateRequired")),
   endDate: z.string(),
   alertThreshold: z.number().min(1).max(100),
+  isRecurring: z.boolean(),
+  rolloverMode: z.enum(["RESET", "ROLLOVER_SURPLUS", "ROLLOVER_DEFICIT", "ROLLOVER_NET"]),
 }).superRefine((values, context) => {
   if (values.type === "CATEGORY" && !values.categoryId) {
     context.addIssue({ code: "custom", path: ["categoryId"], message: t("validation.budgetCategoryRequired") });
@@ -130,6 +133,8 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
     startDate: localDate(budget?.startDate),
     endDate: budget?.period === "CUSTOM" ? localDate(budget.endDate) : "",
     alertThreshold: Number(budget?.alertThreshold || 80),
+    isRecurring: budget ? Boolean(budget.isRecurring) : true,
+    rolloverMode: budget?.rolloverMode || "RESET",
   }), [budget]);
 
   const {
@@ -179,6 +184,7 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
   }, [budget, categoriesQuery.data?.data, t]);
 
   const submitForm = (values: BudgetFormValues) => {
+    const isRecurring = values.period !== "CUSTOM" && values.isRecurring;
     onSubmit({
       name: values.name.trim(),
       amount: values.amount,
@@ -189,6 +195,9 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
       startDate: toIsoDate(values.startDate),
       ...(values.period === "CUSTOM" ? { endDate: toIsoDate(values.endDate) } : {}),
       alertThreshold: String(values.alertThreshold),
+      isRecurring,
+      autoRenew: isRecurring,
+      rolloverMode: isRecurring ? values.rolloverMode : "RESET",
     });
   };
 
@@ -306,6 +315,68 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
           )}
         </div>
         {selectedPeriod !== "CUSTOM" && <p className="-mt-2 px-1 clay-caption">{t("budget.form.autoEndDateHint")}</p>}
+
+        {selectedPeriod !== "CUSTOM" && (
+          <div className="flex flex-col gap-3 rounded-clay-sm bg-clay-bg p-4 shadow-clay-pressed">
+            <label className="flex cursor-pointer items-center justify-between">
+              <div className="pr-3">
+                <div className="flex items-center gap-2">
+                  <span className="font-nunito text-sm font-bold text-clay-text">
+                    {t("budget.form.autoRenew")}
+                  </span>
+                  <RefreshIcon size={14} className="shrink-0 text-clay-primary" />
+                </div>
+                <p className="clay-caption mt-0.5">
+                  {t("budget.form.autoRenewHint")}
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                className="h-5 w-5 cursor-pointer accent-clay-primary rounded"
+                {...register("isRecurring")}
+              />
+            </label>
+
+            {watch("isRecurring") && (
+              <div className="mt-1 flex flex-col gap-2 border-t border-clay-border/40 pt-3">
+                <p className="font-nunito text-xs font-bold text-clay-text-muted">
+                  {t("budget.form.rolloverModeLabel")}
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {[
+                    { mode: "RESET", label: t("budget.rollover.reset"), desc: t("budget.rollover.resetDesc") },
+                    { mode: "ROLLOVER_SURPLUS", label: t("budget.rollover.surplus"), desc: t("budget.rollover.surplusDesc") },
+                    { mode: "ROLLOVER_NET", label: t("budget.rollover.net"), desc: t("budget.rollover.netDesc") },
+                  ].map((item) => (
+                    <label
+                      key={item.mode}
+                      className={`flex cursor-pointer flex-col gap-1 rounded-clay-sm p-2.5 transition-all duration-200 border ${
+                        watch("rolloverMode") === item.mode
+                          ? "bg-clay-primary/15 border-clay-primary shadow-clay-raised"
+                          : "bg-clay-surface border-transparent shadow-clay-pressed"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          value={item.mode}
+                          className="h-4 w-4 accent-clay-primary"
+                          {...register("rolloverMode")}
+                        />
+                        <span className="font-nunito text-xs font-bold text-clay-text">
+                          {item.label}
+                        </span>
+                      </div>
+                      <span className="clay-caption text-[11px] leading-tight">
+                        {item.desc}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <Controller
           name="alertThreshold"
