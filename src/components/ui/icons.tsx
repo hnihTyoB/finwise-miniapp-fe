@@ -327,3 +327,31 @@ export const CopyIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
+// Calculator
+export const CalculatorIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    filter="url(#clay-3d-shadow)"
+    {...props}
+  >
+    <rect x="4" y="2" width="16" height="20" rx="4" fill="url(#clay-grad-primary)" stroke="rgb(var(--color-clay-primary-dark))" />
+    <rect x="7" y="5" width="10" height="4" rx="1.5" fill="rgb(var(--color-clay-surface))" stroke="rgb(var(--color-clay-highlight))" strokeWidth="1" />
+    <circle cx="8.5" cy="12" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="12" cy="12" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="15.5" cy="12" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="8.5" cy="15.5" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="12" cy="15.5" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="15.5" cy="15.5" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <circle cx="8.5" cy="18.5" r="1" fill="rgb(var(--color-clay-text))" stroke="none" />
+    <rect x="11" y="17.7" width="5.5" height="1.6" rx="0.8" fill="rgb(var(--color-clay-expense))" stroke="none" />
+  </svg>
+);
+
+
