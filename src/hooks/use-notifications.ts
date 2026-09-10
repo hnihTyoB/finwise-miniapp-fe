@@ -16,9 +16,9 @@ export function useNotifications(query: NotificationQuery, enabled = true) {
     queryFn: () => notificationService.getNotifications(query),
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 15_000,
-    refetchInterval: enabled ? 30_000 : false,
-    refetchOnMount: "always",
+    staleTime: 30_000,
+    refetchInterval: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: true,
   });
 }
@@ -28,8 +28,8 @@ export function useUnreadNotificationCount(enabled = true) {
     queryKey: notificationKeys.unread(),
     queryFn: notificationService.getUnreadCount,
     enabled,
-    staleTime: 10_000,
-    refetchInterval: enabled ? 30_000 : false,
+    staleTime: 60_000,
+    refetchInterval: false,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
