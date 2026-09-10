@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth.service";
 import { IconGradients } from "@/components/ui/icons";
+import { Logo } from "@/components/logo";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
 
@@ -60,14 +61,17 @@ const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <Page className="page flex flex-col justify-center py-12">
+    <Page className="page flex flex-col justify-start overflow-y-auto">
       <Header title={t("auth.forgot.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2">
-        <div className="text-center space-y-2">
-          <h1 className="clay-title-h1 text-clay-primary">{t("auth.forgot.title")}</h1>
-          <p className="clay-caption">{t("auth.forgot.subtitle")}</p>
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2 pt-2">
+        <div className="flex flex-col items-center gap-2.5 text-center">
+          <Logo size={64} alt="FinWise" />
+          <div className="space-y-1">
+            <h1 className="clay-title-h1 text-clay-primary">{t("auth.forgot.title")}</h1>
+            <p className="clay-caption">{t("auth.forgot.subtitle")}</p>
+          </div>
         </div>
 
         {isSent ? (

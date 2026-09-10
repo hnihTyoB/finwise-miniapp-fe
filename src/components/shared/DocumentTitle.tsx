@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useLocation } from "zmp-ui";
 import { useI18n } from "@/i18n";
+import finwiseLogo from "@/static/logo.png";
 
 const APP_NAME = "FinWise";
 
@@ -48,6 +49,23 @@ const PAGE_TITLES: ReadonlyArray<{
 export const DocumentTitle: React.FC = () => {
   const { pathname } = useLocation();
   const { t } = useI18n();
+
+  useEffect(() => {
+    // Dynamically set / update favicon to guarantee browser tab displays FinWise logo
+    const iconRels = ["icon", "shortcut icon", "apple-touch-icon"];
+    iconRels.forEach((rel) => {
+      let link: HTMLLinkElement | null = document.querySelector(`link[rel='${rel}']`);
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = rel;
+        document.head.appendChild(link);
+      }
+      if (rel !== "apple-touch-icon") {
+        link.type = "image/png";
+      }
+      link.href = finwiseLogo;
+    });
+  }, []);
 
   useEffect(() => {
     const key = PAGE_TITLES.find((page) => page.matches(pathname))?.key;

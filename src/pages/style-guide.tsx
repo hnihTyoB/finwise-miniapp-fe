@@ -26,6 +26,7 @@ import {
   PlusIcon,
   FoodIcon,
 } from "@/components/ui/icons";
+import { Logo } from "@/components/logo";
 import { useI18n } from "@/i18n";
 
 function getNumberSeparators(locale: string): { group: string; decimal: string } {
@@ -418,6 +419,25 @@ const StyleGuidePage: React.FC = () => {
               />
             </div>
           </Modal>
+        </Card>
+
+        {/* Section: App Logo & Brand Identity */}
+        <Card>
+          <h2 className="clay-title-h2 mb-4 border-b pb-2 text-clay-primary-dark">FinWise Brand Logo</h2>
+          <div className="flex items-center justify-around gap-4 p-4 bg-clay-bg rounded-clay-md border border-clay-text/5">
+            <div className="flex flex-col items-center gap-2">
+              <Logo size={40} alt="FinWise Logo Small" />
+              <span className="text-xs text-clay-text-muted font-semibold">Small (40px)</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <Logo size={56} alt="FinWise Logo Medium" />
+              <span className="text-xs text-clay-text-muted font-semibold">Medium (56px)</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <Logo size={72} alt="FinWise Logo Large" />
+              <span className="text-xs text-clay-text-muted font-semibold">Large (72px)</span>
+            </div>
+          </div>
         </Card>
 
         {/* Section: 3D Icons List */}

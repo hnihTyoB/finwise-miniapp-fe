@@ -706,7 +706,7 @@ const ProfilePage: React.FC = () => {
         )}
 
         {/* Global Logout Button */}
-        <div className="px-4">
+        <div className="px-4 pb-6">
           <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
             {t("profile.logout")}
           </Button>
