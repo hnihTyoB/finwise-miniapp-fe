@@ -8,6 +8,7 @@ import {
   getExchangeRate,
   getCachedRates,
   fetchLatestRates,
+  fetchLiveExchangeRate,
 } from "@/services/currency.service";
 import { ExchangeRateMap } from "@/types/currency";
 
@@ -149,6 +150,14 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
   const [customRate, setCustomRate] = useState<number | undefined>(undefined);
   const [isEditingRate, setIsEditingRate] = useState<boolean>(false);
   const [customRateInput, setCustomRateInput] = useState<string>("");
+  const [isLoadingRate, setIsLoadingRate] = useState<boolean>(false);
+  const [liveRateInfo, setLiveRateInfo] = useState<{
+    rate: number;
+    from: string;
+    to: string;
+    isLive: boolean;
+    note?: string;
+  } | null>(null);
 
   // Initialize or reset when modal opens
   useEffect(() => {
@@ -167,6 +176,8 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
       setFromCurrency(def === "USD" ? "VND" : "USD");
       setCustomRate(undefined);
       setIsEditingRate(false);
+      setLiveRateInfo(null);
+      setIsLoadingRate(false);
 
       // Refresh rates in background
       fetchLatestRates().then((latest) => {
@@ -177,14 +188,72 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const currentRate = getExchangeRate(fromCurrency, toCurrency, rates, customRate);
+  const baselineRate = getExchangeRate(fromCurrency, toCurrency, rates, customRate);
+  const activeRate =
+    customRate !== undefined
+      ? customRate
+      : liveRateInfo &&
+        liveRateInfo.from === fromCurrency &&
+        liveRateInfo.to === toCurrency
+      ? liveRateInfo.rate
+      : baselineRate;
+
   const currentNum = parseFloat(display) || 0;
   const conversionResult = convertCurrency({
     amount: currentNum,
     from: fromCurrency,
     to: toCurrency,
-    customRate,
+    customRate: activeRate,
   });
+
+  const fetchRate = async (from: string, to: string) => {
+    const fromCode = from.toUpperCase().trim();
+    const toCode = to.toUpperCase().trim();
+
+    if (fromCode === toCode) {
+      setLiveRateInfo({
+        rate: 1,
+        from: fromCode,
+        to: toCode,
+        isLive: true,
+        note: t("currency.sameCurrencyNote") || "Tỷ giá giữa cùng một loại tiền tệ",
+      });
+      return;
+    }
+
+    setIsLoadingRate(true);
+    try {
+      const result = await fetchLiveExchangeRate(fromCode, toCode);
+      setLiveRateInfo({
+        rate: result.rate,
+        from: fromCode,
+        to: toCode,
+        isLive: result.isLive,
+        note: result.note,
+      });
+    } catch (err) {
+      console.warn("Could not fetch live exchange rate, fallback to local rate:", err);
+      setLiveRateInfo({
+        rate: baselineRate,
+        from: fromCode,
+        to: toCode,
+        isLive: false,
+        note: t("currency.estimated") || "Cơ sở",
+      });
+    } finally {
+      setIsLoadingRate(false);
+    }
+  };
+
+  const handleToggleConverter = () => {
+    const nextState = !isConverterOpen;
+    setIsConverterOpen(nextState);
+
+    // Trigger live rate fetch when user opens the currency converter
+    if (nextState) {
+      fetchRate(fromCurrency, toCurrency);
+    }
+  };
 
   const handleApplyConversion = () => {
     const convertedStr = String(conversionResult.toAmount);
@@ -194,10 +263,13 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
   };
 
   const handleSwapCurrencies = () => {
-    setFromCurrency(toCurrency);
-    setToCurrency(fromCurrency);
+    const nextFrom = toCurrency;
+    const nextTo = fromCurrency;
+    setFromCurrency(nextFrom);
+    setToCurrency(nextTo);
     setCustomRate(undefined);
     setIsEditingRate(false);
+    fetchRate(nextFrom, nextTo);
   };
 
   const handleSaveCustomRate = () => {
@@ -402,11 +474,11 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {/* Currency Converter Toggle Button */}
+            {/* Currency Converter Toggle Button (Next to X) */}
             <button
               id="btn-toggle-converter"
               type="button"
-              onClick={() => setIsConverterOpen((prev) => !prev)}
+              onClick={handleToggleConverter}
               title={t("currency.converterTitle") || "Chuyển đổi ngoại tệ"}
               aria-label={t("currency.converterTitle") || "Chuyển đổi ngoại tệ"}
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out ${
@@ -415,7 +487,7 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                   : "bg-clay-bg text-clay-primary border border-clay-highlight/50 shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed hover:scale-105 active:scale-95"
               }`}
             >
-              <ExchangeIcon size={18} />
+              <ExchangeIcon size={18} className={isLoadingRate ? "animate-spin" : ""} />
             </button>
 
             {/* Close Button */}
@@ -441,9 +513,11 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                 <select
                   value={fromCurrency}
                   onChange={(e) => {
-                    setFromCurrency(e.target.value);
+                    const newFrom = e.target.value;
+                    setFromCurrency(newFrom);
                     setCustomRate(undefined);
                     setIsEditingRate(false);
+                    fetchRate(newFrom, toCurrency);
                   }}
                   className="w-full bg-clay-surface text-clay-text font-baloo font-bold text-xs rounded-clay-sm border border-clay-highlight/60 shadow-clay-raised px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-clay-primary/50 cursor-pointer"
                 >
@@ -471,9 +545,11 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                 <select
                   value={toCurrency}
                   onChange={(e) => {
-                    setToCurrency(e.target.value);
+                    const newTo = e.target.value;
+                    setToCurrency(newTo);
                     setCustomRate(undefined);
                     setIsEditingRate(false);
+                    fetchRate(fromCurrency, newTo);
                   }}
                   className="w-full bg-clay-surface text-clay-text font-baloo font-bold text-xs rounded-clay-sm border border-clay-highlight/60 shadow-clay-raised px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-clay-primary/50 cursor-pointer"
                 >
@@ -490,7 +566,12 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
             <div className="flex items-center justify-between pt-1 border-t border-clay-text-muted/10">
               <div className="flex items-center gap-1.5 text-[11px] text-clay-text-muted">
                 <span>{t("currency.exchangeRate") || "Tỷ giá"}:</span>
-                {isEditingRate ? (
+                {isLoadingRate ? (
+                  <span className="text-[11px] text-clay-primary flex items-center gap-1 font-semibold animate-pulse">
+                    <span className="inline-block w-2.5 h-2.5 border-2 border-clay-primary/30 border-t-clay-primary rounded-full animate-spin"></span>
+                    {t("currency.updatingRate") || "Đang cập nhật tỷ giá..."}
+                  </span>
+                ) : isEditingRate ? (
                   <div className="flex items-center gap-1">
                     <input
                       type="number"
@@ -498,7 +579,7 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                       min="0"
                       value={customRateInput}
                       onChange={(e) => setCustomRateInput(e.target.value)}
-                      placeholder={String(currentRate)}
+                      placeholder={String(activeRate)}
                       className="w-20 bg-clay-surface text-clay-text font-baloo font-semibold text-xs rounded px-1.5 py-0.5 border border-clay-highlight shadow-clay-pressed focus:outline-none"
                     />
                     <button
@@ -510,22 +591,42 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                     </button>
                   </div>
                 ) : (
-                  <span className="font-baloo font-bold text-clay-text text-xs">
-                    1 {fromCurrency} = {formatRateDisplay(currentRate, intlLocale)} {toCurrency}
-                    {customRate !== undefined && (
-                      <span className="ml-1 text-[10px] text-clay-expense font-normal">
-                        ({t("currency.custom") || "Tùy biến"})
-                      </span>
-                    )}
-                  </span>
+                  <div className="flex items-center gap-1">
+                    <span className="font-baloo font-bold text-clay-text text-xs flex items-center gap-1">
+                      1 {fromCurrency} = {formatRateDisplay(activeRate, intlLocale)} {toCurrency}
+                      {customRate !== undefined ? (
+                        <span className="ml-1 text-[10px] text-clay-expense font-normal">
+                          ({t("currency.custom") || "Tùy biến"})
+                        </span>
+                      ) : liveRateInfo && liveRateInfo.from === fromCurrency && liveRateInfo.to === toCurrency && liveRateInfo.isLive ? (
+                        <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                          {t("currency.liveBadge") || "Thị trường"}
+                        </span>
+                      ) : (
+                        <span className="ml-1 text-[10px] text-clay-text-muted/70 font-normal">
+                          ({t("currency.estimated") || "Cơ sở"})
+                        </span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => fetchRate(fromCurrency, toCurrency)}
+                      disabled={isLoadingRate}
+                      title={t("currency.refreshRate") || "Cập nhật tỷ giá thị trường"}
+                      aria-label={t("currency.refreshRate") || "Cập nhật tỷ giá thị trường"}
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-clay-text-muted hover:text-clay-primary hover:bg-clay-surface active:scale-95 disabled:opacity-40 transition-all ml-0.5"
+                    >
+                      <ExchangeIcon size={12} className={isLoadingRate ? "animate-spin" : ""} />
+                    </button>
+                  </div>
                 )}
               </div>
 
-              {!isEditingRate && (
+              {!isEditingRate && !isLoadingRate && (
                 <button
                   type="button"
                   onClick={() => {
-                    setCustomRateInput(String(currentRate));
+                    setCustomRateInput(String(activeRate));
                     setIsEditingRate(true);
                   }}
                   className="text-[11px] text-clay-primary hover:text-clay-primary-dark font-medium underline transition-colors"
@@ -534,6 +635,13 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                 </button>
               )}
             </div>
+
+            {/* Live Feed Note if available */}
+            {liveRateInfo && liveRateInfo.from === fromCurrency && liveRateInfo.to === toCurrency && liveRateInfo.note && (
+              <div className="text-[10px] text-clay-text-muted italic bg-clay-surface/50 px-2 py-0.5 rounded border border-clay-highlight/20 truncate">
+                💡 {liveRateInfo.note}
+              </div>
+            )}
 
             {/* Live Conversion Preview & Apply Button */}
             <div className="flex items-center justify-between gap-2 pt-1 border-t border-clay-text-muted/10 bg-clay-surface/70 rounded-clay-sm p-2 border border-clay-highlight/40">
@@ -549,7 +657,8 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
                 id="btn-apply-converted-currency"
                 type="button"
                 onClick={handleApplyConversion}
-                className="px-2.5 py-1.5 rounded-clay-sm bg-clay-primary text-clay-on-primary font-baloo font-bold text-xs shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed active:scale-95 transition-all duration-150 shrink-0"
+                disabled={isLoadingRate}
+                className="px-2.5 py-1.5 rounded-clay-sm bg-clay-primary text-clay-on-primary font-baloo font-bold text-xs shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed active:scale-95 disabled:opacity-60 disabled:pointer-events-none transition-all duration-150 shrink-0"
               >
                 {t("currency.apply") || "Áp dụng"}
               </button>

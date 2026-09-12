@@ -2210,6 +2210,12 @@
     "thb": "Thai Baht",
     "sgd": "Singapore Dollar",
     "aud": "Australian Dollar",
-    "cad": "Canadian Dollar"
+    "cad": "Canadian Dollar",
+    "updatingRate": "Updating market rate...",
+    "liveBadge": "Live Market",
+    "estimated": "Baseline",
+    "refreshRate": "Refresh market rate",
+    "sameCurrencyNote": "Exchange rate for identical currencies"
   }
 }
+
