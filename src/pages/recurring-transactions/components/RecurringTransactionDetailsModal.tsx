@@ -24,6 +24,25 @@ export const RecurringTransactionDetailsModal: React.FC<Props> = ({ schedule, on
   return (
     <Modal isOpen={Boolean(schedule)} onClose={onClose} title={t("recurringTransactions.detailsTitle")}>
       <div className="space-y-5">
+        {schedule && (
+          <div className="rounded-clay-sm bg-clay-bg p-3 text-xs shadow-clay-pressed space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-clay-text-muted">{t("recurringTransactions.cycle")}:</span>
+              <span className="font-bold text-clay-text">{t(`recurringTransactions.frequency.${schedule.frequency}`)} × {schedule.repeatInterval}</span>
+            </div>
+            {schedule.remindDaysBefore !== null && schedule.remindDaysBefore !== undefined && (
+              <div className="flex justify-between items-center">
+                <span className="text-clay-text-muted flex items-center gap-1">🔔 {t("recurringTransactions.reminder")}:</span>
+                <span className="font-bold text-clay-primary">
+                  {schedule.remindDaysBefore === 0
+                    ? t("recurringTransactions.reminderBadgeSameDay")
+                    : t("recurringTransactions.reminderBadge", { days: schedule.remindDaysBefore })}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         <section className="space-y-2">
           <h4 className="font-baloo text-sm font-bold text-clay-text">{t("recurringTransactions.previewTitle")}</h4>
           {preview.isLoading && <div className="h-16 animate-pulse rounded-clay bg-clay-bg shadow-clay-pressed" />}

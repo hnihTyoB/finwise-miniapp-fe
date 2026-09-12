@@ -1618,6 +1618,18 @@
     "trackedInReminders": "Tracked in Reminders",
     "convertToReminderBtn": "Add to Reminders",
     "convertSuccess": "Successfully created reminder for {{name}}!",
+    "reminderModalTitle": "Create reminder for {{name}}",
+    "reminderModalDesc": "Select the expected renewal date and when to receive payment reminder notifications.",
+    "renewalDateLabel": "Next renewal / billing date",
+    "remindDaysBeforeLabel": "Remind me",
+    "remindDaysBefore_0": "On renewal date (same day)",
+    "remindDaysBefore_1": "1 day before",
+    "remindDaysBefore_2": "2 days before (Recommended)",
+    "remindDaysBefore_3": "3 days before",
+    "remindDaysBefore_5": "5 days before",
+    "remindDaysBefore_7": "7 days before (Recommended for yearly)",
+    "remindDaysBefore_14": "14 days before",
+    "reminderModalConfirm": "Create Reminder",
     "fetchError": "Could not discover recurring services. Please try again."
   },
   "recurringTransactions": {
@@ -1648,6 +1660,9 @@
     "deleteTitle": "Remove recurring transaction?",
     "deleteConfirm": "Future postings will stop. Transactions already posted to the ledger will remain unchanged.",
     "attempts": "{{count}} attempt(s)",
+    "reminderBadge": "Remind {{days}}d before",
+    "reminderBadgeSameDay": "Remind same day",
+    "reminder": "Reminder",
     "frequency": {
       "DAILY": "Daily",
       "WEEKLY": "Weekly",
@@ -1675,6 +1690,16 @@
       "repeatInterval": "Repeat every",
       "anchorDate": "Start date",
       "endDate": "End date (optional)",
+      "enableReminder": "Enable payment reminder",
+      "remindDaysBeforeOptions": {
+        "0": "On the due date (09:00)",
+        "1": "1 day before (09:00)",
+        "2": "2 days before (09:00)",
+        "3": "3 days before (09:00)",
+        "5": "5 days before (09:00)",
+        "7": "1 week before (7 days)",
+        "14": "2 weeks before (14 days)"
+      },
       "missedRunPolicy": "When dates were missed",
       "ledgerNotice": "Saving activates automatic ledger posting. Each successful occurrence changes the selected wallet balance atomically."
     },
@@ -1692,7 +1717,15 @@
       "wallet": "Payment wallet",
       "confirm": "Activate automation",
       "success": "Automatic transaction created for {{name}}.",
-      "walletRequired": "Choose a wallet before activating."
+      "walletRequired": "Choose a wallet before activating.",
+      "discoveredTitle": "Suggested from Transaction History",
+      "discoveredDesc": "FinWise identified recurring charges from your transactions. Add them to your automated schedule with 1 click.",
+      "discoveredBadge": "Suggested",
+      "discoveredConfidence": "Confidence",
+      "discoveredNext": "Next expected",
+      "priceHikeAlert": "Price increase detected!",
+      "emptyDiscovered": "No new suggestions yet",
+      "emptyDiscoveredDesc": "When you have 3 or more recurring transactions (Netflix, Spotify, rent...), AI will automatically detect and suggest them here."
     }
   },
   "query": {

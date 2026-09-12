@@ -35,6 +35,8 @@ function schema(t: TranslationFunction) {
     anchorDate: z.string().min(1, t("recurringTransactions.validation.anchorDate")),
     endDate: z.string(),
     missedRunPolicy: z.enum(["SKIP", "CATCH_UP"]),
+    enableReminder: z.boolean(),
+    remindDaysBefore: z.number().int().min(0).max(30).nullable().optional(),
   }).superRefine((values, context) => {
     if (values.endDate && values.endDate < values.anchorDate) {
       context.addIssue({
@@ -91,6 +93,9 @@ function parseAmount(value: string, locale: string) {
 }
 
 function defaults(schedule?: RecurringTransactionSchedule): FormValues {
+  const hasReminder = schedule
+    ? (schedule.remindDaysBefore !== undefined && schedule.remindDaysBefore !== null)
+    : true;
   return {
     type: schedule?.type || "EXPENSE",
     amount: schedule?.amount || "",
@@ -103,6 +108,8 @@ function defaults(schedule?: RecurringTransactionSchedule): FormValues {
     anchorDate: schedule?.anchorDate || todayInBusinessTime(),
     endDate: schedule?.endDate || "",
     missedRunPolicy: schedule?.missedRunPolicy || "SKIP",
+    enableReminder: hasReminder,
+    remindDaysBefore: schedule?.remindDaysBefore ?? 2,
   };
 }
 
@@ -126,6 +133,8 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
   const categoryId = watch("categoryId");
   const anchorDate = watch("anchorDate");
   const endDate = watch("endDate");
+  const frequency = watch("frequency");
+  const enableReminder = watch("enableReminder");
   const formId = schedule ? `edit-recurring-${schedule.id}` : "create-recurring";
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
@@ -156,6 +165,22 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
       })),
   ], [categoriesQuery.data?.data, t, type]);
 
+  const reminderOptions = useMemo(() => {
+    const all = [
+      { value: "0", label: t("recurringTransactions.form.remindDaysBeforeOptions.0") },
+      { value: "1", label: t("recurringTransactions.form.remindDaysBeforeOptions.1") },
+      { value: "2", label: t("recurringTransactions.form.remindDaysBeforeOptions.2") },
+      { value: "3", label: t("recurringTransactions.form.remindDaysBeforeOptions.3") },
+      { value: "5", label: t("recurringTransactions.form.remindDaysBeforeOptions.5") },
+      { value: "7", label: t("recurringTransactions.form.remindDaysBeforeOptions.7") },
+      { value: "14", label: t("recurringTransactions.form.remindDaysBeforeOptions.14") },
+    ];
+    if (frequency === "DAILY") return all.slice(0, 1);
+    if (frequency === "WEEKLY") return all.slice(0, 4);
+    if (frequency === "MONTHLY") return all.slice(0, 6);
+    return all;
+  }, [frequency, t]);
+
   useEffect(() => {
     if (categoryId && !categoryOptions.some((option) => option.value === categoryId)) {
       setValue("categoryId", "");
@@ -185,6 +210,7 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
         anchorDate: values.anchorDate,
         endDate: values.endDate || null,
         missedRunPolicy: values.missedRunPolicy,
+        remindDaysBefore: values.enableReminder ? (values.remindDaysBefore ?? 0) : null,
         ...(schedule ? {} : { isActive: true }),
       }))}>
         <div className="flex items-end gap-2">
@@ -243,6 +269,39 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
           <LocalizedDateInput type="date" value={anchorDate} label={t("recurringTransactions.form.anchorDate")} error={errors.anchorDate?.message} disabled={isSubmitting} {...register("anchorDate")} />
           <LocalizedDateInput type="date" value={endDate} label={t("recurringTransactions.form.endDate")} error={errors.endDate?.message} disabled={isSubmitting} {...register("endDate")} />
         </div>
+
+        <div className="flex flex-col gap-2 rounded-clay-md bg-clay-surface p-3.5 shadow-clay-card border border-clay-border/40">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              className="w-4 h-4 rounded border-clay-border text-primary-500 focus:ring-primary-400 cursor-pointer"
+              disabled={isSubmitting}
+              {...register("enableReminder")}
+            />
+            <span className="text-sm font-semibold text-clay-text flex items-center gap-1.5">
+              <span>🔔</span>
+              <span>{t("recurringTransactions.form.enableReminder")}</span>
+            </span>
+          </label>
+
+          {enableReminder && (
+            <div className="pt-2 pl-6">
+              <Controller
+                name="remindDaysBefore"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    options={reminderOptions}
+                    disabled={isSubmitting}
+                    value={String(field.value ?? (frequency === "DAILY" ? 0 : 2))}
+                    onChange={(e) => field.onChange(parseInt(e.target.value, 10))}
+                  />
+                )}
+              />
+            </div>
+          )}
+        </div>
+
         <Select label={t("recurringTransactions.form.missedRunPolicy")} options={[
           { value: "SKIP", label: t("recurringTransactions.policy.SKIP") },
           { value: "CATCH_UP", label: t("recurringTransactions.policy.CATCH_UP") },
