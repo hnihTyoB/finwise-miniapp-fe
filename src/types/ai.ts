@@ -160,3 +160,19 @@ export interface AIRateLimitError {
   code: string;
   retryAfterSeconds: number;
 }
+
+export interface AIExchangeRateInput {
+  from: string;
+  to: string;
+  amount?: number;
+}
+
+export interface AIExchangeRateData {
+  from: string;
+  to: string;
+  rate: number;
+  amount: number;
+  convertedAmount: number;
+  formattedRate?: string;
+  note?: string;
+}

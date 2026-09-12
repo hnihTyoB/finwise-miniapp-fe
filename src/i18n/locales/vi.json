@@ -2311,6 +2311,12 @@
     "thb": "Baht Thái",
     "sgd": "Đô la Singapore",
     "aud": "Đô la Úc",
-    "cad": "Đô la Canada"
+    "cad": "Đô la Canada",
+    "updatingRate": "Đang cập nhật tỷ giá...",
+    "liveBadge": "Thị trường",
+    "estimated": "Cơ sở",
+    "refreshRate": "Cập nhật tỷ giá thị trường",
+    "sameCurrencyNote": "Tỷ giá giữa cùng một loại tiền tệ"
   }
 }
+

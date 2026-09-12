@@ -10,6 +10,8 @@ import {
   CategorizeTransactionData,
   ExtractReceiptInput,
   ExtractReceiptData,
+  AIExchangeRateInput,
+  AIExchangeRateData,
   AIServiceResponse,
 } from "@/types/ai";
 
@@ -142,4 +144,20 @@ export const aiAssistantService = {
       return handleAIError(error);
     }
   },
+
+  async getExchangeRate(
+    input: AIExchangeRateInput
+  ): Promise<AIServiceResponse<AIExchangeRateData>> {
+    try {
+      const response = await apiClient.post<AIServiceResponse<AIExchangeRateData>>(
+        "/ai-assistant/exchange-rate",
+        input,
+        { timeout: 30000 }
+      );
+      return response.data;
+    } catch (error) {
+      return handleAIError(error);
+    }
+  },
 };
+
