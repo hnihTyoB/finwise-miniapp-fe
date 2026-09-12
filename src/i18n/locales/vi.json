@@ -1719,6 +1719,18 @@
     "trackedInReminders": "Đã theo dõi trong Nhắc nhở",
     "convertToReminderBtn": "Thêm vào Nhắc nhở",
     "convertSuccess": "Đã tạo nhắc nhở cho {{name}} thành công!",
+    "reminderModalTitle": "Tạo nhắc nhở {{name}}",
+    "reminderModalDesc": "Chọn ngày gia hạn dự kiến và thời điểm nhận thông báo nhắc nhở thanh toán.",
+    "renewalDateLabel": "Ngày gia hạn / thanh toán tiếp theo",
+    "remindDaysBeforeLabel": "Thời điểm nhắc nhở",
+    "remindDaysBefore_0": "Đúng ngày thanh toán (0 ngày trước)",
+    "remindDaysBefore_1": "Trước 1 ngày",
+    "remindDaysBefore_2": "Trước 2 ngày (Khuyên dùng)",
+    "remindDaysBefore_3": "Trước 3 ngày",
+    "remindDaysBefore_5": "Trước 5 ngày",
+    "remindDaysBefore_7": "Trước 7 ngày (Khuyên dùng gói năm)",
+    "remindDaysBefore_14": "Trước 14 ngày",
+    "reminderModalConfirm": "Tạo nhắc nhở",
     "fetchError": "Không thể nhận diện dịch vụ định kỳ. Vui lòng thử lại."
   },
   "recurringTransactions": {
@@ -1749,6 +1761,9 @@
     "deleteTitle": "Xóa giao dịch định kỳ?",
     "deleteConfirm": "Các lần ghi tương lai sẽ dừng. Giao dịch đã ghi vào sổ cái không bị thay đổi.",
     "attempts": "{{count}} lần thử",
+    "reminderBadge": "Nhắc trước {{days}} ngày",
+    "reminderBadgeSameDay": "Nhắc cùng ngày",
+    "reminder": "Nhắc nhở",
     "frequency": {
       "DAILY": "Hàng ngày",
       "WEEKLY": "Hàng tuần",
@@ -1776,6 +1791,16 @@
       "repeatInterval": "Lặp lại mỗi",
       "anchorDate": "Ngày bắt đầu",
       "endDate": "Ngày kết thúc",
+      "enableReminder": "Bật thông báo nhắc nhở thanh toán",
+      "remindDaysBeforeOptions": {
+        "0": "Vào đúng ngày đến hạn (09:00)",
+        "1": "Trước 1 ngày (09:00)",
+        "2": "Trước 2 ngày (09:00)",
+        "3": "Trước 3 ngày (09:00)",
+        "5": "Trước 5 ngày (09:00)",
+        "7": "Trước 1 tuần (7 ngày)",
+        "14": "Trước 2 tuần (14 ngày)"
+      },
       "missedRunPolicy": "Khi bỏ lỡ kỳ chạy",
       "ledgerNotice": "Khi lưu, hệ thống sẽ tự động ghi sổ. Mỗi kỳ thành công cập nhật nguyên tử số dư của ví đã chọn."
     },
@@ -1793,7 +1818,15 @@
       "wallet": "Ví thanh toán",
       "confirm": "Bật tự động",
       "success": "Đã tạo giao dịch tự động cho {{name}}.",
-      "walletRequired": "Vui lòng chọn ví trước khi kích hoạt."
+      "walletRequired": "Vui lòng chọn ví trước khi kích hoạt.",
+      "discoveredTitle": "Gợi ý tự động từ lịch sử chi tiêu",
+      "discoveredDesc": "FinWise nhận diện các khoản phí lặp lại thường xuyên. Bạn có thể thêm ngay vào lịch tự động.",
+      "discoveredBadge": "Đề xuất",
+      "discoveredConfidence": "Độ chính xác",
+      "discoveredNext": "Dự kiến",
+      "priceHikeAlert": "Phát hiện tăng giá cước!",
+      "emptyDiscovered": "Chưa có gợi ý định kỳ mới",
+      "emptyDiscoveredDesc": "Khi bạn có từ 3 giao dịch lặp lại theo chu kỳ (Netflix, Spotify, tiền nhà...), AI sẽ tự động phân tích và đề xuất tại đây."
     }
   },
   "query": {

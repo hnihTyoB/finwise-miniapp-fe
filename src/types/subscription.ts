@@ -16,13 +16,16 @@ export interface DiscoveredSubscription {
   isPriceDrift: boolean;
   priceDriftPercentage: number | null;
   isLinkedToReminder: boolean;
+  isLinkedToSchedule?: boolean;
 }
 
 export interface ConvertSubscriptionInput {
   merchantName: string;
   amount: string;
+  currency?: string;
   frequency: SubscriptionFrequency;
   remindAt: string;
+  remindDaysBefore?: number;
   categoryId?: string;
 }
 

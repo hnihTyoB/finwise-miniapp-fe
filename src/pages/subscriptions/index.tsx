@@ -2,6 +2,7 @@ import React from "react";
 import { Header, Page, useSnackbar } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { useConvertToReminder, useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
@@ -24,25 +25,40 @@ const SubscriptionsPage: React.FC = () => {
   const [recurringCandidate, setRecurringCandidate] = React.useState<DiscoveredSubscription | null>(null);
   const [walletId, setWalletId] = React.useState("");
 
+  const [reminderCandidate, setReminderCandidate] = React.useState<DiscoveredSubscription | null>(null);
+  const [remindDaysBefore, setRemindDaysBefore] = React.useState("2");
+  const [renewalDate, setRenewalDate] = React.useState("");
+
   const items = discoveryQuery.data?.data.items || [];
   const isLoading = discoveryQuery.isLoading;
 
-  const handleConvert = async (sub: DiscoveredSubscription) => {
+  const handleOpenReminderModal = (sub: DiscoveredSubscription) => {
+    setReminderCandidate(sub);
+    setRenewalDate(sub.nextExpectedAt);
+    const defaultDays = sub.frequency === "MONTHLY" ? "2" : sub.frequency === "YEARLY" ? "7" : "0";
+    setRemindDaysBefore(defaultDays);
+  };
+
+  const handleConfirmReminder = async () => {
+    if (!reminderCandidate) return;
     try {
-      const remindDate = businessWallTimeToIso(`${sub.nextExpectedAt}T09:00`);
+      const remindDate = businessWallTimeToIso(`${renewalDate || reminderCandidate.nextExpectedAt}T09:00`);
       await convertMutation.mutateAsync({
-        merchantName: sub.merchantName,
-        amount: sub.latestAmount,
-        frequency: sub.frequency,
+        merchantName: reminderCandidate.merchantName,
+        amount: reminderCandidate.latestAmount,
+        currency: reminderCandidate.currency,
+        frequency: reminderCandidate.frequency,
         remindAt: remindDate,
-        categoryId: sub.categoryId,
+        remindDaysBefore: parseInt(remindDaysBefore, 10),
+        categoryId: reminderCandidate.categoryId,
       });
 
       openSnackbar({
         type: "success",
-        text: t("subscriptions.convertSuccess", { name: sub.merchantName }),
+        text: t("subscriptions.convertSuccess", { name: reminderCandidate.merchantName }),
       });
-    } catch (e) {
+      setReminderCandidate(null);
+    } catch {
       openSnackbar({
         type: "error",
         text: t("common.error"),
@@ -129,7 +145,7 @@ const SubscriptionsPage: React.FC = () => {
                 <SubscriptionCard
                   key={`${item.merchantName}-${item.categoryId}-${item.frequency}`}
                   item={item}
-                  onConvertToReminder={handleConvert}
+                  onConvertToReminder={handleOpenReminderModal}
                   onConvertToRecurring={(candidate) => { setWalletId(""); setRecurringCandidate(candidate); }}
                   isConverting={convertMutation.isPending && convertMutation.variables?.merchantName === item.merchantName}
                   isCreatingRecurring={recurringMutation.isPending && recurringCandidate?.merchantName === item.merchantName}
@@ -139,6 +155,64 @@ const SubscriptionsPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Reminder Conversion Modal */}
+      <Modal
+        isOpen={Boolean(reminderCandidate)}
+        onClose={() => setReminderCandidate(null)}
+        title={t("subscriptions.reminderModalTitle", { name: reminderCandidate?.merchantName || "" })}
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              className="text-sm"
+              disabled={convertMutation.isPending}
+              onClick={() => setReminderCandidate(null)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              className="text-sm"
+              disabled={convertMutation.isPending || !renewalDate}
+              onClick={() => void handleConfirmReminder()}
+            >
+              {convertMutation.isPending ? t("common.processing") : t("subscriptions.reminderModalConfirm")}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-clay-text-muted">
+            {t("subscriptions.reminderModalDesc")}
+          </p>
+
+          <Input
+            type="date"
+            label={t("subscriptions.renewalDateLabel")}
+            value={renewalDate}
+            onChange={(e) => setRenewalDate(e.target.value)}
+            disabled={convertMutation.isPending}
+          />
+
+          <Select
+            label={t("subscriptions.remindDaysBeforeLabel")}
+            value={remindDaysBefore}
+            onChange={(e) => setRemindDaysBefore(e.target.value)}
+            disabled={convertMutation.isPending}
+            options={[
+              { value: "0", label: t("subscriptions.remindDaysBefore_0") },
+              { value: "1", label: t("subscriptions.remindDaysBefore_1") },
+              { value: "2", label: t("subscriptions.remindDaysBefore_2") },
+              { value: "3", label: t("subscriptions.remindDaysBefore_3") },
+              { value: "5", label: t("subscriptions.remindDaysBefore_5") },
+              { value: "7", label: t("subscriptions.remindDaysBefore_7") },
+              { value: "14", label: t("subscriptions.remindDaysBefore_14") },
+            ]}
+          />
+        </div>
+      </Modal>
+
+      {/* Recurring Transaction Modal */}
       <Modal
         isOpen={Boolean(recurringCandidate)}
         onClose={() => { setRecurringCandidate(null); setWalletId(""); }}
@@ -167,3 +241,4 @@ const SubscriptionsPage: React.FC = () => {
 };
 
 export default SubscriptionsPage;
+

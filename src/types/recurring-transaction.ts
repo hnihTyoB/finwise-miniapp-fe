@@ -19,6 +19,7 @@ export interface RecurringTransactionSchedule {
   nextRunAt: string | null;
   missedRunPolicy: RecurringTransactionMissedRunPolicy;
   lastRunAt: string | null;
+  remindDaysBefore?: number | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -44,6 +45,7 @@ export interface RecurringTransactionInput {
   repeatInterval: number;
   anchorDate: string;
   endDate?: string | null;
+  remindDaysBefore?: number | null;
   missedRunPolicy: RecurringTransactionMissedRunPolicy;
   isActive?: boolean;
 }

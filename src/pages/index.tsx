@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Page, Header, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
@@ -17,12 +17,87 @@ import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/common/constants";
 import { SYSTEM_ROLES } from "@/common/constants/system-role.constant";
 import { useI18n } from "@/i18n";
+import { useBudgets } from "@/hooks/use-budgets";
+import { useRecurringTransactions } from "@/hooks/use-recurring-transactions";
+import { useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
+import { useUnreadNotificationCount } from "@/hooks/use-notifications";
+import { todayInBusinessTime, addCalendarDays } from "@/lib/business-time";
 
 function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { t } = useI18n();
   const showStyleGuide = user?.role.name !== SYSTEM_ROLES.USER;
+
+  const today = todayInBusinessTime();
+
+  // Budgets alert count: unarchived budgets with EXCEEDED or NEAR_LIMIT status (usage >= 80%)
+  const budgetsQuery = useBudgets({
+    includeArchived: false,
+    sortBy: "startDate",
+    order: "desc",
+    page: 1,
+    limit: 100,
+  });
+
+  const { budgetAlertCount, hasExceededBudget } = useMemo(() => {
+    const list = budgetsQuery.data?.data || [];
+    let count = 0;
+    let exceeded = false;
+    for (const b of list) {
+      if (!b.isArchived) {
+        const usagePct = parseFloat(b.usage?.usagePercentage || "0");
+        const isExceeded = b.usage?.status === "EXCEEDED" || usagePct >= 100;
+        const isNearLimit = b.usage?.status === "NEAR_LIMIT" || (usagePct >= 80 && !isExceeded);
+        if (isExceeded) {
+          count += 1;
+          exceeded = true;
+        } else if (isNearLimit) {
+          count += 1;
+        }
+      }
+    }
+    return { budgetAlertCount: count, hasExceededBudget: exceeded };
+  }, [budgetsQuery.data?.data]);
+
+  // Recurring transactions alert count: schedules due soon / today + new discovered subscriptions
+  const recurringQuery = useRecurringTransactions({
+    isActive: true,
+    page: 1,
+    limit: 100,
+  });
+  const discoveryQuery = useDiscoveredSubscriptions();
+
+  const { recurringAlertCount, hasDueTodayOrOverdue } = useMemo(() => {
+    const schedules = recurringQuery.data?.data || [];
+    let count = 0;
+    let urgent = false;
+
+    for (const s of schedules) {
+      if (s.isActive && s.nextRunAt) {
+        const alertUntil = addCalendarDays(today, s.remindDaysBefore ?? 2);
+        if (s.nextRunAt <= alertUntil) {
+          count += 1;
+          if (s.nextRunAt <= today) {
+            urgent = true;
+          }
+        }
+      }
+    }
+
+    const discoveredItems = discoveryQuery.data?.data.items || [];
+    const unlinkedCount = discoveredItems.filter(
+      (item) => !item.isLinkedToSchedule && !schedules.some((s) => s.description?.toLowerCase() === item.merchantName.toLowerCase()),
+    ).length;
+
+    count += unlinkedCount;
+
+    return { recurringAlertCount: count, hasDueTodayOrOverdue: urgent };
+  }, [recurringQuery.data?.data, discoveryQuery.data?.data.items, today]);
+
+  // Unread notifications count
+  const unreadNotificationsQuery = useUnreadNotificationCount();
+  const unreadCount = unreadNotificationsQuery.data?.data.count || 0;
 
   return (
     <Page className="page flex flex-col justify-start overflow-y-auto">
@@ -94,7 +169,6 @@ function HomePage() {
             PERMISSIONS.FORECAST_READ,
             PERMISSIONS.SIMULATION_READ,
             PERMISSIONS.ANOMALY_READ,
-            PERMISSIONS.SUBSCRIPTION_READ,
           ]}
           mode="any"
         >
@@ -102,25 +176,20 @@ function HomePage() {
             <span className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
               {t("home.advancedFeatures")}
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <PermissionGate permission={PERMISSIONS.FORECAST_READ}>
-                <Button variant="secondary" onClick={() => navigate("/forecast")} className="text-xs py-2 px-2.5 flex flex-col items-center justify-center gap-1 h-auto">
+                <Button variant="secondary" onClick={() => navigate("/forecast")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
                   <span>{t("home.forecast")}</span>
                 </Button>
               </PermissionGate>
               <PermissionGate permission={PERMISSIONS.SIMULATION_READ}>
-                <Button variant="secondary" onClick={() => navigate("/simulations")} className="text-xs py-2 px-2.5 flex flex-col items-center justify-center gap-1 h-auto">
+                <Button variant="secondary" onClick={() => navigate("/simulations")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
                   <span>{t("home.simulations")}</span>
                 </Button>
               </PermissionGate>
               <PermissionGate permission={PERMISSIONS.ANOMALY_READ}>
-                <Button variant="secondary" onClick={() => navigate("/anomalies")} className="text-xs py-2 px-2.5 flex flex-col items-center justify-center gap-1 h-auto">
+                <Button variant="secondary" onClick={() => navigate("/anomalies")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
                   <span>{t("home.anomalies")}</span>
-                </Button>
-              </PermissionGate>
-              <PermissionGate permission={PERMISSIONS.SUBSCRIPTION_READ}>
-                <Button variant="secondary" onClick={() => navigate("/subscriptions")} className="text-xs py-2 px-2.5 flex flex-col items-center justify-center gap-1 h-auto">
-                  <span>{t("home.subscriptions")}</span>
                 </Button>
               </PermissionGate>
             </div>
@@ -149,8 +218,24 @@ function HomePage() {
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.RECURRING_TRANSACTION_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/recurring-transactions")} className="gap-2">
-                {t("home.recurringTransactions")}
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => navigate("/recurring-transactions")}
+                className="relative gap-2"
+              >
+                <span>{t("home.recurringTransactions")}</span>
+                {recurringAlertCount > 0 && (
+                  <span
+                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised ${
+                      hasDueTodayOrOverdue
+                        ? "bg-clay-expense text-white animate-pulse"
+                        : "bg-clay-warning text-clay-text"
+                    }`}
+                  >
+                    {recurringAlertCount > 99 ? "99+" : recurringAlertCount}
+                  </span>
+                )}
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.TRANSFER_READ}>
@@ -159,8 +244,24 @@ function HomePage() {
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.BUDGET_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/budgets")}>
-                {t("home.budgets")}
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => navigate("/budgets")}
+                className="relative gap-2"
+              >
+                <span>{t("home.budgets")}</span>
+                {budgetAlertCount > 0 && (
+                  <span
+                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised ${
+                      hasExceededBudget
+                        ? "bg-clay-expense text-white animate-pulse"
+                        : "bg-clay-warning text-clay-text"
+                    }`}
+                  >
+                    {budgetAlertCount > 99 ? "99+" : budgetAlertCount}
+                  </span>
+                )}
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ}>
@@ -174,8 +275,18 @@ function HomePage() {
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.NOTIFICATION_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/notifications")}>
-                {t("home.notifications")}
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => navigate("/notifications")}
+                className="relative gap-2"
+              >
+                <span>{t("home.notifications")}</span>
+                {unreadCount > 0 && (
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-clay-primary px-1.5 font-nunito text-xs font-extrabold text-clay-on-primary shadow-clay-raised">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </Button>
             </PermissionGate>
             <Button variant="secondary" fullWidth onClick={() => navigate("/profile")}>
