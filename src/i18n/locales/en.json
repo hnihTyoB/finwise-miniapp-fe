@@ -2188,5 +2188,28 @@
     },
     "accessDenied": "Access Denied",
     "accessDeniedDesc": "You do not have the required permissions to access or perform actions on this resource. Please contact your administrator."
+  },
+  "currency": {
+    "converterTitle": "Currency Converter",
+    "converterSubtitle": "Quickly convert popular currencies",
+    "from": "From",
+    "to": "To",
+    "exchangeRate": "Exchange Rate",
+    "customRate": "Edit Rate",
+    "apply": "Apply",
+    "swap": "Swap",
+    "liveRates": "Market Rates",
+    "custom": "Custom",
+    "vnd": "Vietnamese Dong",
+    "usd": "US Dollar",
+    "eur": "Euro",
+    "jpy": "Japanese Yen",
+    "krw": "Korean Won",
+    "cny": "Chinese Yuan",
+    "gbp": "British Pound",
+    "thb": "Thai Baht",
+    "sgd": "Singapore Dollar",
+    "aud": "Australian Dollar",
+    "cad": "Canadian Dollar"
   }
 }

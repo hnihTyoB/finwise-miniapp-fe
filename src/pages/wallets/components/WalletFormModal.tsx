@@ -296,6 +296,7 @@ export const WalletFormModal: React.FC<WalletFormModalProps> = ({
       isOpen={isCalculatorOpen}
       onClose={() => setIsCalculatorOpen(false)}
       initialAmount={watch("balance")}
+      defaultCurrency={currentCurrency}
       onApply={(calculatedAmount) => {
         setValue("balance", calculatedAmount, {
           shouldValidate: true,

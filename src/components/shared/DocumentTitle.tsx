@@ -51,25 +51,98 @@ export const DocumentTitle: React.FC = () => {
   const { t } = useI18n();
 
   useEffect(() => {
-    // Dynamically set / update favicon to guarantee browser tab displays FinWise logo
-    const iconRels = ["icon", "shortcut icon", "apple-touch-icon"];
-    iconRels.forEach((rel) => {
-      let link: HTMLLinkElement | null = document.querySelector(`link[rel='${rel}']`);
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = rel;
-        document.head.appendChild(link);
+    // Resolve absolute URL for FinWise logo
+    const fullLogoUrl = new URL(finwiseLogo, window.location.href).href;
+
+    const updateFaviconInDoc = (doc: Document) => {
+      try {
+        const iconRels = ["icon", "shortcut icon", "apple-touch-icon"];
+        iconRels.forEach((rel) => {
+          let link: HTMLLinkElement | null = doc.querySelector(`link[rel='${rel}']`);
+          if (!link) {
+            link = doc.createElement("link");
+            link.rel = rel;
+            doc.head.appendChild(link);
+          }
+          if (rel !== "apple-touch-icon") {
+            link.type = "image/png";
+          }
+          link.href = fullLogoUrl;
+        });
+      } catch {
+        // Fallback for security restrictions
       }
-      if (rel !== "apple-touch-icon") {
-        link.type = "image/png";
+    };
+
+    // 1. Update current frame document
+    updateFaviconInDoc(document);
+
+    // 2. If running inside Zalo Mini App Simulator (parent iframe), sync to parent window
+    if (window.parent && window.parent !== window) {
+      try {
+        // Direct update if same origin
+        if (window.parent.document) {
+          updateFaviconInDoc(window.parent.document);
+        }
+      } catch {
+        // Different origin: send custom message to ZMP simulator
+        try {
+          window.parent.postMessage(
+            {
+              type: "custom",
+              data: `
+                try {
+                  const iconRels = ["icon", "shortcut icon", "apple-touch-icon"];
+                  iconRels.forEach(function(rel) {
+                    var link = document.querySelector("link[rel='" + rel + "']");
+                    if (!link) {
+                      link = document.createElement("link");
+                      link.rel = rel;
+                      document.head.appendChild(link);
+                    }
+                    if (rel !== "apple-touch-icon") {
+                      link.type = "image/png";
+                    }
+                    link.href = "${fullLogoUrl}";
+                  });
+                } catch (e) {}
+              `,
+            },
+            "*"
+          );
+        } catch {
+          // Ignore
+        }
       }
-      link.href = finwiseLogo;
-    });
+    }
   }, []);
 
   useEffect(() => {
     const key = PAGE_TITLES.find((page) => page.matches(pathname))?.key;
-    document.title = `${key ? t(key) : t("document.default")} | ${APP_NAME}`;
+    const fullTitle = `${key ? t(key) : t("document.default")} | ${APP_NAME}`;
+    document.title = fullTitle;
+
+    // If running in ZMP simulator iframe, sync the document title to the parent simulator
+    if (window.parent && window.parent !== window) {
+      try {
+        if (window.parent.document) {
+          window.parent.document.title = fullTitle;
+        }
+      } catch {
+        // Different origin: use simulator config-title message
+        try {
+          window.parent.postMessage(
+            {
+              type: "config-title",
+              data: fullTitle,
+            },
+            "*"
+          );
+        } catch {
+          // Ignore
+        }
+      }
+    }
   }, [pathname, t]);
 
   return null;

@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { CalculatorIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
+import { CalculatorIcon, CheckIcon, CloseIcon, ExchangeIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/i18n";
+import {
+  POPULAR_CURRENCIES,
+  convertCurrency,
+  getExchangeRate,
+  getCachedRates,
+  fetchLatestRates,
+} from "@/services/currency.service";
+import { ExchangeRateMap } from "@/types/currency";
 
 export interface CalculatorButtonProps {
   onClick: () => void;
@@ -44,6 +52,7 @@ export interface CalculatorModalProps {
   onApply: (amount: string) => void;
   initialAmount?: string;
   title?: string;
+  defaultCurrency?: string;
 }
 
 type Operator = "+" | "-" | "*" | "/";
@@ -86,6 +95,19 @@ function formatDisplayValue(raw: string, locale: string): string {
   return decPart !== undefined ? `${formattedInt}${decimal}${decPart}` : formattedInt;
 }
 
+function formatRateDisplay(rate: number, locale: string): string {
+  if (!rate || isNaN(rate)) return "1";
+  const { group, decimal } = getNumberSeparators(locale);
+  if (rate >= 1) {
+    const rounded = Math.round(rate * 100) / 100;
+    const parts = String(rounded).split(".");
+    const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, group);
+    return parts[1] !== undefined ? `${intPart}${decimal}${parts[1]}` : intPart;
+  }
+  // Rate < 1, display up to 4 significant decimal places
+  return String(Number(rate.toFixed(4))).replace(".", decimal);
+}
+
 function opSymbol(op: Operator): string {
   switch (op) {
     case "+":
@@ -105,6 +127,7 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
   onApply,
   initialAmount = "",
   title,
+  defaultCurrency = "VND",
 }) => {
   const { t, intlLocale } = useI18n();
 
@@ -114,6 +137,18 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
   const [operator, setOperator] = useState<Operator | null>(null);
   const [waitingForOperand, setWaitingForOperand] = useState<boolean>(false);
   const [isCalculated, setIsCalculated] = useState<boolean>(false);
+
+  // Currency Converter states
+  const [rates, setRates] = useState<ExchangeRateMap>(() => getCachedRates());
+  const [isConverterOpen, setIsConverterOpen] = useState<boolean>(false);
+  const normalizedDefault = (defaultCurrency || "VND").toUpperCase();
+  const [toCurrency, setToCurrency] = useState<string>(normalizedDefault);
+  const [fromCurrency, setFromCurrency] = useState<string>(
+    normalizedDefault === "USD" ? "VND" : "USD"
+  );
+  const [customRate, setCustomRate] = useState<number | undefined>(undefined);
+  const [isEditingRate, setIsEditingRate] = useState<boolean>(false);
+  const [customRateInput, setCustomRateInput] = useState<string>("");
 
   // Initialize or reset when modal opens
   useEffect(() => {
@@ -125,10 +160,55 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
       setOperator(null);
       setWaitingForOperand(false);
       setIsCalculated(false);
+
+      // Reset converter state on open
+      const def = (defaultCurrency || "VND").toUpperCase();
+      setToCurrency(def);
+      setFromCurrency(def === "USD" ? "VND" : "USD");
+      setCustomRate(undefined);
+      setIsEditingRate(false);
+
+      // Refresh rates in background
+      fetchLatestRates().then((latest) => {
+        if (latest) setRates(latest);
+      });
     }
-  }, [isOpen, initialAmount]);
+  }, [isOpen, initialAmount, defaultCurrency]);
 
   if (!isOpen) return null;
+
+  const currentRate = getExchangeRate(fromCurrency, toCurrency, rates, customRate);
+  const currentNum = parseFloat(display) || 0;
+  const conversionResult = convertCurrency({
+    amount: currentNum,
+    from: fromCurrency,
+    to: toCurrency,
+    customRate,
+  });
+
+  const handleApplyConversion = () => {
+    const convertedStr = String(conversionResult.toAmount);
+    setDisplay(convertedStr);
+    setExpression(`${formatDisplayValue(display, intlLocale)} ${fromCurrency} ➔ ${toCurrency}`);
+    setIsCalculated(true);
+  };
+
+  const handleSwapCurrencies = () => {
+    setFromCurrency(toCurrency);
+    setToCurrency(fromCurrency);
+    setCustomRate(undefined);
+    setIsEditingRate(false);
+  };
+
+  const handleSaveCustomRate = () => {
+    const parsed = parseFloat(customRateInput);
+    if (parsed > 0) {
+      setCustomRate(parsed);
+    } else {
+      setCustomRate(undefined);
+    }
+    setIsEditingRate(false);
+  };
 
   const calculateResult = (prev: number, current: number, op: Operator): number => {
     let res = 0;
@@ -303,7 +383,7 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1050] flex items-end justify-center p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-clay-overlay/60 backdrop-blur-[6px] transition-opacity"
@@ -311,7 +391,7 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
       />
 
       {/* Calculator Container */}
-      <div className="relative w-full max-w-xs bg-clay-surface rounded-t-clay-lg sm:rounded-clay-lg shadow-clay-modal border-t border-x sm:border border-clay-highlight/60 p-5 flex flex-col gap-3.5 select-none animate-modal-content-in">
+      <div className="relative w-full max-w-[340px] sm:max-w-sm my-auto bg-clay-surface rounded-clay-lg shadow-clay-modal border border-clay-highlight/60 p-4 sm:p-5 flex flex-col gap-3 select-none animate-modal-content-in">
         {/* Header */}
         <div className="flex items-center justify-between pb-1 border-b border-clay-text-muted/10">
           <div className="flex items-center gap-2">
@@ -320,20 +400,170 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({
               {title || t("transaction.calculatorTitle") || "Máy tính giao dịch"}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("accessibility.closeModal") || "Đóng"}
-            className="w-7 h-7 rounded-full flex items-center justify-center bg-clay-bg text-clay-text-muted hover:text-clay-text shadow-clay-pressed active:translate-y-[1px] transition-all duration-150"
-          >
-            <CloseIcon size={16} />
-          </button>
+
+          <div className="flex items-center gap-1.5">
+            {/* Currency Converter Toggle Button */}
+            <button
+              id="btn-toggle-converter"
+              type="button"
+              onClick={() => setIsConverterOpen((prev) => !prev)}
+              title={t("currency.converterTitle") || "Chuyển đổi ngoại tệ"}
+              aria-label={t("currency.converterTitle") || "Chuyển đổi ngoại tệ"}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out ${
+                isConverterOpen
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-pressed scale-95"
+                  : "bg-clay-bg text-clay-primary border border-clay-highlight/50 shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed hover:scale-105 active:scale-95"
+              }`}
+            >
+              <ExchangeIcon size={18} />
+            </button>
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("accessibility.closeModal") || "Đóng"}
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-clay-bg text-clay-text-muted hover:text-clay-text shadow-clay-pressed active:translate-y-[1px] transition-all duration-150"
+            >
+              <CloseIcon size={16} />
+            </button>
+          </div>
         </div>
+
+        {/* Currency Converter Section (Expandable) */}
+        {isConverterOpen && (
+          <div className="bg-clay-bg rounded-clay-sm p-3 shadow-clay-pressed border border-clay-highlight/30 flex flex-col gap-2 text-xs font-nunito animate-modal-content-in">
+            {/* Currencies Selector Row */}
+            <div className="flex items-center justify-between gap-2">
+              {/* From Currency */}
+              <div className="flex-1 flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-clay-text-muted">{t("currency.from") || "Từ"}</span>
+                <select
+                  value={fromCurrency}
+                  onChange={(e) => {
+                    setFromCurrency(e.target.value);
+                    setCustomRate(undefined);
+                    setIsEditingRate(false);
+                  }}
+                  className="w-full bg-clay-surface text-clay-text font-baloo font-bold text-xs rounded-clay-sm border border-clay-highlight/60 shadow-clay-raised px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-clay-primary/50 cursor-pointer"
+                >
+                  {POPULAR_CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} ({c.symbol})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Swap Button */}
+              <button
+                type="button"
+                onClick={handleSwapCurrencies}
+                title={t("currency.swap") || "Đảo chiều"}
+                className="mt-4 w-7 h-7 rounded-full flex items-center justify-center bg-clay-surface text-clay-primary border border-clay-highlight/50 shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed hover:scale-105 active:scale-95 transition-all duration-150 shrink-0"
+              >
+                <ExchangeIcon size={14} />
+              </button>
+
+              {/* To Currency */}
+              <div className="flex-1 flex flex-col gap-1 min-w-0">
+                <span className="text-[11px] font-semibold text-clay-text-muted">{t("currency.to") || "Sang"}</span>
+                <select
+                  value={toCurrency}
+                  onChange={(e) => {
+                    setToCurrency(e.target.value);
+                    setCustomRate(undefined);
+                    setIsEditingRate(false);
+                  }}
+                  className="w-full bg-clay-surface text-clay-text font-baloo font-bold text-xs rounded-clay-sm border border-clay-highlight/60 shadow-clay-raised px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-clay-primary/50 cursor-pointer"
+                >
+                  {POPULAR_CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} ({c.symbol})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Exchange Rate & Edit Rate Row */}
+            <div className="flex items-center justify-between pt-1 border-t border-clay-text-muted/10">
+              <div className="flex items-center gap-1.5 text-[11px] text-clay-text-muted">
+                <span>{t("currency.exchangeRate") || "Tỷ giá"}:</span>
+                {isEditingRate ? (
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={customRateInput}
+                      onChange={(e) => setCustomRateInput(e.target.value)}
+                      placeholder={String(currentRate)}
+                      className="w-20 bg-clay-surface text-clay-text font-baloo font-semibold text-xs rounded px-1.5 py-0.5 border border-clay-highlight shadow-clay-pressed focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveCustomRate}
+                      className="text-[10px] text-clay-primary font-bold hover:underline"
+                    >
+                      {t("common.save") || "Lưu"}
+                    </button>
+                  </div>
+                ) : (
+                  <span className="font-baloo font-bold text-clay-text text-xs">
+                    1 {fromCurrency} = {formatRateDisplay(currentRate, intlLocale)} {toCurrency}
+                    {customRate !== undefined && (
+                      <span className="ml-1 text-[10px] text-clay-expense font-normal">
+                        ({t("currency.custom") || "Tùy biến"})
+                      </span>
+                    )}
+                  </span>
+                )}
+              </div>
+
+              {!isEditingRate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomRateInput(String(currentRate));
+                    setIsEditingRate(true);
+                  }}
+                  className="text-[11px] text-clay-primary hover:text-clay-primary-dark font-medium underline transition-colors"
+                >
+                  {t("currency.customRate") || "Sửa tỷ giá"}
+                </button>
+              )}
+            </div>
+
+            {/* Live Conversion Preview & Apply Button */}
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-clay-text-muted/10 bg-clay-surface/70 rounded-clay-sm p-2 border border-clay-highlight/40">
+              <div className="flex flex-col min-w-0">
+                <span className="text-[10px] text-clay-text-muted">
+                  {formatDisplayValue(display, intlLocale)} {fromCurrency} ≈
+                </span>
+                <span className="font-baloo font-bold text-sm text-clay-income truncate">
+                  {formatDisplayValue(String(conversionResult.toAmount), intlLocale)} {toCurrency}
+                </span>
+              </div>
+              <button
+                id="btn-apply-converted-currency"
+                type="button"
+                onClick={handleApplyConversion}
+                className="px-2.5 py-1.5 rounded-clay-sm bg-clay-primary text-clay-on-primary font-baloo font-bold text-xs shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed active:scale-95 transition-all duration-150 shrink-0"
+              >
+                {t("currency.apply") || "Áp dụng"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Display Screen */}
         <div className="bg-clay-bg rounded-clay-sm p-3 shadow-clay-pressed border border-clay-highlight/30 flex flex-col justify-center min-h-[68px] text-right">
-          <div className="text-xs font-nunito font-semibold text-clay-text-muted/80 tracking-wide h-4 truncate">
-            {expression || "\u00A0"}
+          <div className="flex items-center justify-between text-xs font-nunito font-semibold text-clay-text-muted/80 tracking-wide h-4">
+            <span className="text-[10px] font-baloo font-bold text-clay-primary/90 bg-clay-surface/80 px-1.5 py-0.5 rounded border border-clay-highlight/50 shrink-0">
+              {isConverterOpen ? fromCurrency : (toCurrency || "VND")}
+            </span>
+            <span className="truncate ml-2">{expression || "\u00A0"}</span>
           </div>
           <div className="text-2xl font-baloo font-bold text-clay-text tracking-tight mt-0.5 truncate">
             {formatDisplayValue(display, intlLocale)}

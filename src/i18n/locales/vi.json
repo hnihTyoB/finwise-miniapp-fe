@@ -2289,5 +2289,28 @@
     },
     "accessDenied": "Không có quyền truy cập",
     "accessDeniedDesc": "Bạn không có quyền hạn để truy cập hoặc thực hiện thao tác này. Vui lòng liên hệ Quản trị viên để được cấp quyền."
+  },
+  "currency": {
+    "converterTitle": "Chuyển đổi ngoại tệ",
+    "converterSubtitle": "Quy đổi nhanh các loại tiền tệ",
+    "from": "Từ",
+    "to": "Sang",
+    "exchangeRate": "Tỷ giá",
+    "customRate": "Sửa tỷ giá",
+    "apply": "Áp dụng",
+    "swap": "Đảo chiều",
+    "liveRates": "Tỷ giá thị trường",
+    "custom": "Tùy biến",
+    "vnd": "Việt Nam Đồng",
+    "usd": "Đô la Mỹ",
+    "eur": "Euro",
+    "jpy": "Yên Nhật",
+    "krw": "Won Hàn Quốc",
+    "cny": "Nhân dân tệ",
+    "gbp": "Bảng Anh",
+    "thb": "Baht Thái",
+    "sgd": "Đô la Singapore",
+    "aud": "Đô la Úc",
+    "cad": "Đô la Canada"
   }
 }
