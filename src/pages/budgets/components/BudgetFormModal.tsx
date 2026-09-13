@@ -16,7 +16,7 @@ import { getCategoryDisplayName } from "@/lib/category-format";
 import { Budget, BudgetPeriod, BudgetType, CreateBudgetInput } from "@/types/budget";
 import { CategoryTreeNode } from "@/types/category";
 import { instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
-import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
+import { formatAmountInput, parseAmountInput, normalizeAmountInput } from "@/lib/money-input";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -84,19 +84,22 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
   const { intlLocale, t } = useI18n();
   const categoriesQuery = useCategoryTree({ type: "EXPENSE", source: "ALL", includeArchived: false });
   const schema = useMemo(() => createSchema(t), [t]);
-  const defaultValues = useMemo<BudgetFormValues>(() => ({
-    name: budget?.name || "",
-    amount: budget?.amount || "",
-    currency: budget?.currency || "VND",
-    type: budget?.type || "CATEGORY",
-    period: budget?.period || "MONTHLY",
-    categoryId: budget?.categoryId || "",
-    startDate: localDate(budget?.startDate),
-    endDate: budget?.period === "CUSTOM" ? localDate(budget.endDate) : "",
-    alertThreshold: Number(budget?.alertThreshold || 80),
-    isRecurring: budget ? Boolean(budget.isRecurring) : true,
-    rolloverMode: budget?.rolloverMode || "RESET",
-  }), [budget]);
+  const defaultValues = useMemo<BudgetFormValues>(() => {
+    const currency = budget?.currency || "VND";
+    return {
+      name: budget?.name || "",
+      amount: normalizeAmountInput(budget?.amount, currency),
+      currency,
+      type: budget?.type || "CATEGORY",
+      period: budget?.period || "MONTHLY",
+      categoryId: budget?.categoryId || "",
+      startDate: localDate(budget?.startDate),
+      endDate: budget?.period === "CUSTOM" ? localDate(budget.endDate) : "",
+      alertThreshold: Number(budget?.alertThreshold || 80),
+      isRecurring: budget ? Boolean(budget.isRecurring) : true,
+      rolloverMode: budget?.rolloverMode || "RESET",
+    };
+  }, [budget]);
 
   const {
     control,
@@ -107,6 +110,21 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
     watch,
     formState: { errors },
   } = useForm<BudgetFormValues>({ resolver: zodResolver(schema), defaultValues });
+
+  const watchedCurrency = watch("currency") || "VND";
+  const isVnd = watchedCurrency.trim().toUpperCase() === "VND";
+
+  useEffect(() => {
+    if (isVnd) {
+      const current = watch("amount");
+      if (current && current.includes(".")) {
+        const normalized = normalizeAmountInput(current, "VND");
+        if (normalized !== current) {
+          setValue("amount", normalized, { shouldValidate: true, shouldDirty: true });
+        }
+      }
+    }
+  }, [isVnd, setValue, watch]);
 
   useEffect(() => {
     if (isOpen) reset(defaultValues);
@@ -196,11 +214,11 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
               render={({ field }) => (
                 <Input
                   label={t("budget.form.amount")}
-                  inputMode="decimal"
+                  inputMode={isVnd ? "numeric" : "decimal"}
                   placeholder={t("budget.form.amountPlaceholder")}
-                  value={formatAmountInput(field.value, intlLocale)}
+                  value={formatAmountInput(field.value, intlLocale, watchedCurrency)}
                   onBlur={field.onBlur}
-                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale, watchedCurrency))}
                   error={errors.amount?.message}
                 />
               )}

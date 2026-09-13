@@ -19,6 +19,8 @@ import {
   RecurringTransactionSchedule,
 } from "@/types/recurring-transaction";
 
+import { formatAmountInput, parseAmountInput, normalizeAmountInput } from "@/lib/money-input";
+
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
 function schema(t: TranslationFunction) {
@@ -67,38 +69,14 @@ function flatten(nodes: CategoryTreeNode[], depth = 0): FlatCategory[] {
   ]);
 }
 
-function numberSeparators(locale: string) {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  return {
-    group: parts.find((part) => part.type === "group")?.value || ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
-  };
-}
-
-function formatAmount(value: string, locale: string) {
-  if (!value) return "";
-  const [integer, fraction] = value.split(".");
-  const { group, decimal } = numberSeparators(locale);
-  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, group);
-  return fraction === undefined ? grouped : `${grouped}${decimal}${fraction}`;
-}
-
-function parseAmount(value: string, locale: string) {
-  const { group, decimal } = numberSeparators(locale);
-  const normalized = value.trim().split(group).join("").replace(decimal, ".");
-  const [integer = "", fraction] = normalized.split(".", 2);
-  const integerDigits = integer.replace(/\D/g, "").slice(0, 16).replace(/^0+(?=\d)/, "") || "0";
-  const fractionDigits = fraction?.replace(/\D/g, "").slice(0, 2);
-  return fraction === undefined ? integerDigits : `${integerDigits}.${fractionDigits}`;
-}
-
-function defaults(schedule?: RecurringTransactionSchedule): FormValues {
+function defaults(schedule?: RecurringTransactionSchedule, defaultCurrency = "VND"): FormValues {
   const hasReminder = schedule
     ? (schedule.remindDaysBefore !== undefined && schedule.remindDaysBefore !== null)
     : true;
+  const currency = schedule?.wallet?.currency || defaultCurrency;
   return {
     type: schedule?.type || "EXPENSE",
-    amount: schedule?.amount || "",
+    amount: normalizeAmountInput(schedule?.amount, currency),
     walletId: schedule?.walletId || "",
     categoryId: schedule?.categoryId || "",
     description: schedule?.description || "",
@@ -121,9 +99,10 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
   onSubmit,
 }) => {
   const { t, intlLocale } = useI18n();
-  const formSchema = useMemo(() => schema(t), [t]);
-  const defaultValues = useMemo(() => defaults(schedule), [schedule]);
   const walletsQuery = useWallets({ includeArchived: false, sortBy: "name", order: "asc", page: 1, limit: 100 });
+  const defaultWallet = (walletsQuery.data?.data || []).find((wallet) => wallet.isDefault) || walletsQuery.data?.data?.[0];
+  const formSchema = useMemo(() => schema(t), [t]);
+  const defaultValues = useMemo(() => defaults(schedule, defaultWallet?.currency), [schedule, defaultWallet?.currency]);
   const categoriesQuery = useCategoryTree({ source: "ALL", includeArchived: false });
   const { control, register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -135,10 +114,35 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
   const endDate = watch("endDate");
   const frequency = watch("frequency");
   const enableReminder = watch("enableReminder");
+  const selectedWalletId = watch("walletId");
+  const selectedWallet = (walletsQuery.data?.data || []).find((w) => w.id === selectedWalletId);
+  const selectedCurrency = selectedWallet?.currency || schedule?.wallet?.currency || defaultWallet?.currency || "VND";
+  const isVnd = selectedCurrency.trim().toUpperCase() === "VND";
   const formId = schedule ? `edit-recurring-${schedule.id}` : "create-recurring";
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   useEffect(() => { if (isOpen) reset(defaultValues); }, [defaultValues, isOpen, reset]);
+
+  useEffect(() => {
+    if (isVnd) {
+      const current = watch("amount");
+      if (current && current.includes(".")) {
+        const normalized = normalizeAmountInput(current, "VND");
+        if (normalized !== current) {
+          setValue("amount", normalized, { shouldValidate: true, shouldDirty: true });
+        }
+      }
+    }
+  }, [isVnd, setValue, watch]);
+
+  useEffect(() => {
+    if (frequency === "DAILY") {
+      const currentDays = watch("remindDaysBefore");
+      if (currentDays !== null && currentDays !== undefined && currentDays > 0) {
+        setValue("remindDaysBefore", 0, { shouldValidate: true });
+      }
+    }
+  }, [frequency, setValue, watch]);
 
   useEffect(() => {
     if (schedule || watch("walletId")) return;
@@ -243,13 +247,13 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
                 <Input
                   {...field}
                   label={t("recurringTransactions.form.amount")}
-                  inputMode="decimal"
+                  inputMode={isVnd ? "numeric" : "decimal"}
                   placeholder={t("transaction.amountPlaceholder")}
                   error={errors.amount?.message}
                   disabled={isSubmitting}
                   className="tabular-nums font-semibold"
-                  value={formatAmount(field.value, intlLocale)}
-                  onChange={(event) => field.onChange(parseAmount(event.target.value, intlLocale))}
+                  value={formatAmountInput(field.value, intlLocale, selectedCurrency)}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale, selectedCurrency))}
                 />
               )}
             />
@@ -316,8 +320,10 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
       isOpen={isCalculatorOpen}
       onClose={() => setIsCalculatorOpen(false)}
       initialAmount={watch("amount")}
+      defaultCurrency={selectedCurrency}
       onApply={(calculatedAmount) => {
-        setValue("amount", calculatedAmount, {
+        const finalAmount = isVnd ? normalizeAmountInput(calculatedAmount, "VND") : calculatedAmount;
+        setValue("amount", finalAmount, {
           shouldValidate: true,
           shouldDirty: true,
         });

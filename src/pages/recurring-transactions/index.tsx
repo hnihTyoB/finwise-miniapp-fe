@@ -19,6 +19,7 @@ import { useWallets } from "@/hooks/use-wallets";
 import { useI18n } from "@/i18n";
 import { formatBusinessDate } from "@/lib/business-time";
 import { getCategoryDisplayName } from "@/lib/category-format";
+import { normalizeAmountInput } from "@/lib/money-input";
 import {
   RecurringTransactionInput,
   RecurringTransactionSchedule,
@@ -87,12 +88,15 @@ const RecurringTransactionsPage: React.FC = () => {
       openSnackbar({ type: "error", text: t("recurringTransactions.subscription.walletRequired") });
       return;
     }
+    const targetWallet = (walletsQuery.data?.data || []).find((w) => w.id === candidateWalletId);
+    const targetCurrency = targetWallet?.currency || recurringCandidate.currency || "VND";
+    const amountToSend = normalizeAmountInput(recurringCandidate.latestAmount, targetCurrency);
     try {
       await recurringConvertMutation.mutateAsync({
         merchantName: recurringCandidate.merchantName,
         walletId: candidateWalletId,
         categoryId: recurringCandidate.categoryId,
-        amount: recurringCandidate.latestAmount,
+        amount: amountToSend,
         frequency: recurringCandidate.frequency,
         nextExpectedAt: recurringCandidate.nextExpectedAt,
       });
@@ -169,7 +173,7 @@ const RecurringTransactionsPage: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <p className="font-baloo font-bold text-sm text-clay-primary">
-                          {formatCurrency(amount, candidate.currency)}
+                          {formatCurrency(amount, candidate.currency || "VND")}
                         </p>
                         <span className="text-[10px] text-clay-text-muted block font-medium">
                           {t("recurringTransactions.subscription.discoveredConfidence")}: {(candidate.confidenceScore * 100).toFixed(0)}%
@@ -247,17 +251,21 @@ const RecurringTransactionsPage: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-baloo text-base font-bold text-clay-text">{schedule.description || getCategoryDisplayName(schedule.category, t)}</h3>
                         <Badge type={schedule.isActive ? "income" : "info"}>{schedule.isActive ? t("recurringTransactions.active") : t("recurringTransactions.paused")}</Badge>
-                        {schedule.remindDaysBefore !== null && schedule.remindDaysBefore !== undefined && (
+                        {schedule.remindDaysBefore !== null && schedule.remindDaysBefore !== undefined ? (
                           <Badge type="warning" className="text-[10px] px-2 py-0.5 font-semibold">
                             🔔 {schedule.remindDaysBefore === 0
                               ? t("recurringTransactions.reminderBadgeSameDay")
                               : t("recurringTransactions.reminderBadge", { days: schedule.remindDaysBefore })}
                           </Badge>
+                        ) : (
+                          <Badge type="info" className="text-[10px] px-2 py-0.5 font-medium opacity-75">
+                            🔕 {t("recurringTransactions.reminderOff")}
+                          </Badge>
                         )}
                       </div>
                       <p className="mt-1 text-xs text-clay-text-muted">{schedule.wallet.name} • {getCategoryDisplayName(schedule.category, t)}</p>
                     </div>
-                    <p className={`font-baloo text-base font-bold ${schedule.type === "INCOME" ? "text-clay-income" : "text-clay-expense"}`}>{formatCurrency(Number(schedule.amount), schedule.wallet.currency)}</p>
+                    <p className={`font-baloo text-base font-bold ${schedule.type === "INCOME" ? "text-clay-income" : "text-clay-expense"}`}>{formatCurrency(Number(schedule.amount), schedule.wallet?.currency || "VND")}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2 rounded-clay-sm bg-clay-bg p-3 text-xs shadow-clay-pressed">
                     <div><span className="block text-clay-text-muted">{t("recurringTransactions.cycle")}</span><b className="text-clay-text">{t(`recurringTransactions.frequency.${schedule.frequency}`)} × {schedule.repeatInterval}</b></div>

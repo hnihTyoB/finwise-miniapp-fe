@@ -30,13 +30,20 @@ export const RecurringTransactionDetailsModal: React.FC<Props> = ({ schedule, on
               <span className="text-clay-text-muted">{t("recurringTransactions.cycle")}:</span>
               <span className="font-bold text-clay-text">{t(`recurringTransactions.frequency.${schedule.frequency}`)} × {schedule.repeatInterval}</span>
             </div>
-            {schedule.remindDaysBefore !== null && schedule.remindDaysBefore !== undefined && (
+            {schedule.remindDaysBefore !== null && schedule.remindDaysBefore !== undefined ? (
               <div className="flex justify-between items-center">
                 <span className="text-clay-text-muted flex items-center gap-1">🔔 {t("recurringTransactions.reminder")}:</span>
                 <span className="font-bold text-clay-primary">
                   {schedule.remindDaysBefore === 0
                     ? t("recurringTransactions.reminderBadgeSameDay")
                     : t("recurringTransactions.reminderBadge", { days: schedule.remindDaysBefore })}
+                </span>
+              </div>
+            ) : (
+              <div className="flex justify-between items-center">
+                <span className="text-clay-text-muted flex items-center gap-1">🔕 {t("recurringTransactions.reminder")}:</span>
+                <span className="font-medium text-clay-text-muted">
+                  {t("recurringTransactions.reminderOff")}
                 </span>
               </div>
             )}

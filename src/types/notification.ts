@@ -51,6 +51,8 @@ export interface NotificationQuery {
 
 export interface NotificationSetting {
   channels: NotificationChannel[];
+  /** chat_id của Zalo Bot. null nếu chưa liên kết. */
+  zaloBotChatId: string | null;
   budgetAlertsEnabled: boolean;
   savingGoalAlertsEnabled: boolean;
   reminderAlertsEnabled: boolean;

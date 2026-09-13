@@ -15,8 +15,12 @@ const channelOptions: NotificationChannel[] = ["IN_APP", "EMAIL", "ZALO", "PUSH"
 export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ setting, isSaving, onSave }) => {
   const { t } = useI18n();
   const [draft, setDraft] = useState(setting);
+  const [chatIdInput, setChatIdInput] = useState(setting.zaloBotChatId ?? "");
 
-  useEffect(() => setDraft(setting), [setting]);
+  useEffect(() => {
+    setDraft(setting);
+    setChatIdInput(setting.zaloBotChatId ?? "");
+  }, [setting]);
 
   const toggleChannel = (channel: NotificationChannel) => {
     setDraft((current) => {
@@ -26,7 +30,18 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
     });
   };
 
-  const toggles: Array<{ key: keyof Omit<NotificationSetting, "channels">; title: string; hint: string }> = [
+  const handleSave = () => {
+    onSave({
+      ...draft,
+      // Chỉ gửi zaloBotChatId khi kênh ZALO được bật
+      zaloBotChatId: draft.channels.includes("ZALO") ? (chatIdInput.trim() || null) : draft.zaloBotChatId,
+    });
+  };
+
+  const isZaloEnabled = draft.channels.includes("ZALO");
+  const isZaloLinked = !!draft.zaloBotChatId;
+
+  const toggles: Array<{ key: keyof Omit<NotificationSetting, "channels" | "zaloBotChatId">; title: string; hint: string }> = [
     { key: "budgetAlertsEnabled", title: t("notification.settings.budget"), hint: t("notification.settings.budgetHint") },
     { key: "savingGoalAlertsEnabled", title: t("notification.settings.savingGoal"), hint: t("notification.settings.savingGoalHint") },
     { key: "reminderAlertsEnabled", title: t("notification.settings.reminder"), hint: t("notification.settings.reminderHint") },
@@ -60,7 +75,52 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
         <p className="clay-caption mt-3">{t("notification.settings.channelRequired")}</p>
       </Card>
 
-      <Button fullWidth disabled={isSaving} onClick={() => onSave(draft)}>{isSaving ? t("common.saving") : t("notification.settings.save")}</Button>
+      {/* Section liên kết Zalo Bot — hiển thị khi kênh ZALO được bật */}
+      {isZaloEnabled && (
+        <Card className="p-5">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl">💬</span>
+            <div className="flex-1">
+              <h2 className="clay-title-h3">{t("notification.zaloBotLink.title")}</h2>
+              {isZaloLinked ? (
+                <p className="clay-caption mt-1 font-semibold text-green-600">{t("notification.zaloBotLink.linked")}</p>
+              ) : (
+                <p className="clay-caption mt-1">{t("notification.zaloBotLink.hint")}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3">
+            <input
+              id="zalo-bot-chat-id"
+              type="text"
+              value={chatIdInput}
+              onChange={(e) => setChatIdInput(e.target.value)}
+              placeholder={t("notification.zaloBotLink.placeholder")}
+              disabled={isSaving}
+              maxLength={100}
+              className="w-full rounded-clay-sm border border-clay-border bg-clay-bg px-3 py-2 font-nunito text-sm text-clay-text shadow-clay-pressed placeholder:text-clay-text/40 focus:border-clay-primary focus:outline-none disabled:opacity-50"
+            />
+            <div className="flex gap-2">
+              {isZaloLinked && (
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => {
+                    setChatIdInput("");
+                    setDraft((prev) => ({ ...prev, zaloBotChatId: null }));
+                  }}
+                  className="rounded-clay-sm border border-red-300 bg-red-50 px-3 py-1.5 font-nunito text-xs font-bold text-red-600 shadow-clay-pressed transition-all duration-200 hover:bg-red-100 disabled:opacity-50"
+                >
+                  {t("notification.zaloBotLink.unlink")}
+                </button>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
+
+      <Button fullWidth disabled={isSaving} onClick={handleSave}>{isSaving ? t("common.saving") : t("notification.settings.save")}</Button>
     </div>
   );
 };
