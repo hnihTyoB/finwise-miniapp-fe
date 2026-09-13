@@ -40,23 +40,25 @@ export function useZaloLogin(): UseZaloLoginReturn {
       }
 
       try {
-        const authResult = await authorize({ scopes: ["scope.userInfo"] });
-        console.log("[ZaloLogin] authorize result:", authResult);
+        await authorize({ scopes: ["scope.userInfo"] });
       } catch (authErr) {
         console.warn("[ZaloLogin] authorize scope.userInfo error or dismissed:", authErr);
       }
 
       try {
-        const infoResult: any = await getUserInfo({ autoRequestPermission: true });
-        console.log("[ZaloLogin] getUserInfo raw result:", infoResult);
-        const userObj = infoResult?.userInfo || infoResult;
+        const rawInfo = (await getUserInfo({ autoRequestPermission: true })) as unknown as {
+          userInfo?: { id?: string; name?: string; avatar?: string };
+          id?: string;
+          name?: string;
+          avatar?: string;
+        };
+        const userObj = rawInfo?.userInfo || rawInfo;
         if (userObj) {
           if (userObj.id) zaloId = userObj.id;
           if (userObj.name) name = userObj.name;
           if (userObj.avatar) avatar = userObj.avatar;
         }
-        console.log("[ZaloLogin] resolved user profile:", { zaloId, name, avatar });
-      } catch (infoErr: any) {
+      } catch (infoErr) {
         console.warn("[ZaloLogin] getUserInfo error:", infoErr);
       }
 

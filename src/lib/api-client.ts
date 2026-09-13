@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth-store";
+import { safeStorage } from "@/lib/storage";
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:7777/api/v1";
 const apiBaseUrl = API_BASE_URL;
@@ -27,7 +28,7 @@ const refreshClient = axios.create({
 // Request interceptor to attach bearer token
 apiClient.interceptors.request.use(
   (config) => {
-    const accessToken = useAuthStore.getState().accessToken || localStorage.getItem("accessToken");
+    const accessToken = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
     if (accessToken && config.headers) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
@@ -39,10 +40,15 @@ apiClient.interceptors.request.use(
 );
 
 // Response interceptor to handle token refresh
-let isRefreshing = false;
-let failedQueue: any[] = [];
+interface QueuedRequest {
+  resolve: (token: string | null) => void;
+  reject: (error: unknown) => void;
+}
 
-const processQueue = (error: any, token: string | null = null) => {
+let isRefreshing = false;
+let failedQueue: QueuedRequest[] = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -65,7 +71,10 @@ apiClient.interceptors.response.use(
       originalRequest.url?.includes('/auth/register') ||
       originalRequest.url?.includes('/auth/refresh') ||
       originalRequest.url?.includes('/auth/forgot-password') ||
-      originalRequest.url?.includes('/auth/reset-password');
+      originalRequest.url?.includes('/auth/reset-password') ||
+      originalRequest.url?.includes('/auth/zalo-login') ||
+      originalRequest.url?.includes('/auth/me') ||
+      originalRequest.url?.includes('/auth/logout');
 
     // Check if the error is 401, not an auth endpoint, and the request hasn't been retried yet
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
@@ -74,12 +83,13 @@ apiClient.interceptors.response.use(
         return new Promise((resolve, reject) => {
           failedQueue.push({
             resolve: (token: string | null) => {
+              originalRequest._retry = true;
               if (token) {
                 originalRequest.headers.Authorization = `Bearer ${token}`;
               }
               resolve(apiClient(originalRequest));
             },
-            reject: (err: any) => {
+            reject: (err: unknown) => {
               reject(err);
             },
           });
@@ -90,7 +100,7 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const storedRefreshToken = useAuthStore.getState().refreshToken || localStorage.getItem("refreshToken");
+        const storedRefreshToken = useAuthStore.getState().refreshToken || safeStorage.getItem("refreshToken");
         // Try refreshing the token (cookies will be sent automatically, body as fallback for mobile webviews)
         const response = await refreshClient.post("/auth/refresh", {
           refreshToken: storedRefreshToken || undefined,
@@ -98,16 +108,17 @@ apiClient.interceptors.response.use(
 
         if (response.data?.success) {
           const newData = response.data?.data;
-          let newAccessToken = null;
+          let newAccessToken: string | null = null;
 
-          if (newData && newData.accessToken) {
-            newAccessToken = newData.accessToken;
+          if (newData && typeof newData.accessToken === "string") {
+            const tokenStr = newData.accessToken;
+            newAccessToken = tokenStr;
             useAuthStore.getState().setAuth(
               useAuthStore.getState().user,
-              newAccessToken,
-              newData.refreshToken
+              tokenStr,
+              newData.refreshToken || ""
             );
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+            originalRequest.headers.Authorization = `Bearer ${tokenStr}`;
           }
 
           processQueue(null, newAccessToken);

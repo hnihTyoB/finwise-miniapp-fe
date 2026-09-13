@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { transferService } from "@/services/transfer.service";
 import { CreateTransferInput, TransferQuery } from "@/types/transfer";
+import { reportKeys } from "@/hooks/use-reports";
 import { transactionKeys } from "@/hooks/use-transactions";
 import { walletKeys } from "@/hooks/use-wallets";
 
@@ -31,6 +32,7 @@ function useTransferMutation<TVariables>(
         queryClient.invalidateQueries({ queryKey: transferKeys.all }),
         queryClient.invalidateQueries({ queryKey: walletKeys.all }),
         queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: reportKeys.all }),
       ]);
     },
   });

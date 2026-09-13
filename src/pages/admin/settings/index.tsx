@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Header, Page, useNavigate } from 'zmp-ui';
+import { Header, Page, useNavigate, useSnackbar } from 'zmp-ui';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { PermissionGate } from '@/components/shared/PermissionGate';
@@ -27,25 +27,21 @@ import {
 import { SettingCategory, SystemSettingItem } from '@/services/admin-settings.service';
 import { useI18n } from '@/i18n';
 import { AdminSkeleton } from '@/pages/admin/components/AdminSkeleton';
+import { businessWallTimeToIso, instantToBusinessDateTimeInput } from '@/lib/business-time';
+import { getErrorMessage } from '@/lib/error-message';
 
 function toDatetimeLocalValue(isoOrDateString?: string | null): string {
   if (!isoOrDateString) return '';
-  const date = new Date(isoOrDateString);
-  if (isNaN(date.getTime())) return '';
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const year = date.getFullYear();
-  const month = pad(date.getMonth() + 1);
-  const day = pad(date.getDate());
-  const hours = pad(date.getHours());
-  const minutes = pad(date.getMinutes());
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+  return instantToBusinessDateTimeInput(isoOrDateString);
 }
 
 function toIsoValue(datetimeLocalString?: string | null): string | null {
   if (!datetimeLocalString || !datetimeLocalString.trim()) return null;
-  const date = new Date(datetimeLocalString);
-  if (isNaN(date.getTime())) return null;
-  return date.toISOString();
+  try {
+    return businessWallTimeToIso(datetimeLocalString.trim());
+  } catch {
+    return null;
+  }
 }
 
 const CATEGORIES: Array<{ key: SettingCategory | 'ALL'; labelKey: string }> = [
@@ -59,6 +55,7 @@ const CATEGORIES: Array<{ key: SettingCategory | 'ALL'; labelKey: string }> = [
 
 export const AdminSettingsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { openSnackbar } = useSnackbar();
   const { t } = useI18n();
   const { hasPermission } = usePermission();
   const canUpdateConfig = hasPermission(PERMISSIONS.SYSTEM_CONFIG_UPDATE);
@@ -151,8 +148,8 @@ export const AdminSettingsPage: React.FC = () => {
         },
       });
       setSelectedSetting(null);
-    } catch (err: any) {
-      setEditError(err?.response?.data?.message || t('admin.settings.modal.error') || 'Cập nhật cấu hình thất bại');
+    } catch (err: unknown) {
+      setEditError(getErrorMessage(err, t('admin.settings.modal.error') || 'Cập nhật cấu hình thất bại'));
     }
   };
 
@@ -165,9 +162,15 @@ export const AdminSettingsPage: React.FC = () => {
         endAt: toIsoValue(maintEndAt),
       });
       setMaintenanceDirty(false);
-      alert(t('admin.settings.maintenance.success') || 'Đã cập nhật cấu hình bảo trì hệ thống thành công');
-    } catch (err: any) {
-      alert(err?.response?.data?.message || t('admin.settings.maintenance.error') || 'Cập nhật chế độ bảo trì thất bại');
+      openSnackbar({
+        type: 'success',
+        text: t('admin.settings.maintenance.success') || 'Đã cập nhật cấu hình bảo trì hệ thống thành công',
+      });
+    } catch (err: unknown) {
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.settings.maintenance.error') || 'Cập nhật chế độ bảo trì thất bại'),
+      });
     }
   };
 

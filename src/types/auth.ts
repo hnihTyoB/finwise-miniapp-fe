@@ -1,3 +1,5 @@
+import { PaginationMeta } from "./wallet";
+
 export interface Permission {
   id: string;
   name: string;
@@ -97,7 +99,23 @@ export interface UpdateAvatarRequest {
   avatarPositionY?: number;
 }
 
-import { PaginationMeta } from "./wallet";
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  fullName?: string;
+  phoneNumber?: string;
+}
+
+export interface UpdatePasswordRequest {
+  oldPassword?: string;
+  currentPassword?: string;
+  newPassword: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+}
 
 export interface SessionQuery {
   page?: number;
@@ -116,10 +134,10 @@ export interface SessionsResponse extends ApiResponse<Session[]> {
   meta: PaginationMeta;
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data: T;
-  errors?: any[] | null;
+  errors?: unknown[] | null;
 }
 

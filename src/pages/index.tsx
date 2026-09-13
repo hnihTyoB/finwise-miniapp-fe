@@ -37,7 +37,7 @@ function HomePage() {
     sortBy: "startDate",
     order: "desc",
     page: 1,
-    limit: 100,
+    limit: 25,
   });
 
   const { budgetAlertCount, hasExceededBudget } = useMemo(() => {
@@ -64,7 +64,7 @@ function HomePage() {
   const recurringQuery = useRecurringTransactions({
     isActive: true,
     page: 1,
-    limit: 100,
+    limit: 25,
   });
   const discoveryQuery = useDiscoveredSubscriptions();
 
@@ -104,7 +104,7 @@ function HomePage() {
       <Header title={t("home.header")} showBackIcon={false} />
       <IconGradients />
 
-      <div className="flex flex-col items-center justify-start gap-5 px-4 pt-2 pb-6">
+      <div className="flex flex-col items-center justify-start gap-4 pt-2 pb-6">
         {/* Logo/Avatar Area */}
         <div className="relative">
           <Avatar
@@ -120,9 +120,9 @@ function HomePage() {
         </div>
 
         {/* Text Area */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-1.5 max-w-sm mx-auto">
           <h1 className="clay-title-h1 text-clay-primary">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
-          <h2 className="clay-title-h3 text-clay-text">{t("home.subtitle")}</h2>
+          <h2 className="clay-title-h3 text-clay-text [text-wrap:balance]">{t("home.subtitle")}</h2>
           <p className="clay-caption max-w-xs mx-auto">
             {t("home.account")} <span className="font-semibold text-clay-primary">{user?.email}</span>
           </p>
@@ -130,7 +130,7 @@ function HomePage() {
       </div>
 
       {/* Navigation CTA */}
-      <div className="px-4 w-full max-w-sm mx-auto flex flex-col gap-3 pb-12">
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-3 pb-12">
         <PermissionGate permission={PERMISSIONS.USER_READ}>
           <button
             type="button"

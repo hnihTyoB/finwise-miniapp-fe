@@ -28,7 +28,7 @@ import { AdminSkeleton } from '@/pages/admin/components/AdminSkeleton';
 const PAGE_SIZE = 10;
 
 const createUserSchema = z.object({
-  email: z.string().email().refine((value) => value.endsWith('@gmail.com')),
+  email: z.string().email(),
   password: z.string().min(8).regex(/[a-z]/).regex(/[A-Z]/).regex(/[0-9]/).regex(/[^a-zA-Z0-9]/),
   roleId: z.string().min(1),
 });
@@ -48,6 +48,10 @@ const AdminUsersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [deferredSearch, roleName, activeFilter]);
 
   const listParams = useMemo(() => ({
     ...(deferredSearch.includes('@')

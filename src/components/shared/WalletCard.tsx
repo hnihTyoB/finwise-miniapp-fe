@@ -31,6 +31,7 @@ export const WalletCard: React.FC<WalletCardProps> = ({
     tabIndex={0}
     onKeyDown={(event) => {
       if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
         onClick();
       }
     }}

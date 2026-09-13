@@ -10,16 +10,9 @@ import { WALLET_COLORS, WALLET_ICONS } from "@/lib/wallet-format";
 import { Wallet, WalletInput } from "@/types/wallet";
 import { WalletArtwork } from "@/components/shared/WalletArtwork";
 import { TranslationFunction, useI18n } from "@/i18n";
+import { getNumberSeparators } from "@/lib/money-input";
 
 const balancePattern = /^-?(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
-
-function getNumberSeparators(locale: string): { group: string; decimal: string } {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  return {
-    group: parts.find((part) => part.type === "group")?.value || ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
-  };
-}
 
 function formatBalanceInput(value: string, locale: string, currency?: string): string {
   if (!value || value === "-") {

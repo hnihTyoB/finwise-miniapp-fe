@@ -1,6 +1,8 @@
+import { instantToBusinessDate, instantToBusinessDateTimeInput, todayInBusinessTime } from "./business-time";
+
 export const positiveAmountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
-function getNumberSeparators(locale: string): { group: string; decimal: string } {
+export function getNumberSeparators(locale: string): { group: string; decimal: string } {
   const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
   return {
     group: parts.find((part) => part.type === "group")?.value || ",",
@@ -15,6 +17,8 @@ export function formatMoneyInput(value: string, locale: string): string {
   const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
   return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
 }
+
+export const formatAmountInput = formatMoneyInput;
 
 export function parseMoneyInput(value: string, locale: string): string {
   const trimmedValue = value.trim();
@@ -40,6 +44,8 @@ export function parseMoneyInput(value: string, locale: string): string {
   return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
 }
 
+export const parseAmountInput = parseMoneyInput;
+
 export function toLocalDate(value?: string): string {
   if (!value) return todayInBusinessTime();
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : instantToBusinessDate(value);
@@ -48,4 +54,3 @@ export function toLocalDate(value?: string): string {
 export function toLocalDateTime(value?: string): string {
   return instantToBusinessDateTimeInput(value);
 }
-import { instantToBusinessDate, instantToBusinessDateTimeInput, todayInBusinessTime } from "./business-time";

@@ -5,6 +5,7 @@ interface CategoryArtworkProps {
   color?: string | null;
   size?: "sm" | "md" | "lg";
   archived?: boolean;
+  className?: string;
 }
 
 const dimensions = {
@@ -67,10 +68,11 @@ export const CategoryArtwork: React.FC<CategoryArtworkProps> = ({
   color = "#8B7CF6",
   size = "md",
   archived = false,
+  className = "",
 }) => (
   <div
     aria-hidden="true"
-    className={`${dimensions[size]} flex shrink-0 items-center justify-center border-2 border-clay-highlight/50 text-white shadow-clay-raised transition-all duration-200 ease-in-out ${archived ? "grayscale opacity-55" : ""}`}
+    className={`${dimensions[size]} flex shrink-0 items-center justify-center border-2 border-clay-highlight/50 text-white shadow-clay-raised transition-all duration-200 ease-in-out ${archived ? "grayscale opacity-55" : ""} ${className}`}
     style={{ backgroundColor: color || "#8B7CF6" }}
   >
     <svg

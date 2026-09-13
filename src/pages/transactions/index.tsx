@@ -40,6 +40,7 @@ import {
   Transaction,
   TransactionQuery,
   TransactionSortField,
+  TransactionType,
   SortOrder,
   UpdateTransactionInput,
 } from "@/types/transaction";
@@ -50,6 +51,7 @@ import { TransactionSkeleton } from "./components/TransactionSkeleton";
 import { ReceiptScannerView } from "../ai-assistant/components/ReceiptScannerView";
 import { transactionService } from "@/services/transaction.service";
 import { addCalendarDays, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
+import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
 
 const PAGE_SIZE = 10;
 
@@ -81,54 +83,7 @@ const getLocalDateString = (dateInput?: string | Date) => {
   return instantToBusinessDate(dateInput);
 };
 
-function getNumberSeparators(locale: string): { group: string; decimal: string } {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  return {
-    group: parts.find((part) => part.type === "group")?.value || ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
-  };
-}
 
-function formatAmountInput(value: string, locale: string): string {
-  if (!value) {
-    return value;
-  }
-
-  const [integerPart, decimalPart] = value.split(".");
-  const { group, decimal } = getNumberSeparators(locale);
-  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
-
-  return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
-}
-
-function parseAmountInput(value: string, locale: string): string {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    return "";
-  }
-
-  const { group, decimal } = getNumberSeparators(locale);
-  const unsignedValue = trimmedValue;
-  let integerDisplay = unsignedValue;
-  let decimalDisplay: string | undefined;
-
-  if (unsignedValue.includes(decimal)) {
-    const localeNormalized = unsignedValue.split(group).join("");
-    [integerDisplay, decimalDisplay] = localeNormalized.split(decimal, 2);
-  } else if (/^\d+[.,]\d{0,2}$/.test(unsignedValue)) {
-    const separatorIndex = Math.max(unsignedValue.lastIndexOf("."), unsignedValue.lastIndexOf(","));
-    integerDisplay = unsignedValue.slice(0, separatorIndex);
-    decimalDisplay = unsignedValue.slice(separatorIndex + 1);
-  } else {
-    integerDisplay = unsignedValue.split(group).join("");
-  }
-
-  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
-  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
-  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
-
-  return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
-}
 
 const TransactionsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -150,7 +105,7 @@ const TransactionsPage: React.FC = () => {
   const deferredSearch = useDeferredValue(search.trim());
   const [walletId, setWalletId] = useState(initialWalletId || "");
   const [categoryId, setCategoryId] = useState(initialCategoryId || "");
-  const [type, setType] = useState(initialTransactionType || "");
+  const [type, setType] = useState<TransactionType | "">(initialTransactionType || "");
   const [dateFrom, setDateFrom] = useState(initialDateFrom || "");
   const [dateTo, setDateTo] = useState(initialDateTo || "");
   const [minAmount, setMinAmount] = useState("");
@@ -188,6 +143,7 @@ const TransactionsPage: React.FC = () => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
+  const [isSubmittingTx, setIsSubmittingTx] = useState(false);
 
   // Selected transactions
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | undefined>(undefined);
@@ -223,7 +179,7 @@ const TransactionsPage: React.FC = () => {
   const [sortBy, order] = sort.split(":") as [TransactionSortField, SortOrder];
 
   const query = useMemo<TransactionQuery>(() => {
-    const q: any = {
+    const q: TransactionQuery = {
       sortBy,
       order,
       page,
@@ -310,30 +266,34 @@ const TransactionsPage: React.FC = () => {
     });
   }, [groupedTransactions, order]);
 
-  // Calculate Page Summary Metrics
+  // Calculate Page Summary Metrics grouped by currency
   const pageSummary = useMemo(() => {
-    let income = 0;
-    let expense = 0;
     const list = transactionsQuery.data?.data || [];
-    let activeCurrency = "VND";
+    const byCurrency: Record<string, { income: number; expense: number; net: number }> = {};
 
     list.forEach((tx) => {
-      const amountNum = Number(tx.amount);
-      if (tx.wallet?.currency) {
-        activeCurrency = tx.wallet.currency;
+      const curr = tx.wallet?.currency || "VND";
+      if (!byCurrency[curr]) {
+        byCurrency[curr] = { income: 0, expense: 0, net: 0 };
       }
+      const amountNum = Number(tx.amount);
       if (tx.type === "INCOME") {
-        income += amountNum;
+        byCurrency[curr].income += amountNum;
+        byCurrency[curr].net += amountNum;
       } else {
-        expense += amountNum;
+        byCurrency[curr].expense += amountNum;
+        byCurrency[curr].net -= amountNum;
       }
     });
 
+    const currencies = Object.keys(byCurrency);
     return {
-      income: income.toString(),
-      expense: expense.toString(),
-      net: (income - expense).toString(),
-      currency: activeCurrency,
+      byCurrency,
+      currencies,
+      isSingleCurrency: currencies.length <= 1,
+      primary: currencies.length > 0
+        ? { currency: currencies[0], ...byCurrency[currencies[0]] }
+        : { currency: "VND", income: 0, expense: 0, net: 0 },
     };
   }, [transactionsQuery.data?.data]);
 
@@ -427,78 +387,74 @@ const TransactionsPage: React.FC = () => {
   };
 
   // CRUD handlers
-  const handleCreate = (
+  const handleCreate = async (
     input: CreateTransactionInput | UpdateTransactionInput,
     receiptFile: File | null
   ) => {
-    createMutation.mutate(input as CreateTransactionInput, {
-      onSuccess: async (response) => {
-        const newTx = response.data;
-        if (receiptFile) {
-          try {
-            await transactionService.uploadReceipt(newTx.id, receiptFile);
-            await queryClient.invalidateQueries({ queryKey: transactionKeys.all });
-            openSnackbar({ type: "success", text: t("transaction.createSuccess") });
-          } catch (uploadError) {
-            openSnackbar({
-              type: "warning",
-              text: `${t("transaction.createSuccess")} ${t("transaction.receiptUploadFailed")}`,
-            });
-          }
-        } else {
+    if (isSubmittingTx) return;
+    setIsSubmittingTx(true);
+    try {
+      const response = await createMutation.mutateAsync(input as CreateTransactionInput);
+      const newTx = response.data;
+      if (receiptFile) {
+        try {
+          await transactionService.uploadReceipt(newTx.id, receiptFile);
+          await queryClient.invalidateQueries({ queryKey: transactionKeys.all });
           openSnackbar({ type: "success", text: t("transaction.createSuccess") });
+        } catch (uploadError) {
+          openSnackbar({
+            type: "warning",
+            text: `${t("transaction.createSuccess")} ${t("transaction.receiptUploadFailed")}`,
+          });
         }
-        setIsCreateOpen(false);
-        setPrefilledData(undefined);
-        setPrefilledFile(null);
-      },
-      onError: (error) => {
-        openSnackbar({
-          type: "error",
-          text: getErrorMessage(error, t("transaction.createFailed")),
-        });
-      },
-    });
+      } else {
+        openSnackbar({ type: "success", text: t("transaction.createSuccess") });
+      }
+      setIsCreateOpen(false);
+      setPrefilledData(undefined);
+      setPrefilledFile(null);
+    } catch (error) {
+      openSnackbar({
+        type: "error",
+        text: getErrorMessage(error, t("transaction.createFailed")),
+      });
+    } finally {
+      setIsSubmittingTx(false);
+    }
   };
 
-  const handleEdit = (
+  const handleEdit = async (
     input: CreateTransactionInput | UpdateTransactionInput,
     receiptFile: File | null,
     deleteReceipt: boolean
   ) => {
-    if (!selectedTransaction) return;
+    if (!selectedTransaction || isSubmittingTx) return;
     const txId = selectedTransaction.id;
+    setIsSubmittingTx(true);
 
-    transactionService.updateTransaction(txId, input as UpdateTransactionInput)
-      .then(async (response) => {
-        try {
-          if (deleteReceipt && selectedTransaction.receiptUrl) {
-            await transactionService.deleteReceipt(txId);
-          }
-          if (receiptFile) {
-            await transactionService.uploadReceipt(txId, receiptFile);
-          }
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
-            queryClient.invalidateQueries({ queryKey: walletKeys.all }),
-          ]);
-          openSnackbar({ type: "success", text: t("transaction.updateSuccess") });
-        } catch (uploadError) {
-          openSnackbar({
-            type: "warning",
-            text: `${t("transaction.updateSuccess")} ${t("transaction.receiptUploadFailed")}`,
-          });
-        }
-        setIsEditOpen(false);
-        setIsDetailOpen(false);
-        setSelectedTransaction(undefined);
-      })
-      .catch((error) => {
-        openSnackbar({
-          type: "error",
-          text: getErrorMessage(error, t("transaction.updateFailed")),
-        });
+    try {
+      await transactionService.updateTransaction(txId, input as UpdateTransactionInput);
+      if (deleteReceipt && selectedTransaction.receiptUrl) {
+        await transactionService.deleteReceipt(txId);
+      }
+      if (receiptFile) {
+        await transactionService.uploadReceipt(txId, receiptFile);
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: walletKeys.all }),
+      ]);
+      openSnackbar({ type: "success", text: t("transaction.updateSuccess") });
+      setIsEditOpen(false);
+      setSelectedTransaction(undefined);
+    } catch (error) {
+      openSnackbar({
+        type: "error",
+        text: getErrorMessage(error, t("transaction.updateFailed")),
       });
+    } finally {
+      setIsSubmittingTx(false);
+    }
   };
 
   const handleDelete = () => {
@@ -529,7 +485,7 @@ const TransactionsPage: React.FC = () => {
       />
       <IconGradients />
 
-      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-4 pb-16 px-4">
+      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-4 pb-16">
         {/* Statistics Summary Card */}
         <Card className="p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between border-b border-clay-highlight/25 pb-2">
@@ -541,36 +497,72 @@ const TransactionsPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="flex flex-col">
-              <span className="clay-caption text-clay-income font-bold">
-                {t("transaction.summary.income")}
-              </span>
-              <span className="font-baloo text-base font-bold text-clay-income mt-0.5">
-                {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.income, pageSummary.currency, intlLocale)}
-              </span>
-            </div>
+          {pageSummary.currencies.length <= 1 ? (
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="flex flex-col">
+                <span className="clay-caption text-clay-income font-bold">
+                  {t("transaction.summary.income")}
+                </span>
+                <span className="font-baloo text-base font-bold text-clay-income mt-0.5">
+                  {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.primary.income.toString(), pageSummary.primary.currency, intlLocale)}
+                </span>
+              </div>
 
-            <div className="flex flex-col border-x border-clay-highlight/25 px-1">
-              <span className="clay-caption text-clay-expense font-bold">
-                {t("transaction.summary.expense")}
-              </span>
-              <span className="font-baloo text-base font-bold text-clay-expense mt-0.5">
-                {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.expense, pageSummary.currency, intlLocale)}
-              </span>
-            </div>
+              <div className="flex flex-col border-x border-clay-highlight/25 px-1">
+                <span className="clay-caption text-clay-expense font-bold">
+                  {t("transaction.summary.expense")}
+                </span>
+                <span className="font-baloo text-base font-bold text-clay-expense mt-0.5">
+                  {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.primary.expense.toString(), pageSummary.primary.currency, intlLocale)}
+                </span>
+              </div>
 
-            <div className="flex flex-col">
-              <span className="clay-caption text-clay-text font-bold">
-                {t("transaction.summary.net")}
-              </span>
-              <span className={`font-baloo text-base font-bold mt-0.5 ${
-                Number(pageSummary.net) >= 0 ? "text-clay-primary" : "text-clay-expense"
-              }`}>
-                {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.net, pageSummary.currency, intlLocale)}
-              </span>
+              <div className="flex flex-col">
+                <span className="clay-caption text-clay-text font-bold">
+                  {t("transaction.summary.net")}
+                </span>
+                <span className={`font-baloo text-base font-bold mt-0.5 ${
+                  pageSummary.primary.net >= 0 ? "text-clay-primary" : "text-clay-expense"
+                }`}>
+                  {transactionsQuery.isLoading ? "..." : formatWalletBalance(pageSummary.primary.net.toString(), pageSummary.primary.currency, intlLocale)}
+                </span>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {pageSummary.currencies.map((curr) => {
+                const s = pageSummary.byCurrency[curr];
+                return (
+                  <div key={curr} className="flex flex-col gap-1 border-t first:border-t-0 border-clay-highlight/25 pt-2 first:pt-0">
+                    <div className="flex items-center justify-between">
+                      <span className="font-baloo text-xs font-bold px-2 py-0.5 rounded-full bg-clay-primary/10 text-clay-primary">
+                        {curr}
+                      </span>
+                      <span className={`font-baloo text-sm font-bold ${
+                        s.net >= 0 ? "text-clay-primary" : "text-clay-expense"
+                      }`}>
+                        {formatWalletBalance(s.net.toString(), curr, intlLocale)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-center text-xs">
+                      <div className="flex justify-between px-1">
+                        <span className="clay-caption text-clay-income font-bold">{t("transaction.summary.income")}:</span>
+                        <span className="font-baloo font-bold text-clay-income">
+                          {formatWalletBalance(s.income.toString(), curr, intlLocale)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between px-1 border-l border-clay-highlight/25">
+                        <span className="clay-caption text-clay-expense font-bold">{t("transaction.summary.expense")}:</span>
+                        <span className="font-baloo font-bold text-clay-expense">
+                          {formatWalletBalance(s.expense.toString(), curr, intlLocale)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </Card>
 
         {/* Title area & Create button */}
@@ -688,7 +680,7 @@ const TransactionsPage: React.FC = () => {
                     { value: "EXPENSE", label: t("category.type.expense") },
                   ]}
                   value={type}
-                  onChange={(e) => setType(e.target.value)}
+                  onChange={(e) => setType(e.target.value as TransactionType | "")}
                 />
 
                 <Select
@@ -802,11 +794,20 @@ const TransactionsPage: React.FC = () => {
                     return (
                       <div
                         key={item.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => {
                           setSelectedTransaction(item);
                           setIsDetailOpen(true);
                         }}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-clay bg-clay-surface p-3.5 border border-clay-highlight/20 shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed transition-all duration-200 ease-in-out"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedTransaction(item);
+                            setIsDetailOpen(true);
+                          }
+                        }}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-clay bg-clay-surface p-3.5 border border-clay-highlight/20 shadow-clay-raised hover:shadow-clay-hover active:shadow-clay-pressed focus:outline-none focus:ring-2 focus:ring-clay-primary/40 transition-all duration-200 ease-in-out"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <CategoryArtwork
@@ -918,7 +919,7 @@ const TransactionsPage: React.FC = () => {
         isOpen={isCreateOpen}
         initialValues={prefilledData}
         initialReceiptFile={prefilledFile}
-        isSubmitting={createMutation.isPending}
+        isSubmitting={isSubmittingTx}
         onClose={() => {
           setIsCreateOpen(false);
           setPrefilledData(undefined);
@@ -931,7 +932,7 @@ const TransactionsPage: React.FC = () => {
       <TransactionFormModal
         isOpen={isEditOpen}
         transaction={selectedTransaction}
-        isSubmitting={false} // Loading handled via detail triggers
+        isSubmitting={isSubmittingTx}
         onClose={() => {
           setIsEditOpen(false);
         }}

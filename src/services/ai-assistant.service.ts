@@ -1,3 +1,4 @@
+import axios from "axios";
 import { apiClient } from "@/lib/api-client";
 import {
   AIChatInput,
@@ -29,14 +30,14 @@ export class AIAssistantError extends Error {
   }
 }
 
-function handleAIError(error: any): never {
-  if (error.response) {
+function handleAIError(error: unknown): never {
+  if (axios.isAxiosError(error) && error.response) {
     const status = error.response.status;
-    const data = error.response.data;
+    const data = error.response.data as { message?: string; code?: string } | undefined;
     const headers = error.response.headers;
 
     if (status === 429) {
-      const retryHeader = headers?.["retry-after"];
+      const retryHeader = headers?.["retry-after"] as string | undefined;
       const retryAfter = retryHeader ? parseInt(retryHeader, 10) : 30;
       throw new AIAssistantError(
         data?.message || "AI request limit exceeded, please try again later",
@@ -53,7 +54,11 @@ function handleAIError(error: any): never {
     );
   }
 
-  throw new AIAssistantError(error.message || "Network error while calling AI Assistant");
+  if (error instanceof Error) {
+    throw new AIAssistantError(error.message || "Network error while calling AI Assistant");
+  }
+
+  throw new AIAssistantError("Network error while calling AI Assistant");
 }
 
 export const aiAssistantService = {

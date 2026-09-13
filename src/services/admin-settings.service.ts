@@ -59,7 +59,7 @@ export const adminSettingsService = {
     return response.data;
   },
 
-  async updateSetting(key: string, data: { value: any; description?: string }): Promise<ApiResponse<SystemSettingItem>> {
+  async updateSetting(key: string, data: { value: unknown; description?: string }): Promise<ApiResponse<SystemSettingItem>> {
     const response = await apiClient.patch(`/admin/settings/${key}`, data);
     return response.data;
   },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Header, Page, useNavigate } from 'zmp-ui';
+import { Header, Page, useNavigate, useSnackbar } from 'zmp-ui';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { PermissionGate } from '@/components/shared/PermissionGate';
@@ -32,13 +32,15 @@ import {
   AiRequestStatus,
 } from '@/services/admin-ai.service';
 import { useI18n } from '@/i18n';
+import { getErrorMessage } from '@/lib/error-message';
 import { AdminSkeleton } from '@/pages/admin/components/AdminSkeleton';
 
 type TabType = 'status' | 'usage' | 'logs' | 'rate-limit';
 
 export const AdminAiPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t, formatNumber } = useI18n();
+  const { openSnackbar } = useSnackbar();
+  const { t, formatNumber, formatDate } = useI18n();
   const { hasPermission } = usePermission();
   const canUpdateConfig = hasPermission(PERMISSIONS.AI_CONFIG_UPDATE);
   const canReadUsage = hasPermission(PERMISSIONS.AI_USAGE_READ);
@@ -88,8 +90,15 @@ export const AdminAiPage: React.FC = () => {
         featureKey: feature.key,
         enabled: !feature.enabled,
       });
-    } catch (err: any) {
-      alert(err?.response?.data?.message || t('admin.ai.features.toggleError') || 'Chuyển đổi trạng thái tính năng AI thất bại');
+      openSnackbar({
+        type: 'success',
+        text: t('admin.ai.features.toggleSuccess') || 'Đã cập nhật trạng thái tính năng AI',
+      });
+    } catch (err: unknown) {
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.ai.features.toggleError') || 'Chuyển đổi trạng thái tính năng AI thất bại'),
+      });
     }
   };
 
@@ -100,9 +109,15 @@ export const AdminAiPage: React.FC = () => {
         windowMs: Number(rateLimitWindowMinutes) * 60 * 1000,
       });
       setRateLimitDirty(false);
-      alert(t('admin.ai.rateLimit.success') || 'Đã cập nhật giới hạn AI Rate Limit thành công');
-    } catch (err: any) {
-      alert(err?.response?.data?.message || t('admin.ai.rateLimit.error') || 'Cập nhật giới hạn thất bại');
+      openSnackbar({
+        type: 'success',
+        text: t('admin.ai.rateLimit.success') || 'Đã cập nhật giới hạn AI Rate Limit thành công',
+      });
+    } catch (err: unknown) {
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.ai.rateLimit.error') || 'Cập nhật giới hạn thất bại'),
+      });
     }
   };
 
@@ -405,7 +420,7 @@ export const AdminAiPage: React.FC = () => {
                       </div>
 
                       <span className="text-[11px] text-clay-text-muted">
-                        {new Date(log.createdAt).toLocaleString()}
+                        {log.createdAt ? formatDate(log.createdAt, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ''}
                       </span>
                     </div>
 

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { normalizeDateTimeFormatOptions } from "@/lib/date-format";
+import { safeStorage } from "@/lib/storage";
 import en from "./locales/en.json";
 import vi from "./locales/vi.json";
 
@@ -28,12 +29,8 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 function readStoredLocale(): Locale {
-  try {
-    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-    return stored && stored in resources ? stored as Locale : "vi";
-  } catch {
-    return "vi";
-  }
+  const stored = safeStorage.getItem(LOCALE_STORAGE_KEY);
+  return stored && stored in resources ? stored as Locale : "vi";
 }
 
 function resolveTranslation(locale: Locale, key: string): string {
@@ -59,11 +56,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale);
-    try {
-      localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-    } catch {
-      // Language switching still works when storage is unavailable in a restricted webview.
-    }
+    safeStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
   }, []);
 
   const toggleLocale = useCallback(() => {

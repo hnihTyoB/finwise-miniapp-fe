@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Header, Page, useNavigate } from 'zmp-ui';
+import { Header, Page, useNavigate, useSnackbar } from 'zmp-ui';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { PermissionGate } from '@/components/shared/PermissionGate';
@@ -31,6 +31,7 @@ import {
   NotificationDeliveryStatus,
 } from '@/services/admin-notification.service';
 import { useI18n } from '@/i18n';
+import { getErrorMessage } from '@/lib/error-message';
 import { AdminSkeleton } from '@/pages/admin/components/AdminSkeleton';
 
 function extractTemplateVariables(item?: { titleTemplate?: string; bodyTemplate?: string; variables?: string[] } | null): string[] {
@@ -48,7 +49,8 @@ type TabType = 'overview' | 'deliveries' | 'templates' | 'channels';
 
 export const AdminNotificationsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t, formatNumber } = useI18n();
+  const { openSnackbar } = useSnackbar();
+  const { t, formatNumber, formatDate } = useI18n();
   const { hasPermission } = usePermission();
   const canRetry = hasPermission(PERMISSIONS.NOTIFICATION_RETRY);
   const canUpdateTemplate = hasPermission(PERMISSIONS.NOTIFICATION_TEMPLATE_UPDATE);
@@ -61,6 +63,10 @@ export const AdminNotificationsPage: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<NotificationDeliveryStatus | ''>('');
   const [searchDelivery, setSearchDelivery] = useState('');
   const [deliveryPage, setDeliveryPage] = useState(1);
+
+  React.useEffect(() => {
+    setDeliveryPage(1);
+  }, [filterChannel, filterStatus, searchDelivery]);
 
   // Template editing
   const [selectedTemplate, setSelectedTemplate] = useState<AdminTemplateItem | null>(null);
@@ -106,8 +112,15 @@ export const AdminNotificationsPage: React.FC = () => {
   const handleRetry = async (deliveryId: string) => {
     try {
       await retryMutation.mutateAsync(deliveryId);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || t('admin.notifications.deliveries.retryError') || 'Thử lại gửi thông báo thất bại');
+      openSnackbar({
+        type: 'success',
+        text: t('admin.notifications.deliveries.retrySuccess') || 'Đang gửi lại thông báo',
+      });
+    } catch (err: unknown) {
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.notifications.deliveries.retryError') || 'Thử lại gửi thông báo thất bại'),
+      });
     }
   };
 
@@ -130,8 +143,15 @@ export const AdminNotificationsPage: React.FC = () => {
         },
       });
       setSelectedTemplate(null);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || t('admin.notifications.templates.error') || 'Cập nhật mẫu thông báo thất bại');
+      openSnackbar({
+        type: 'success',
+        text: t('admin.notifications.templates.success') || 'Cập nhật mẫu thông báo thành công',
+      });
+    } catch (err: unknown) {
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.notifications.templates.error') || 'Cập nhật mẫu thông báo thất bại'),
+      });
     }
   };
 
@@ -139,11 +159,18 @@ export const AdminNotificationsPage: React.FC = () => {
     setChannelConfigState((prev) => ({ ...prev, [key]: value }));
     try {
       await updateChannelsMutation.mutateAsync({ [key]: value });
-    } catch (err: any) {
+      openSnackbar({
+        type: 'success',
+        text: t('admin.notifications.channels.success') || 'Cập nhật kênh thông báo thành công',
+      });
+    } catch (err: unknown) {
       if (channelsQuery.data?.data) {
         setChannelConfigState(channelsQuery.data.data);
       }
-      alert(err?.response?.data?.message || t('admin.notifications.channels.error') || 'Lưu cấu hình kênh thất bại');
+      openSnackbar({
+        type: 'error',
+        text: getErrorMessage(err, t('admin.notifications.channels.error') || 'Lưu cấu hình kênh thất bại'),
+      });
     }
   };
 
@@ -358,7 +385,7 @@ export const AdminNotificationsPage: React.FC = () => {
                       </div>
 
                       <span className="text-[11px] text-clay-text-muted">
-                        {item.createdAt ? new Date(item.createdAt).toLocaleString() : ''}
+                        {item.createdAt ? formatDate(item.createdAt, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ''}
                       </span>
                     </div>
 

@@ -1,8 +1,20 @@
 import { apiClient } from "@/lib/api-client";
-import { ApiResponse, LoginRequest, User, Session, UpdateProfileRequest, UpdateAvatarRequest, SessionQuery, SessionsResponse } from "@/types/auth";
+import {
+  ApiResponse,
+  LoginRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+  Session,
+  SessionQuery,
+  SessionsResponse,
+  UpdateAvatarRequest,
+  UpdatePasswordRequest,
+  UpdateProfileRequest,
+  User,
+} from "@/types/auth";
 
 export const authService = {
-  async register(data: any): Promise<ApiResponse> {
+  async register(data: RegisterRequest): Promise<ApiResponse> {
     const response = await apiClient.post("/auth/register", data);
     return response.data;
   },
@@ -42,7 +54,7 @@ export const authService = {
     return response.data;
   },
 
-  async updatePassword(data: any): Promise<ApiResponse> {
+  async updatePassword(data: UpdatePasswordRequest): Promise<ApiResponse> {
     const response = await apiClient.put("/auth/password", data);
     return response.data;
   },
@@ -52,7 +64,7 @@ export const authService = {
     return response.data;
   },
 
-  async resetPassword(data: any): Promise<ApiResponse> {
+  async resetPassword(data: ResetPasswordRequest): Promise<ApiResponse> {
     const response = await apiClient.post("/auth/reset-password", data);
     return response.data;
   },

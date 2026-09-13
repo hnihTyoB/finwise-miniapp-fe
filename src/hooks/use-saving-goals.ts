@@ -8,6 +8,8 @@ import {
   UpdateSavingContributionInput,
   UpdateSavingGoalInput,
 } from "@/types/saving-goal";
+import { walletKeys } from "./use-wallets";
+import { reportKeys } from "./use-reports";
 
 export const savingGoalKeys = {
   all: ["saving-goals"] as const,
@@ -96,6 +98,8 @@ function useContributionMutation(id: string) {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: savingGoalKeys.contributions(id) }),
       queryClient.invalidateQueries({ queryKey: savingGoalKeys.lists() }),
+      queryClient.invalidateQueries({ queryKey: walletKeys.all }),
+      queryClient.invalidateQueries({ queryKey: reportKeys.all }),
     ]);
   };
 }
