@@ -1328,8 +1328,16 @@
     "channelHint": {
       "IN_APP": "Hộp thư và badge",
       "EMAIL": "Gửi tới email tài khoản",
-      "ZALO": "Kết nối sắp tới",
+      "ZALO": "Tin nhắn qua Zalo Bot cá nhân",
       "PUSH": "Kết nối sắp tới"
+    },
+    "zaloBotLink": {
+      "title": "Liên kết Zalo Bot",
+      "hint": "Nhắn tin bất kỳ cho Bot FinWise trên Zalo, sau đó nhập Chat ID nhận được vào ô bên dưới.",
+      "placeholder": "Ví dụ: 6ede9afa66b88fe6d6a9",
+      "linked": "Đã liên kết Zalo Bot",
+      "unlink": "Hủy liên kết",
+      "saveChat": "Lưu Chat ID"
     }
   },
   "reminder": {
@@ -1763,6 +1771,7 @@
     "attempts": "{{count}} lần thử",
     "reminderBadge": "Nhắc trước {{days}} ngày",
     "reminderBadgeSameDay": "Nhắc cùng ngày",
+    "reminderOff": "Tắt thông báo",
     "reminder": "Nhắc nhở",
     "frequency": {
       "DAILY": "Hàng ngày",

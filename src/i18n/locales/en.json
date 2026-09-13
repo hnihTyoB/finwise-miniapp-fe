@@ -1266,7 +1266,15 @@
       "save": "Save preferences", "saveSuccess": "Notification preferences saved.", "saveFailed": "Could not save notification preferences."
     },
     "channel": { "IN_APP": "In app", "EMAIL": "Email", "ZALO": "Zalo", "PUSH": "Push" },
-    "channelHint": { "IN_APP": "Inbox and badge", "EMAIL": "Send to account email", "ZALO": "Connection coming soon", "PUSH": "Connection coming soon" }
+    "channelHint": { "IN_APP": "Inbox and badge", "EMAIL": "Send to account email", "ZALO": "Personal Zalo Bot message", "PUSH": "Connection coming soon" },
+    "zaloBotLink": {
+      "title": "Link Zalo Bot",
+      "hint": "Send any message to Bot FinWise on Zalo, then enter the Chat ID you receive below.",
+      "placeholder": "e.g. 6ede9afa66b88fe6d6a9",
+      "linked": "Zalo Bot linked",
+      "unlink": "Unlink",
+      "saveChat": "Save Chat ID"
+    }
   },
   "reminder": {
     "createShort": "New reminder",
@@ -1662,6 +1670,7 @@
     "attempts": "{{count}} attempt(s)",
     "reminderBadge": "Remind {{days}}d before",
     "reminderBadgeSameDay": "Remind same day",
+    "reminderOff": "No reminder",
     "reminder": "Reminder",
     "frequency": {
       "DAILY": "Daily",

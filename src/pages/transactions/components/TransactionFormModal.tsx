@@ -15,7 +15,7 @@ import { getCategoryDisplayName } from "@/lib/category-format";
 import { CategoryTreeNode, TransactionType } from "@/types/category";
 import { CreateTransactionInput, Transaction, UpdateTransactionInput } from "@/types/transaction";
 import { instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
-import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
+import { formatAmountInput, parseAmountInput, normalizeAmountInput } from "@/lib/money-input";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -114,8 +114,9 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
 
   const defaultValues = useMemo<TransactionFormValues>(() => {
     if (transaction) {
+      const walletCurrency = walletsQuery.data?.data?.find((w) => w.id === transaction.walletId)?.currency || "VND";
       return {
-        amount: transaction.amount,
+        amount: normalizeAmountInput(transaction.amount, walletCurrency),
         type: transaction.type,
         walletId: transaction.walletId,
         categoryId: transaction.categoryId,
@@ -124,8 +125,9 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
         location: transaction.location || "",
       };
     }
+    const initialWalletCurrency = walletsQuery.data?.data?.find((w) => w.id === initialValues?.walletId)?.currency || "VND";
     return {
-      amount: initialValues?.amount || "",
+      amount: normalizeAmountInput(initialValues?.amount, initialWalletCurrency),
       type: initialValues?.type || "EXPENSE",
       walletId: initialValues?.walletId || "",
       categoryId: initialValues?.categoryId || "",
@@ -133,7 +135,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       description: initialValues?.description || "",
       location: initialValues?.location || "",
     };
-  }, [transaction, initialValues]);
+  }, [transaction, initialValues, walletsQuery.data?.data]);
 
   const {
     control,
@@ -147,6 +149,23 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
     resolver: zodResolver(schema),
     defaultValues,
   });
+
+  const selectedWalletId = watch("walletId");
+  const selectedWallet = walletsQuery.data?.data?.find((w) => w.id === selectedWalletId);
+  const selectedCurrency = selectedWallet?.currency || "VND";
+  const isVnd = selectedCurrency.trim().toUpperCase() === "VND";
+
+  useEffect(() => {
+    if (isVnd) {
+      const current = watch("amount");
+      if (current && current.includes(".")) {
+        const normalized = normalizeAmountInput(current, "VND");
+        if (normalized !== current) {
+          setValue("amount", normalized, { shouldValidate: true, shouldDirty: true });
+        }
+      }
+    }
+  }, [isVnd, setValue, watch]);
 
   useEffect(() => {
     if (isOpen) {
@@ -169,7 +188,6 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   }, [selectedFile]);
 
   const selectedType = watch("type") as TransactionType;
-  const selectedWalletId = watch("walletId");
   const selectedCategoryId = watch("categoryId");
   const selectedDate = watch("date");
 
@@ -380,13 +398,13 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
                 <Input
                   {...field}
                   label={t("transaction.amount")}
-                  inputMode="decimal"
+                  inputMode={isVnd ? "numeric" : "decimal"}
                   placeholder={t("transaction.amountPlaceholder")}
                   error={errors.amount?.message}
                   disabled={isSubmitting}
                   className="tabular-nums font-semibold"
-                  value={formatAmountInput(field.value, intlLocale)}
-                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                  value={formatAmountInput(field.value, intlLocale, selectedCurrency)}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale, selectedCurrency))}
                 />
               )}
             />

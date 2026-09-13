@@ -16,15 +16,21 @@ export function formatWalletBalance(balance: string, currency: string, locale: s
     return `${balance} ${currency}`;
   }
 
-  const isVnd = currency === "VND";
+  const normalizedCurrency = (currency || "VND").trim().toUpperCase();
+  const isVnd = normalizedCurrency === "VND";
+  const finalBalance = isVnd ? Math.round(numericBalance) : numericBalance;
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
-      currency,
+      currency: normalizedCurrency,
+      minimumFractionDigits: isVnd ? 0 : undefined,
       maximumFractionDigits: isVnd ? 0 : 2,
-    }).format(numericBalance);
+    }).format(finalBalance);
   } catch {
-    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: isVnd ? 0 : 2 }).format(numericBalance)} ${currency}`;
+    return `${new Intl.NumberFormat(locale, {
+      minimumFractionDigits: isVnd ? 0 : undefined,
+      maximumFractionDigits: isVnd ? 0 : 2,
+    }).format(finalBalance)} ${normalizedCurrency}`;
   }
 }
 

@@ -76,14 +76,21 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     new Intl.NumberFormat(intlLocale, options).format(value), [intlLocale]);
 
   const formatCurrency = useCallback((value: number, currency: string) => {
+    const normalizedCurrency = (currency || "VND").trim().toUpperCase();
+    const isVnd = normalizedCurrency === "VND";
+    const finalValue = isVnd ? Math.round(value) : value;
     try {
       return new Intl.NumberFormat(intlLocale, {
         style: "currency",
-        currency,
-        maximumFractionDigits: currency === "VND" ? 0 : 2,
-      }).format(value);
+        currency: normalizedCurrency,
+        minimumFractionDigits: isVnd ? 0 : undefined,
+        maximumFractionDigits: isVnd ? 0 : 2,
+      }).format(finalValue);
     } catch {
-      return `${new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(value)} ${currency}`;
+      return `${new Intl.NumberFormat(intlLocale, {
+        minimumFractionDigits: isVnd ? 0 : undefined,
+        maximumFractionDigits: isVnd ? 0 : 2,
+      }).format(finalValue)} ${normalizedCurrency}`;
     }
   }, [intlLocale]);
 

@@ -15,7 +15,7 @@ import { formatWalletBalance } from "@/lib/wallet-format";
 import { CreateTransferInput } from "@/types/transfer";
 import { Wallet } from "@/types/wallet";
 import { businessWallTimeToIso, instantToBusinessDateTimeInput } from "@/lib/business-time";
-import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
+import { formatAmountInput, parseAmountInput, normalizeAmountInput } from "@/lib/money-input";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
 
@@ -140,6 +140,18 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
   const destinationWallet = wallets.find((wallet) => wallet.id === destinationWalletId);
 
   useEffect(() => {
+    if (sourceWallet?.currency?.toUpperCase() === "VND") {
+      const current = watch("amount");
+      if (current && current.includes(".")) {
+        const normalized = normalizeAmountInput(current, "VND");
+        if (normalized !== current) {
+          setValue("amount", normalized, { shouldValidate: true, shouldDirty: true });
+        }
+      }
+    }
+  }, [sourceWallet?.currency, setValue, watch]);
+
+  useEffect(() => {
     if (isOpen) reset(defaultValues);
   }, [defaultValues, isOpen, reset]);
 
@@ -259,13 +271,13 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
                 <Input
                   {...field}
                   label={t("transfer.amount")}
-                  inputMode="decimal"
+                  inputMode={sourceWallet?.currency?.toUpperCase() === "VND" ? "numeric" : "decimal"}
                   placeholder={t("transfer.amountPlaceholder")}
                   error={errors.amount?.message}
                   disabled={walletsQuery.isLoading || insufficientWallets}
                   className="font-semibold tabular-nums"
-                  value={formatAmountInput(field.value, intlLocale)}
-                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale))}
+                  value={formatAmountInput(field.value, intlLocale, sourceWallet?.currency)}
+                  onChange={(event) => field.onChange(parseAmountInput(event.target.value, intlLocale, sourceWallet?.currency))}
                   endAdornment={sourceWallet ? (
                     <span className="text-xs font-bold text-clay-text-muted">{sourceWallet.currency}</span>
                   ) : undefined}
