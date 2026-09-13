@@ -33,7 +33,7 @@ export const Card: React.FC<CardProps> = ({
       onClick={onClick}
       onKeyDown={isClickable || onKeyDown ? handleKeyDown : undefined}
       className={`
-        bg-clay-surface rounded-clay-lg shadow-clay-raised p-6 
+        bg-clay-surface rounded-clay-lg shadow-clay-raised p-4 sm:p-5 
         transition-all duration-200 ease-in-out border border-clay-highlight/40
         ${hoverable || isClickable ? "hover:shadow-clay-hover hover:-translate-y-[2px] cursor-pointer" : ""}
         ${className}

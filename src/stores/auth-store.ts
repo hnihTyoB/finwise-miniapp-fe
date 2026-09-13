@@ -10,7 +10,7 @@ interface AuthState {
   refreshToken: string | null;
   isAuthenticated: boolean;
   isInitialized: boolean;
-  setAuth: (user: User | null, accessToken: string, refreshToken: string) => void;
+  setAuth: (user?: User | null, accessToken?: string, refreshToken?: string) => void;
   clearAuth: () => void;
   setUser: (user: User | null) => void;
   setInitialized: (initialized: boolean) => void;
@@ -28,14 +28,18 @@ export const useAuthStore = create<AuthState>((set) => {
     isAuthenticated: !!accessToken,
     isInitialized: false,
     setAuth: (user, accessToken, refreshToken) => {
-      safeStorage.setItem("accessToken", accessToken);
-      safeStorage.setItem("refreshToken", refreshToken);
-      set({
-        user,
-        accessToken,
-        refreshToken,
-        isAuthenticated: true,
-      });
+      if (accessToken) {
+        safeStorage.setItem("accessToken", accessToken);
+      }
+      if (refreshToken) {
+        safeStorage.setItem("refreshToken", refreshToken);
+      }
+      set((state) => ({
+        user: user !== undefined ? user : state.user,
+        accessToken: accessToken || state.accessToken,
+        refreshToken: refreshToken || state.refreshToken,
+        isAuthenticated: Boolean(accessToken || state.accessToken || user || state.user),
+      }));
     },
     clearAuth: () => {
       safeStorage.removeItem("accessToken");
@@ -50,7 +54,7 @@ export const useAuthStore = create<AuthState>((set) => {
       });
     },
     setUser: (user) => {
-      set({ user });
+      set((state) => ({ user, isAuthenticated: Boolean(user || state.accessToken) }));
     },
     setInitialized: (isInitialized) => {
       set({ isInitialized });

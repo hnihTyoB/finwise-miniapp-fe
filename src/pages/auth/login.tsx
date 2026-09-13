@@ -112,11 +112,11 @@ const LoginPage: React.FC = () => {
 
       <div className="w-full max-w-sm mx-auto flex flex-col gap-5 pt-2">
         {/* Top: Branding */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <Logo size={72} alt="FinWise" />
+        <div className="flex flex-col items-center gap-2 text-center">
+          <Logo size={64} alt="FinWise" />
           <div className="space-y-1">
-            <h1 className="clay-title-h1 text-clay-primary">FinWise</h1>
-            <p className="clay-caption">{t("auth.login.subtitle")}</p>
+            <h1 className="clay-title-h1 text-clay-primary text-2xl sm:text-3xl">FinWise</h1>
+            <p className="clay-caption text-xs sm:text-sm whitespace-nowrap overflow-hidden text-ellipsis">{t("auth.login.subtitle")}</p>
           </div>
         </div>
 

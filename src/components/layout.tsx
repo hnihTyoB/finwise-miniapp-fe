@@ -11,6 +11,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
+import { safeStorage } from "@/lib/storage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
 import { DocumentTitle } from "@/components/shared/DocumentTitle";
 import { ThemeControl } from "@/components/shared/ThemeControl";
@@ -78,16 +79,52 @@ const SubscriptionsRedirect: React.FC = () => {
 };
 
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { setAuth, clearAuth, setInitialized } = useAuthStore();
+  const { setAuth, setUser, clearAuth, setInitialized } = useAuthStore();
 
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const response = await authService.getMe();
-        if (response.success && response.data) {
-          // Access tokens are primarily managed via HTTP-only cookies in development/production
-          setAuth(response.data, "", "");
-        } else {
+        const storedAccessToken = safeStorage.getItem("accessToken");
+        const storedRefreshToken = safeStorage.getItem("refreshToken");
+
+        // If no tokens exist in storage, user is not logged in
+        if (!storedAccessToken && !storedRefreshToken) {
+          clearAuth();
+          return;
+        }
+
+        // Try getting current user profile with stored access token
+        try {
+          const response = await authService.getMe();
+          if (response.success && response.data) {
+            setUser(response.data);
+            return;
+          }
+        } catch {
+          // If getMe failed (e.g. 401 token expired after 30 mins), attempt refresh with storedRefreshToken
+          if (storedRefreshToken) {
+            try {
+              const refreshResponse = await authService.refresh({ refreshToken: storedRefreshToken });
+              if (refreshResponse.success && refreshResponse.data) {
+                const { accessToken: newAccess, refreshToken: newRefresh, user } = refreshResponse.data;
+                setAuth(user || undefined, newAccess, newRefresh || storedRefreshToken);
+
+                if (!user) {
+                  const meResponse = await authService.getMe();
+                  if (meResponse.success && meResponse.data) {
+                    setUser(meResponse.data);
+                    return;
+                  }
+                } else {
+                  return;
+                }
+              }
+            } catch {
+              // Refresh token is expired (after 7 days) or invalid
+              clearAuth();
+              return;
+            }
+          }
           clearAuth();
         }
       } catch {
@@ -98,7 +135,7 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
     };
 
     initAuth();
-  }, [clearAuth, setAuth, setInitialized]);
+  }, [clearAuth, setAuth, setUser, setInitialized]);
 
   return <>{children}</>;
 };
