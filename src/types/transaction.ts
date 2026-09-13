@@ -1,4 +1,5 @@
 import { TransactionType } from "./category";
+export { TransactionType } from "./category";
 
 export type TransactionSortField =
   | "amount"

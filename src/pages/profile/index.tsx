@@ -337,6 +337,7 @@ const ProfilePage: React.FC = () => {
     } catch (err) {
       // Still clear local auth state if logout call fails (e.g. server down)
     } finally {
+      queryClient.clear();
       clearAuth();
       navigate("/login", { replace: true });
     }

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { User } from "@/types/auth";
 import { useAIChatStore } from "@/stores/ai-chat-store";
+import { queryClient } from "@/lib/query-client";
+import { safeStorage } from "@/lib/storage";
 
 interface AuthState {
   user: User | null;
@@ -15,9 +17,9 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => {
-  // Pre-load tokens from localStorage
-  const accessToken = localStorage.getItem("accessToken");
-  const refreshToken = localStorage.getItem("refreshToken");
+  // Pre-load tokens from safeStorage
+  const accessToken = safeStorage.getItem("accessToken");
+  const refreshToken = safeStorage.getItem("refreshToken");
 
   return {
     user: null,
@@ -26,8 +28,8 @@ export const useAuthStore = create<AuthState>((set) => {
     isAuthenticated: !!accessToken,
     isInitialized: false,
     setAuth: (user, accessToken, refreshToken) => {
-      localStorage.setItem("accessToken", accessToken);
-      localStorage.setItem("refreshToken", refreshToken);
+      safeStorage.setItem("accessToken", accessToken);
+      safeStorage.setItem("refreshToken", refreshToken);
       set({
         user,
         accessToken,
@@ -36,9 +38,10 @@ export const useAuthStore = create<AuthState>((set) => {
       });
     },
     clearAuth: () => {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
+      safeStorage.removeItem("accessToken");
+      safeStorage.removeItem("refreshToken");
       useAIChatStore.getState().clearMessages();
+      queryClient.clear();
       set({
         user: null,
         accessToken: null,

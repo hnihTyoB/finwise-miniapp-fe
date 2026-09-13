@@ -28,52 +28,7 @@ import {
 } from "@/components/ui/icons";
 import { Logo } from "@/components/logo";
 import { useI18n } from "@/i18n";
-
-function getNumberSeparators(locale: string): { group: string; decimal: string } {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  return {
-    group: parts.find((part) => part.type === "group")?.value || ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
-  };
-}
-
-function formatAmountInput(value: string, locale: string): string {
-  if (!value) return "";
-
-  const [integerPart, decimalPart] = value.split(".");
-  const { group, decimal } = getNumberSeparators(locale);
-  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
-
-  return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
-}
-
-function parseAmountInput(value: string, locale: string): string {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) return "";
-
-  const { group, decimal } = getNumberSeparators(locale);
-  let integerDisplay = trimmedValue;
-  let decimalDisplay: string | undefined;
-
-  if (trimmedValue.includes(decimal)) {
-    const localeNormalized = trimmedValue.split(group).join("");
-    [integerDisplay, decimalDisplay] = localeNormalized.split(decimal, 2);
-  } else if (/^\d+[.,]\d{0,2}$/.test(trimmedValue)) {
-    const separatorIndex = Math.max(trimmedValue.lastIndexOf("."), trimmedValue.lastIndexOf(","));
-    integerDisplay = trimmedValue.slice(0, separatorIndex);
-    decimalDisplay = trimmedValue.slice(separatorIndex + 1);
-  } else {
-    integerDisplay = trimmedValue.split(group).join("");
-  }
-
-  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
-  if (!integerDigits && decimalDisplay === undefined) return "";
-
-  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
-  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
-
-  return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
-}
+import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
 
 const StyleGuidePage: React.FC = () => {
   const navigate = useNavigate();

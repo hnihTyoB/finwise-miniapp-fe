@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { notificationKeys } from "@/hooks/use-notifications";
+import { safeStorage } from "@/lib/storage";
 import { NotificationItem } from "@/types/notification";
 
 export interface UseNotificationSseOptions {
@@ -27,13 +28,15 @@ export function useNotificationSSE(options?: UseNotificationSseOptions) {
       return;
     }
 
-    const token = accessToken || localStorage.getItem("accessToken");
+    const token = accessToken || safeStorage.getItem("accessToken");
     const streamUrl = new URL(`${API_BASE_URL}/notifications/stream`);
     if (token) {
       streamUrl.searchParams.set("token", token);
     }
 
     let eventSource: EventSource | null = null;
+    let retryCount = 0;
+    const MAX_RETRIES = 5;
 
     try {
       eventSource = new EventSource(streamUrl.toString(), {
@@ -41,10 +44,12 @@ export function useNotificationSSE(options?: UseNotificationSseOptions) {
       });
 
       eventSource.addEventListener("open", () => {
+        retryCount = 0;
         setIsConnected(true);
       });
 
       eventSource.addEventListener("connected", () => {
+        retryCount = 0;
         setIsConnected(true);
       });
 
@@ -78,9 +83,13 @@ export function useNotificationSSE(options?: UseNotificationSseOptions) {
 
       eventSource.onerror = () => {
         setIsConnected(false);
-        // If the connection was rejected (e.g. token expired or unauthorized)
-        if (eventSource && eventSource.readyState === EventSource.CLOSED) {
-          eventSource.close();
+        retryCount += 1;
+        // If unauthenticated or exceeded max retry attempts, close connection to prevent reconnection loop
+        if (retryCount >= MAX_RETRIES || !useAuthStore.getState().isAuthenticated) {
+          if (eventSource) {
+            eventSource.close();
+            eventSource = null;
+          }
         }
       };
     } catch (error) {

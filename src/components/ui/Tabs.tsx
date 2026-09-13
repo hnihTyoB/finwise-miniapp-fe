@@ -20,6 +20,7 @@ export const Tabs: React.FC<TabsProps> = ({
 }) => {
   return (
     <div
+      role="tablist"
       className={`
         bg-clay-surface p-1.5 rounded-full shadow-clay-pressed flex w-full relative select-none
         ${className}
@@ -30,6 +31,9 @@ export const Tabs: React.FC<TabsProps> = ({
         return (
           <button
             key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(tab.key)}
             className={`
               flex-1 text-center py-2 px-2 sm:px-4 text-xs sm:text-sm leading-tight font-baloo font-semibold rounded-full

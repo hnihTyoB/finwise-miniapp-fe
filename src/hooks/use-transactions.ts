@@ -3,6 +3,8 @@ import { transactionService } from "@/services/transaction.service";
 import { CreateTransactionInput, TransactionQuery, UpdateTransactionInput } from "@/types/transaction";
 import { walletKeys } from "./use-wallets";
 import { budgetKeys } from "./use-budgets";
+import { reportKeys } from "./use-reports";
+import { FORECAST_QUERY_KEYS } from "./use-forecast";
 
 export const transactionKeys = {
   all: ["transactions"] as const,
@@ -39,6 +41,8 @@ export function useCreateTransaction() {
         queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
         queryClient.invalidateQueries({ queryKey: walletKeys.all }),
         queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+        queryClient.invalidateQueries({ queryKey: reportKeys.all }),
+        queryClient.invalidateQueries({ queryKey: FORECAST_QUERY_KEYS.all }),
       ]);
     },
   });
@@ -54,6 +58,8 @@ export function useUpdateTransaction(id: string) {
         queryClient.invalidateQueries({ queryKey: transactionKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: walletKeys.all }),
         queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+        queryClient.invalidateQueries({ queryKey: reportKeys.all }),
+        queryClient.invalidateQueries({ queryKey: FORECAST_QUERY_KEYS.all }),
       ]);
     },
   });
@@ -68,6 +74,8 @@ export function useDeleteTransaction() {
         queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
         queryClient.invalidateQueries({ queryKey: walletKeys.all }),
         queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+        queryClient.invalidateQueries({ queryKey: reportKeys.all }),
+        queryClient.invalidateQueries({ queryKey: FORECAST_QUERY_KEYS.all }),
       ]);
     },
   });

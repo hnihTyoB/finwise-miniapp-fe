@@ -19,17 +19,25 @@ export const Modal: React.FC<ModalProps> = ({
   footer,
 }) => {
   const { t } = useI18n();
-  // Prevent background scrolling when open
+  // Prevent background scrolling when open and handle Escape key
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
+    if (!isOpen) {
       document.body.style.overflow = "unset";
+      return undefined;
     }
+
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -43,6 +51,9 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Container */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
         className="
           relative w-full max-w-lg bg-clay-surface rounded-t-clay-lg sm:rounded-clay-lg 
           shadow-clay-modal border-t border-x sm:border border-clay-highlight/60 p-6 flex flex-col gap-4
@@ -51,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
       >
         {/* Header */}
         <div className="flex justify-between items-center pb-2 border-b border-clay-text-muted/10">
-          <h3 className="clay-title-h3">{title}</h3>
+          <h3 id="modal-title" className="clay-title-h3">{title}</h3>
           <button
             type="button"
             onClick={onClose}

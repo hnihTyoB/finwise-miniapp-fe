@@ -15,57 +15,9 @@ import { getCategoryDisplayName } from "@/lib/category-format";
 import { CategoryTreeNode, TransactionType } from "@/types/category";
 import { CreateTransactionInput, Transaction, UpdateTransactionInput } from "@/types/transaction";
 import { instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
+import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
 
 const amountPattern = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,2})?$/;
-
-function getNumberSeparators(locale: string): { group: string; decimal: string } {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  return {
-    group: parts.find((part) => part.type === "group")?.value || ",",
-    decimal: parts.find((part) => part.type === "decimal")?.value || ".",
-  };
-}
-
-function formatAmountInput(value: string, locale: string): string {
-  if (!value) {
-    return value;
-  }
-
-  const [integerPart, decimalPart] = value.split(".");
-  const { group, decimal } = getNumberSeparators(locale);
-  const groupedInteger = (integerPart || "0").replace(/\B(?=(\d{3})+(?!\d))/g, group);
-
-  return `${groupedInteger}${decimalPart !== undefined ? `${decimal}${decimalPart}` : ""}`;
-}
-
-function parseAmountInput(value: string, locale: string): string {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    return "";
-  }
-
-  const { group, decimal } = getNumberSeparators(locale);
-  const unsignedValue = trimmedValue;
-  let integerDisplay = unsignedValue;
-  let decimalDisplay: string | undefined;
-
-  if (unsignedValue.includes(decimal)) {
-    const localeNormalized = unsignedValue.split(group).join("");
-    [integerDisplay, decimalDisplay] = localeNormalized.split(decimal, 2);
-  } else if (/^\d+[.,]\d{0,2}$/.test(unsignedValue)) {
-    const separatorIndex = Math.max(unsignedValue.lastIndexOf("."), unsignedValue.lastIndexOf(","));
-    integerDisplay = unsignedValue.slice(0, separatorIndex);
-    decimalDisplay = unsignedValue.slice(separatorIndex + 1);
-  } else {
-    integerDisplay = unsignedValue.split(group).join("");
-  }
-
-  const integerDigits = integerDisplay.replace(/\D/g, "").slice(0, 16);
-  const normalizedInteger = integerDigits.replace(/^0+(?=\d)/, "") || "0";
-  const decimalDigits = decimalDisplay?.replace(/\D/g, "").slice(0, 2);
-
-  return `${normalizedInteger}${decimalDisplay !== undefined ? `.${decimalDigits}` : ""}`;
-}
 
 const createTransactionSchema = (t: TranslationFunction) => z.object({
   amount: z.string().trim().min(1, t("validation.transactionAmountRequired"))

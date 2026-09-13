@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { safeStorage } from "@/lib/storage";
 
 export type ThemeMode = "light" | "dark";
 
@@ -16,13 +17,9 @@ function getInitialTheme(): ThemeMode {
     }
   }
 
-  try {
-    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-    if (isThemeMode(storedTheme)) {
-      return storedTheme;
-    }
-  } catch {
-    // Storage may be unavailable in restricted webviews.
+  const storedTheme = safeStorage.getItem(THEME_STORAGE_KEY);
+  if (isThemeMode(storedTheme)) {
+    return storedTheme;
   }
 
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
@@ -56,12 +53,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   theme: initialTheme,
   setTheme: (theme) => {
     applyTheme(theme);
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Keep the selected theme for this session even when persistence is blocked.
-    }
+    safeStorage.setItem(THEME_STORAGE_KEY, theme);
 
     set({ theme });
   },

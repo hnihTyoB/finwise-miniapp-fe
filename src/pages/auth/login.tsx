@@ -16,27 +16,20 @@ import { useZaloLogin } from "@/hooks/use-zalo-login";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { getErrorMessage } from "@/lib/error-message";
+import { safeStorage } from "@/lib/storage";
 import { TranslationFunction, useI18n } from "@/i18n";
 
 const REMEMBERED_EMAIL_KEY = "finwise.rememberedEmail";
 
 const getRememberedEmail = (): string => {
-  try {
-    return localStorage.getItem(REMEMBERED_EMAIL_KEY) || "";
-  } catch {
-    return "";
-  }
+  return safeStorage.getItem(REMEMBERED_EMAIL_KEY) || "";
 };
 
 const updateRememberedEmail = (email: string, shouldRemember: boolean): void => {
-  try {
-    if (shouldRemember) {
-      localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
-    } else {
-      localStorage.removeItem(REMEMBERED_EMAIL_KEY);
-    }
-  } catch {
-    // Storage can be unavailable in restricted webviews; login should still succeed.
+  if (shouldRemember) {
+    safeStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+  } else {
+    safeStorage.removeItem(REMEMBERED_EMAIL_KEY);
   }
 };
 

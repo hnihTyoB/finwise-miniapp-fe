@@ -47,15 +47,29 @@ export const AIChatView: React.FC = () => {
     scrollToBottom();
   }, [messages.length, messages[messages.length - 1]?.streamingText]);
 
+  const streamingIntervalsRef = useRef<Record<string, ReturnType<typeof setInterval>>>({});
+
+  useEffect(() => {
+    return () => {
+      Object.values(streamingIntervalsRef.current).forEach((interval) => clearInterval(interval));
+      streamingIntervalsRef.current = {};
+    };
+  }, []);
+
   // Simulated Streaming effect for AI text response
   const streamAIResponse = (msgId: string, fullText: string) => {
     let index = 0;
     const speedMs = 15; // smooth typing interval
 
+    if (streamingIntervalsRef.current[msgId]) {
+      clearInterval(streamingIntervalsRef.current[msgId]);
+    }
+
     const interval = setInterval(() => {
       index += 3; // type 3 chars per interval
       if (index >= fullText.length) {
         clearInterval(interval);
+        delete streamingIntervalsRef.current[msgId];
         updateMessage(msgId, {
           text: fullText,
           streamingText: undefined,
@@ -65,6 +79,8 @@ export const AIChatView: React.FC = () => {
         updateMessage(msgId, { streamingText: fullText.slice(0, index) });
       }
     }, speedMs);
+
+    streamingIntervalsRef.current[msgId] = interval;
   };
 
   const handleSend = (textToSend?: string) => {

@@ -37,7 +37,7 @@ export function useUpdateSetting() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ key, data }: { key: string; data: { value: any; description?: string } }) =>
+    mutationFn: ({ key, data }: { key: string; data: { value: unknown; description?: string } }) =>
       adminSettingsService.updateSetting(key, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_KEYS.all });
