@@ -90,12 +90,12 @@ const RegisterPage: React.FC = () => {
       <Header title={t("auth.register.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2 pt-2">
-        <div className="flex flex-col items-center gap-2.5 text-center">
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 pt-2">
+        <div className="flex flex-col items-center gap-2 text-center">
           <Logo size={64} alt="FinWise" />
           <div className="space-y-1">
-            <h1 className="clay-title-h1 text-clay-primary">{t("auth.register.title")}</h1>
-            <p className="clay-caption">{t("auth.register.subtitle")}</p>
+            <h1 className="clay-title-h1 text-clay-primary text-2xl sm:text-3xl">{t("auth.register.title")}</h1>
+            <p className="clay-caption text-xs sm:text-sm whitespace-nowrap overflow-hidden text-ellipsis">{t("auth.register.subtitle")}</p>
           </div>
         </div>
 

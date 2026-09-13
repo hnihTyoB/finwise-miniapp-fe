@@ -104,26 +104,26 @@ function HomePage() {
       <Header title={t("home.header")} showBackIcon={false} />
       <IconGradients />
 
-      <div className="flex flex-col items-center justify-start gap-4 pt-2 pb-6">
+      <div className="flex flex-col items-center justify-start gap-3.5 pt-2 pb-5">
         {/* Logo/Avatar Area */}
         <div className="relative">
           <Avatar
-            size="lg"
+            size="md"
             src={user?.avatarUrl || ""}
             positionX={user?.avatarPositionX}
             positionY={user?.avatarPositionY}
-            className="border-clay-primary shadow-clay-hover"
+            className="border-clay-primary shadow-clay-hover !w-16 !h-16 sm:!w-20 sm:!h-20"
           />
-          <div className="absolute -bottom-2 -right-2 bg-clay-primary text-clay-on-primary p-2 rounded-full shadow-clay-raised border border-clay-highlight">
-            <AIAssistantIcon size={20} />
+          <div className="absolute -bottom-1 -right-1 bg-clay-primary text-clay-on-primary p-1.5 rounded-full shadow-clay-raised border border-clay-highlight">
+            <AIAssistantIcon size={18} />
           </div>
         </div>
 
         {/* Text Area */}
-        <div className="text-center space-y-1.5 max-w-sm mx-auto">
-          <h1 className="clay-title-h1 text-clay-primary">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
-          <h2 className="clay-title-h3 text-clay-text [text-wrap:balance]">{t("home.subtitle")}</h2>
-          <p className="clay-caption max-w-xs mx-auto">
+        <div className="text-center space-y-1 max-w-sm mx-auto">
+          <h1 className="clay-title-h1 text-clay-primary text-xl sm:text-2xl">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
+          <h2 className="font-baloo font-bold text-clay-text text-[12.5px] min-[390px]:text-sm sm:text-base tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">{t("home.subtitle")}</h2>
+          <p className="clay-caption max-w-xs mx-auto text-xs sm:text-sm">
             {t("home.account")} <span className="font-semibold text-clay-primary">{user?.email}</span>
           </p>
         </div>
