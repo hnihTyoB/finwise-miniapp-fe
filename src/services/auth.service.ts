@@ -100,4 +100,19 @@ export const authService = {
     const response = await apiClient.post("/auth/zalo-login", data);
     return response.data;
   },
+
+  async linkZaloAccount(data: {
+    accessToken: string;
+    zaloId?: string;
+    name?: string;
+    avatar?: string;
+  }): Promise<ApiResponse<User>> {
+    const response = await apiClient.post("/auth/zalo-link", data);
+    return response.data;
+  },
+
+  async unlinkZaloAccount(): Promise<ApiResponse<User>> {
+    const response = await apiClient.delete("/auth/zalo-link");
+    return response.data;
+  },
 };

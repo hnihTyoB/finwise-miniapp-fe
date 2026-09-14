@@ -29,10 +29,6 @@ const AVATAR_ACCEPT = "image/jpeg,image/png,image/webp";
 // Zod schemas for forms
 const createProfileSchema = (t: TranslationFunction) => z.object({
   fullName: z.string().min(2, t("validation.fullNameMin")),
-  phoneNumber: z
-    .string()
-    .regex(/^(0[3|5|7|8|9])+([0-9]{8})$/, t("validation.phoneInvalid"))
-    .or(z.literal("")),
 });
 
 const createPasswordSchema = (t: TranslationFunction) => z
@@ -117,7 +113,6 @@ const ProfilePage: React.FC = () => {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       fullName: user?.fullName || "",
-      phoneNumber: user?.phoneNumber || "",
     },
   });
 
@@ -125,23 +120,18 @@ const ProfilePage: React.FC = () => {
     if (user) {
       resetProfileForm({
         fullName: user.fullName || "",
-        phoneNumber: user.phoneNumber || "",
       });
     }
   }, [user, resetProfileForm]);
 
   const watchedFullName = watchProfile("fullName");
-  const watchedPhoneNumber = watchProfile("phoneNumber");
 
   const isProfileChanged = useMemo(() => {
     const origFullName = user?.fullName || "";
-    const origPhone = user?.phoneNumber || "";
-
     const currFullName = (watchedFullName ?? "").trim();
-    const currPhone = (watchedPhoneNumber ?? "").trim();
 
-    return currFullName !== origFullName || currPhone !== origPhone;
-  }, [user, watchedFullName, watchedPhoneNumber]);
+    return currFullName !== origFullName;
+  }, [user, watchedFullName]);
 
   const {
     register: registerPassword,
@@ -178,7 +168,6 @@ const ProfilePage: React.FC = () => {
         setUser(response.data);
         resetProfileForm({
           fullName: response.data.fullName || "",
-          phoneNumber: response.data.phoneNumber || "",
         });
       }
     },
@@ -521,14 +510,6 @@ const ProfilePage: React.FC = () => {
                 placeholder={t("profile.fullNamePlaceholder")}
                 error={profileErrors.fullName?.message}
                 {...registerProfile("fullName")}
-                disabled={updateProfileMutation.isPending}
-              />
-
-              <Input
-                label={t("profile.phone")}
-                placeholder={t("profile.phonePlaceholder")}
-                error={profileErrors.phoneNumber?.message}
-                {...registerProfile("phoneNumber")}
                 disabled={updateProfileMutation.isPending}
               />
 

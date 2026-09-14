@@ -171,13 +171,13 @@
       }
     },
     "zalo": {
-      "loginButton": "Sign in with Zalo",
-      "loggingIn": "Signing in...",
-      "loginSuccess": "Signed in successfully!",
-      "loginFailed": "Sign-in failed, please try again.",
+      "loginButton": "Link Account",
+      "loggingIn": "Linking account...",
+      "loginSuccess": "Account linked successfully!",
+      "loginFailed": "Account linking failed, please try again.",
       "tokenFailed": "Could not retrieve Zalo info, please try again.",
-      "phoneDenied": "Phone number permission is required to sign in.",
-      "termsNote": "By signing in, you agree to FinWise's terms of service."
+      "phoneDenied": "Phone number permission is required to link your account.",
+      "termsNote": "By linking, you agree to FinWise's terms of service."
     },
     "register": {
       "header": "Sign Up",
@@ -187,6 +187,10 @@
       "fullNamePlaceholder": "John Doe",
       "gmailLabel": "Email (@gmail.com only)",
       "confirmPassword": "Confirm password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "showConfirmPassword": "Show confirm password",
+      "hideConfirmPassword": "Hide confirm password",
       "submitting": "Creating account...",
       "submit": "Sign Up",
       "hasAccount": "Already have an account?",
@@ -314,7 +318,23 @@
     "avatarDeleteSuccess": "Profile picture deleted.",
     "avatarTypeInvalid": "Profile picture must be JPEG, PNG, or WebP.",
     "avatarSizeInvalid": "Profile picture cannot exceed 5 MB.",
-    "avatarReadFailed": "Could not read the selected image. Try another one."
+    "avatarReadFailed": "Could not read the selected image. Try another one.",
+    "zaloLink": {
+      "sectionTitle": "Zalo Account Link",
+      "sectionHint": "Link your Zalo phone number to your FinWise account for quick sign-in next time.",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "linkBtn": "Link Zalo Account",
+      "unlinkBtn": "Unlink",
+      "linking": "Linking...",
+      "unlinking": "Unlinking...",
+      "linkSuccess": "Zalo account linked successfully!",
+      "linkFailed": "Linking failed, please try again.",
+      "unlinkSuccess": "Zalo account unlinked.",
+      "unlinkFailed": "Unlinking failed.",
+      "alreadyLinked": "This Zalo account is already linked to another FinWise account.",
+      "unlinkWarning": "After unlinking, you will need to sign in with email and password."
+    }
   },
   "avatarEditor": {
     "title": "Edit Profile Picture",
@@ -1269,11 +1289,22 @@
     "channelHint": { "IN_APP": "Inbox and badge", "EMAIL": "Send to account email", "ZALO": "Personal Zalo Bot message", "PUSH": "Connection coming soon" },
     "zaloBotLink": {
       "title": "Link Zalo Bot",
-      "hint": "Send any message to Bot FinWise on Zalo, then enter the Chat ID you receive below.",
-      "placeholder": "e.g. 6ede9afa66b88fe6d6a9",
+      "hint": "Send a message to Bot FinWise on Zalo to automatically connect alerts.",
+      "placeholder": "e.g. dbcb8889dbdc32826bcd",
       "linked": "Zalo Bot linked",
       "unlink": "Unlink",
-      "saveChat": "Save Chat ID"
+      "saveChat": "Save Chat ID",
+      "oneClickBtn": "One-Click Link via Zalo Bot",
+      "oneClickTitle": "Link Zalo Bot (One-Click)",
+      "oneClickDesc": "Send this code to Bot Finwise on Zalo to automatically connect:",
+      "openZalo": "Open Zalo Chat",
+      "copyCode": "Copy Code",
+      "copied": "Code copied!",
+      "waiting": "Waiting for message on Zalo...",
+      "successLinked": "Zalo Bot linked successfully!",
+      "codeExpires": "Code expires in",
+      "manualToggle": "Or enter Chat ID manually",
+      "hideManual": "Hide manual input"
     }
   },
   "reminder": {
@@ -2169,7 +2200,8 @@
         "USER_ACTIVATE": "Activate user",
         "USER_DEACTIVATE": "Deactivate user",
         "USER_DELETE": "Delete user",
-        "USER_RESTORE": "Restore user"
+        "USER_RESTORE": "Restore user",
+        "AUDIT_LOGS_ARCHIVE_CLEANUP": "Archive & clean up logs"
       },
       "targetType": "Target entity",
       "targets": { "user": "User", "role": "Role", "permission": "Permission" },
@@ -2182,7 +2214,15 @@
       "actor": "Actor",
       "system": "System",
       "ipAddress": "IP address",
-      "userAgent": "User agent"
+      "userAgent": "User agent",
+      "retentionPolicyNotice": "Audit logs older than 30 days are automatically archived and cleaned up to optimize database storage.",
+      "archiveCleanupBtn": "Archive & Clean Up Now",
+      "archiveCleanupConfirmTitle": "Confirm Audit Log Archiving",
+      "archiveCleanupConfirmDesc": "The system will export all audit logs older than 30 days to a compressed archive file before purging them from the database. Are you sure you want to proceed?",
+      "archiveCleanupSuccess": "Archive and cleanup completed: {{count}} records.",
+      "archiveCleanupNoLogs": "No audit records older than 30 days found.",
+      "archiveCleanupProcessing": "Archiving and cleaning up...",
+      "archiveCleanupFailed": "Failed to archive and clean up audit logs."
     },
     "errors": {
       "stats": "Could not load admin statistics.",
