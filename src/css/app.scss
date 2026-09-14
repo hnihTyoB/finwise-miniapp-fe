@@ -1,55 +1,255 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-clay-bg: 243 240 250;
+  --color-clay-surface: 237 233 247;
+  --color-clay-primary: 139 124 246;
+  --color-clay-primary-soft: 167 139 250;
+  --color-clay-primary-dark: 109 91 208;
+  --color-clay-income: 52 211 153;
+  --color-clay-income-soft: 110 231 183;
+  --color-clay-expense: 251 113 133;
+  --color-clay-expense-soft: 253 164 175;
+  --color-clay-warning: 251 191 36;
+  --color-clay-warning-soft: 253 224 71;
+  --color-clay-info: 96 165 250;
+  --color-clay-info-soft: 147 197 253;
+  --color-clay-text: 45 42 69;
+  --color-clay-text-muted: 112 105 139;
+  --color-clay-border: 208 201 229;
+  --color-clay-highlight: 255 255 255;
+  --color-clay-on-primary: 255 255 255;
+  --color-clay-on-status: 45 42 69;
+  --color-clay-overlay: 45 42 69;
+  --color-clay-badge-primary-bg: 235 233 254;
+  --color-clay-badge-primary-text: 91 33 182;
+  --color-clay-badge-primary-border: 217 214 254;
+  --color-clay-badge-income-bg: 230 253 245;
+  --color-clay-badge-income-text: 5 150 105;
+  --color-clay-badge-income-border: 198 246 229;
+  --color-clay-badge-expense-bg: 255 241 242;
+  --color-clay-badge-expense-text: 225 29 72;
+  --color-clay-badge-expense-border: 255 228 230;
+  --color-clay-badge-warning-bg: 254 243 199;
+  --color-clay-badge-warning-text: 180 83 9;
+  --color-clay-badge-warning-border: 253 230 138;
+  --color-clay-badge-info-bg: 239 246 255;
+  --color-clay-badge-info-text: 37 99 235;
+  --color-clay-badge-info-border: 219 234 254;
+  --shadow-clay-raised:
+    8px 8px 16px rgb(163 150 208 / 0.45), -6px -6px 14px rgb(255 255 255 / 0.85);
+  --shadow-clay-hover:
+    10px 10px 20px rgb(163 150 208 / 0.45),
+    -8px -8px 16px rgb(255 255 255 / 0.85);
+  --shadow-clay-pressed:
+    inset 4px 4px 8px rgb(163 150 208 / 0.45),
+    inset -4px -4px 8px rgb(255 255 255 / 0.85);
+  --shadow-clay-modal:
+    15px 15px 30px rgb(163 150 208 / 0.55),
+    -10px -10px 20px rgb(255 255 255 / 0.9);
+  --shadow-clay-progress: inset -2px -2px 4px rgb(45 42 69 / 0.15);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-clay-bg: 24 23 38;
+  --color-clay-surface: 34 32 53;
+  --color-clay-primary: 166 151 255;
+  --color-clay-primary-soft: 196 181 253;
+  --color-clay-primary-dark: 196 181 253;
+  --color-clay-income: 94 230 178;
+  --color-clay-income-soft: 134 239 199;
+  --color-clay-expense: 255 141 161;
+  --color-clay-expense-soft: 255 181 193;
+  --color-clay-warning: 255 209 102;
+  --color-clay-warning-soft: 255 225 145;
+  --color-clay-info: 125 183 255;
+  --color-clay-info-soft: 165 205 255;
+  --color-clay-text: 244 241 255;
+  --color-clay-text-muted: 183 176 207;
+  --color-clay-border: 80 74 109;
+  --color-clay-highlight: 90 83 120;
+  --color-clay-on-primary: 28 24 48;
+  --color-clay-on-status: 28 24 48;
+  --color-clay-overlay: 7 6 14;
+  --color-clay-badge-primary-bg: 58 49 91;
+  --color-clay-badge-primary-text: 211 201 255;
+  --color-clay-badge-primary-border: 104 89 156;
+  --color-clay-badge-income-bg: 24 67 56;
+  --color-clay-badge-income-text: 133 244 203;
+  --color-clay-badge-income-border: 44 113 92;
+  --color-clay-badge-expense-bg: 82 37 51;
+  --color-clay-badge-expense-text: 255 181 193;
+  --color-clay-badge-expense-border: 132 62 80;
+  --color-clay-badge-warning-bg: 78 60 26;
+  --color-clay-badge-warning-text: 255 222 139;
+  --color-clay-badge-warning-border: 125 95 38;
+  --color-clay-badge-info-bg: 31 58 91;
+  --color-clay-badge-info-text: 173 211 255;
+  --color-clay-badge-info-border: 53 91 137;
+  --shadow-clay-raised:
+    8px 8px 16px rgb(5 4 14 / 0.68), -6px -6px 14px rgb(78 72 105 / 0.35);
+  --shadow-clay-hover:
+    10px 10px 20px rgb(5 4 14 / 0.75), -8px -8px 16px rgb(83 76 112 / 0.4);
+  --shadow-clay-pressed:
+    inset 4px 4px 8px rgb(5 4 14 / 0.72),
+    inset -4px -4px 8px rgb(82 75 111 / 0.34);
+  --shadow-clay-modal:
+    15px 15px 30px rgb(4 3 11 / 0.78), -10px -10px 20px rgb(82 75 111 / 0.32);
+  --shadow-clay-progress: inset -2px -2px 4px rgb(5 4 14 / 0.45);
+}
+
+html {
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (min-width: 400px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+  background-color: rgb(var(--color-clay-bg));
+}
+
 body {
-  font-family: 'Nunito', sans-serif;
-  background-color: #F3F0FA; /* clay-bg */
-  color: #2D2A45; /* clay-text */
+  font-family: "Nunito", sans-serif;
+  font-size: 1rem;
+  margin: 0;
+  color: rgb(var(--color-clay-text));
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  transition:
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out;
 }
 
 /* Custom style override for ZMP Page containers */
 .page {
-  padding: 16px 16px 96px 16px;
-  background-color: #F3F0FA; /* clay-bg */
+  padding: calc(
+      var(--zaui-safe-area-inset-top, env(safe-area-inset-top, 0px)) + 60px
+    )
+    14px 96px;
+  @media (min-width: 400px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  background-color: rgb(var(--color-clay-bg));
   min-height: 100vh;
+  color: rgb(var(--color-clay-text));
+  transition:
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out;
 }
 
 .clay-title-h1 {
-  font-family: 'Baloo 2', sans-serif;
+  font-family: "Baloo 2", sans-serif;
   font-weight: 700;
-  font-size: 32px;
-  line-height: 1.2;
-  color: #2D2A45; /* clay-text */
+  font-size: clamp(24px, 6vw, 30px);
+  line-height: 1.25;
+  color: rgb(var(--color-clay-text));
 }
 
 .clay-title-h2 {
-  font-family: 'Baloo 2', sans-serif;
+  font-family: "Baloo 2", sans-serif;
   font-weight: 600;
-  font-size: 24px;
+  font-size: clamp(19px, 5vw, 24px);
   line-height: 1.3;
-  color: #2D2A45;
+  color: rgb(var(--color-clay-text));
 }
 
 .clay-title-h3 {
-  font-family: 'Baloo 2', sans-serif;
+  font-family: "Baloo 2", sans-serif;
   font-weight: 600;
-  font-size: 18px;
-  line-height: 1.4;
-  color: #2D2A45;
+  font-size: clamp(15px, 4vw, 18px);
+  line-height: 1.35;
+  color: rgb(var(--color-clay-text));
 }
 
 .clay-body {
-  font-family: 'Nunito', sans-serif;
+  font-family: "Nunito", sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 1.5;
-  color: #2D2A45;
+  color: rgb(var(--color-clay-text));
 }
 
 .clay-caption {
-  font-family: 'Nunito', sans-serif;
+  font-family: "Nunito", sans-serif;
   font-weight: 500;
   font-size: 13px;
   line-height: 1.4;
-  color: #8B85A6; /* clay-text-muted */
+  color: rgb(var(--color-clay-text-muted));
+}
+
+/* Native range control aligned with the shared Claymorphism tokens. */
+.clay-slider {
+  height: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border: 1px solid rgb(var(--color-clay-text) / 0.05);
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--color-clay-primary)) 0 var(--clay-slider-progress),
+    rgb(var(--color-clay-bg)) var(--clay-slider-progress) 100%
+  );
+  box-shadow: var(--shadow-clay-pressed);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider:focus {
+  outline: none;
+}
+
+.clay-slider:focus-visible {
+  outline: 2px solid rgb(var(--color-clay-primary) / 0.55);
+  outline-offset: 4px;
+}
+
+.clay-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.clay-slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 3px solid rgb(var(--color-clay-highlight));
+  border-radius: 9999px;
+  background: rgb(var(--color-clay-primary));
+  box-shadow: var(--shadow-clay-raised);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgb(var(--color-clay-highlight));
+  border-radius: 9999px;
+  background: rgb(var(--color-clay-primary));
+  box-shadow: var(--shadow-clay-raised);
+  transition: all 200ms ease-in-out;
+}
+
+.clay-slider:active::-webkit-slider-thumb {
+  box-shadow: var(--shadow-clay-pressed);
+  transform: scale(0.94);
+}
+
+.clay-slider:active::-moz-range-thumb {
+  box-shadow: var(--shadow-clay-pressed);
+  transform: scale(0.94);
 }
 
 /* Custom scrollbars inside Claymorphism components */
@@ -61,9 +261,76 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(163, 150, 208, 0.3);
+  background: rgb(var(--color-clay-text-muted) / 0.3);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(163, 150, 208, 0.5);
+  background: rgb(var(--color-clay-text-muted) / 0.5);
+}
+
+/* Keep ZMP navigation surfaces aligned with the active FinWise theme. */
+.zaui-header,
+.zaui-page {
+  background-color: rgb(var(--color-clay-bg));
+  color: rgb(var(--color-clay-text));
+  transition:
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out;
+}
+
+.zaui-header .zaui-header-title {
+  color: rgb(var(--color-clay-text));
+  transition: color 200ms ease-in-out;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zaui-header .zaui-header-back-btn,
+.zaui-header .zaui-header-back-btn .zaui-icon {
+  color: rgb(var(--color-clay-text));
+  transition: color 200ms ease-in-out;
+}
+
+/* Keep app controls clear of Zalo's native `right-buttons` area. */
+.finwise-header-controls {
+  top: calc(
+    var(--zaui-safe-area-inset-top, env(safe-area-inset-top, 0px)) + 8px
+  );
+  right: calc(
+    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 96px
+  );
+}
+
+/* Reserve space for native right-buttons (96px), three controls, and gaps. */
+.zaui-header {
+  padding-right: calc(
+    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 236px
+  );
+}
+
+@media (max-width: 480px) {
+  .finwise-header-controls {
+    gap: 4px;
+    right: calc(
+      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 88px
+    );
+  }
+  .zaui-header {
+    padding-right: calc(
+      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 192px
+    );
+  }
+}
+input.finwise-localized-date {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+input.finwise-localized-date::-webkit-datetime-edit {
+  color: transparent;
+}
+
+input.finwise-localized-date::-webkit-calendar-picker-indicator {
+  opacity: 1;
 }
