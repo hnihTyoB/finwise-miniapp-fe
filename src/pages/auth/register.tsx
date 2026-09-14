@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth.service";
-import { IconGradients } from "@/components/ui/icons";
+import { IconGradients, EyeIcon, EyeOffIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/logo";
 import { TranslationFunction, useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
@@ -43,6 +43,8 @@ const RegisterPage: React.FC = () => {
   const { openSnackbar } = useSnackbar();
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const { t } = useI18n();
   const registerSchema = useMemo(() => createRegisterSchema(t), [t]);
 
@@ -119,42 +121,82 @@ const RegisterPage: React.FC = () => {
             <Card>
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                 <Input
+                  id="register-fullname-input"
                   label={t("auth.register.fullName")}
                   placeholder={t("auth.register.fullNamePlaceholder")}
                   type="text"
+                  autoComplete="name"
                   error={errors.fullName?.message}
                   {...register("fullName")}
                   disabled={isLoading}
                 />
 
                 <Input
+                  id="register-email-input"
                   label={t("auth.register.gmailLabel")}
                   placeholder="user@gmail.com"
                   type="email"
+                  autoComplete="email"
                   error={errors.email?.message}
                   {...register("email")}
                   disabled={isLoading}
                 />
 
                 <Input
+                  id="register-password-input"
                   label={t("auth.password")}
                   placeholder="••••••••"
-                  type="password"
+                  type={isPasswordVisible ? "text" : "password"}
+                  autoComplete="new-password"
                   error={errors.password?.message}
                   {...register("password")}
                   disabled={isLoading}
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={t(
+                        isPasswordVisible
+                          ? "auth.register.hidePassword"
+                          : "auth.register.showPassword"
+                      )}
+                      aria-pressed={isPasswordVisible}
+                      onClick={() => setIsPasswordVisible((visible) => !visible)}
+                      disabled={isLoading}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-clay-text-muted transition-all duration-200 ease-in-out hover:bg-clay-primary/10 hover:text-clay-primary focus:outline-none focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
+                    </button>
+                  }
                 />
 
                 <Input
+                  id="register-confirm-password-input"
                   label={t("auth.register.confirmPassword")}
                   placeholder="••••••••"
-                  type="password"
+                  type={isConfirmPasswordVisible ? "text" : "password"}
+                  autoComplete="new-password"
                   error={errors.confirmPassword?.message}
                   {...register("confirmPassword")}
                   disabled={isLoading}
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={t(
+                        isConfirmPasswordVisible
+                          ? "auth.register.hideConfirmPassword"
+                          : "auth.register.showConfirmPassword"
+                      )}
+                      aria-pressed={isConfirmPasswordVisible}
+                      onClick={() => setIsConfirmPasswordVisible((visible) => !visible)}
+                      disabled={isLoading}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-clay-text-muted transition-all duration-200 ease-in-out hover:bg-clay-primary/10 hover:text-clay-primary focus:outline-none focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isConfirmPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
+                    </button>
+                  }
                 />
 
-                <Button variant="primary" type="submit" fullWidth disabled={isLoading}>
+                <Button id="btn-register-submit" variant="primary" type="submit" fullWidth disabled={isLoading}>
                   {isLoading ? (
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>

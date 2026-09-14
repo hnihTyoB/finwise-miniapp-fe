@@ -113,4 +113,17 @@ export const rbacService = {
     const response = await apiClient.get('/audit-logs', { params });
     return response.data;
   },
+
+  async archiveAndCleanupAuditLogs(retentionDays?: number): Promise<
+    ApiResponse<{
+      archivedCount: number;
+      cutoffDate: string;
+      retentionDays: number;
+      archiveFileName?: string;
+      r2Uploaded?: boolean;
+    }>
+  > {
+    const response = await apiClient.post('/audit-logs/archive-cleanup', { retentionDays });
+    return response.data;
+  },
 };

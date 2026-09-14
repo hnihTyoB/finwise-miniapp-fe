@@ -12,7 +12,6 @@ import {
   EyeOffIcon,
 } from "@/components/ui/icons";
 import { Logo } from "@/components/logo";
-import { useZaloLogin } from "@/hooks/use-zalo-login";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { getErrorMessage } from "@/lib/error-message";
@@ -46,13 +45,14 @@ const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const setAuth = useAuthStore((state) => state.setAuth);
-  const { handleZaloLogin, isLoading: isZaloLoading } = useZaloLogin();
   const { t } = useI18n();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [rememberedEmail] = useState(getRememberedEmail);
   const loginSchema = useMemo(() => createLoginSchema(t), [t]);
+
+  const isBusy = isSubmitting;
 
   const {
     register,
@@ -103,14 +103,13 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const isBusy = isSubmitting || isZaloLoading;
-
   return (
-    <Page className="page flex flex-col justify-start overflow-y-auto">
+    <Page className="page flex flex-col overflow-y-auto">
       <Header title={t("auth.login.header")} showBackIcon={false} />
       <IconGradients />
 
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-5 pt-2">
+      <div className="flex flex-1 items-center justify-center px-4 py-6">
+      <div className="w-full max-w-sm flex flex-col gap-5">
         {/* Top: Branding */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Logo size={64} alt="FinWise" />
@@ -142,7 +141,7 @@ const LoginPage: React.FC = () => {
               autoComplete="current-password"
               error={errors.password?.message}
               {...register("password")}
-              disabled={isBusy}
+              disabled={isSubmitting}
               endAdornment={
                 <button
                   type="button"
@@ -153,7 +152,7 @@ const LoginPage: React.FC = () => {
                   )}
                   aria-pressed={isPasswordVisible}
                   onClick={() => setIsPasswordVisible((visible) => !visible)}
-                  disabled={isBusy}
+                  disabled={isSubmitting}
                   className="flex h-8 w-8 items-center justify-center rounded-full text-clay-text-muted transition-all duration-200 ease-in-out hover:bg-clay-primary/10 hover:text-clay-primary focus:outline-none focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
@@ -166,7 +165,7 @@ const LoginPage: React.FC = () => {
                 <input
                   type="checkbox"
                   {...register("rememberMe")}
-                  disabled={isBusy}
+                  disabled={isSubmitting}
                   className="h-4 w-4 cursor-pointer rounded border-clay-text-muted accent-clay-primary transition-all duration-200 ease-in-out focus:ring-2 focus:ring-clay-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 <span>{t("auth.login.rememberEmail")}</span>
@@ -197,58 +196,6 @@ const LoginPage: React.FC = () => {
               )}
             </Button>
           </form>
-
-          {/* Divider */}
-          <div className="relative my-1 flex items-center justify-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-clay-highlight/50" />
-            </div>
-            <div className="relative bg-clay-surface px-3 font-nunito text-xs font-semibold text-clay-text-muted uppercase tracking-wider">
-              {t("auth.login.or") || "Hoặc"}
-            </div>
-          </div>
-
-          {/* Zalo 1-Click Login Button */}
-          <button
-            id="btn-zalo-login"
-            type="button"
-            onClick={handleZaloLogin}
-            disabled={isBusy}
-            className="relative flex w-full items-center justify-center gap-2.5 rounded-clay bg-[#0068FF] px-4 py-3 font-nunito text-sm font-bold text-white shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed disabled:cursor-not-allowed disabled:opacity-70 select-none"
-          >
-            {isZaloLoading ? (
-              <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                <span>{t("auth.zalo.loggingIn")}</span>
-              </>
-            ) : (
-              <>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <rect width="24" height="24" rx="6" fill="white" />
-                  <text
-                    x="12"
-                    y="12"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fontSize="14"
-                    fontWeight="900"
-                    fontFamily="Nunito, system-ui, sans-serif"
-                    fill="#0068FF"
-                  >
-                    Z
-                  </text>
-                </svg>
-                <span>{t("auth.zalo.loginButton")}</span>
-              </>
-            )}
-          </button>
         </Card>
 
         {/* Bottom: Link to Register */}
@@ -261,11 +208,7 @@ const LoginPage: React.FC = () => {
             {t("auth.login.registerNow")}
           </span>
         </div>
-
-        {/* Terms note */}
-        <p className="text-center font-nunito text-xs text-clay-text-muted px-4">
-          {t("auth.zalo.termsNote")}
-        </p>
+      </div>
       </div>
     </Page>
   );

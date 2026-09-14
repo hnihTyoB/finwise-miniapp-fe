@@ -171,13 +171,13 @@
       }
     },
     "zalo": {
-      "loginButton": "Đăng nhập bằng Zalo",
-      "loggingIn": "Đang đăng nhập...",
-      "loginSuccess": "Đăng nhập thành công!",
-      "loginFailed": "Đăng nhập thất bại, vui lòng thử lại.",
+      "loginButton": "Liên kết tài khoản",
+      "loggingIn": "Đang liên kết...",
+      "loginSuccess": "Liên kết tài khoản thành công!",
+      "loginFailed": "Liên kết tài khoản thất bại, vui lòng thử lại.",
       "tokenFailed": "Không thể lấy thông tin Zalo, vui lòng thử lại.",
-      "phoneDenied": "Bạn cần cấp quyền số điện thoại để đăng nhập.",
-      "termsNote": "Bằng cách đăng nhập, bạn đồng ý với điều khoản sử dụng của FinWise."
+      "phoneDenied": "Bạn cần cấp quyền số điện thoại để liên kết tài khoản.",
+      "termsNote": "Bằng cách liên kết, bạn đồng ý với điều khoản sử dụng của FinWise."
     },
     "register": {
       "header": "Đăng Ký",
@@ -187,6 +187,10 @@
       "fullNamePlaceholder": "Nguyễn Văn A",
       "gmailLabel": "Email (chỉ nhận @gmail.com)",
       "confirmPassword": "Xác nhận mật khẩu",
+      "showPassword": "Hiện mật khẩu",
+      "hidePassword": "Ẩn mật khẩu",
+      "showConfirmPassword": "Hiện xác nhận mật khẩu",
+      "hideConfirmPassword": "Ẩn xác nhận mật khẩu",
       "submitting": "Đang đăng ký...",
       "submit": "Đăng Ký",
       "hasAccount": "Đã có tài khoản?",
@@ -318,7 +322,23 @@
     "avatarDeleteSuccess": "Đã xóa ảnh đại diện.",
     "avatarTypeInvalid": "Ảnh đại diện phải là JPEG, PNG hoặc WebP.",
     "avatarSizeInvalid": "Ảnh đại diện không được vượt quá 5 MB.",
-    "avatarReadFailed": "Không thể đọc ảnh đã chọn. Vui lòng thử ảnh khác."
+    "avatarReadFailed": "Không thể đọc ảnh đã chọn. Vui lòng thử ảnh khác.",
+    "zaloLink": {
+      "sectionTitle": "Liên kết Zalo",
+      "sectionHint": "Liên kết số điện thoại Zalo với tài khoản FinWise để đăng nhập nhanh trong lần sau.",
+      "linked": "Đã liên kết",
+      "notLinked": "Chưa liên kết",
+      "linkBtn": "Liên kết tài khoản Zalo",
+      "unlinkBtn": "Huỷ liên kết",
+      "linking": "Đang liên kết...",
+      "unlinking": "Đang huỷ...",
+      "linkSuccess": "Liên kết tài khoản Zalo thành công!",
+      "linkFailed": "Liên kết thất bại, vui lòng thử lại.",
+      "unlinkSuccess": "Đã huỷ liên kết tài khoản Zalo.",
+      "unlinkFailed": "Huỷ liên kết thất bại.",
+      "alreadyLinked": "Tài khoản Zalo này đã được liên kết với một tài khoản khác.",
+      "unlinkWarning": "Sau khi huỷ, bạn cần đăng nhập bằng email và mật khẩu."
+    }
   },
   "avatarEditor": {
     "title": "Chỉnh ảnh đại diện",
@@ -1333,11 +1353,22 @@
     },
     "zaloBotLink": {
       "title": "Liên kết Zalo Bot",
-      "hint": "Nhắn tin bất kỳ cho Bot FinWise trên Zalo, sau đó nhập Chat ID nhận được vào ô bên dưới.",
-      "placeholder": "Ví dụ: 6ede9afa66b88fe6d6a9",
+      "hint": "Gửi tin nhắn cho Bot FinWise để kết nối nhận thông báo tự động.",
+      "placeholder": "Ví dụ: dbcb8889dbdc32826bcd",
       "linked": "Đã liên kết Zalo Bot",
       "unlink": "Hủy liên kết",
-      "saveChat": "Lưu Chat ID"
+      "saveChat": "Lưu Chat ID",
+      "oneClickBtn": "Kết nối 1 chạm với Zalo Bot",
+      "oneClickTitle": "Kết Nối Zalo Bot (1 Chạm)",
+      "oneClickDesc": "Nhắn mã bên dưới cho Bot Finwise để hoàn tất kết nối tự động:",
+      "openZalo": "Mở khung chat Zalo Bot",
+      "copyCode": "Sao chép mã",
+      "copied": "Đã sao chép mã!",
+      "waiting": "Đang chờ nhận tin nhắn từ Zalo...",
+      "successLinked": "Đã liên kết Zalo Bot thành công!",
+      "codeExpires": "Mã hết hạn sau",
+      "manualToggle": "Hoặc nhập Chat ID thủ công",
+      "hideManual": "Ẩn nhập thủ công"
     }
   },
   "reminder": {
@@ -2270,7 +2301,8 @@
         "USER_ACTIVATE": "Kích hoạt người dùng",
         "USER_DEACTIVATE": "Vô hiệu hóa người dùng",
         "USER_DELETE": "Xóa người dùng",
-        "USER_RESTORE": "Khôi phục người dùng"
+        "USER_RESTORE": "Khôi phục người dùng",
+        "AUDIT_LOGS_ARCHIVE_CLEANUP": "Lưu trữ & dọn dẹp log"
       },
       "targetType": "Loại đối tượng",
       "targets": { "user": "Người dùng", "role": "Vai trò", "permission": "Quyền hạn" },
@@ -2283,7 +2315,15 @@
       "actor": "Người thực hiện",
       "system": "Hệ thống",
       "ipAddress": "Địa chỉ IP",
-      "userAgent": "Thiết bị truy cập"
+      "userAgent": "Thiết bị truy cập",
+      "retentionPolicyNotice": "Nhật ký kiểm toán được tự động nén lưu trữ và dọn dẹp sau 30 ngày để tối ưu dung lượng hệ thống.",
+      "archiveCleanupBtn": "Dọn dẹp & Lưu trữ ngay",
+      "archiveCleanupConfirmTitle": "Xác nhận dọn dẹp nhật ký kiểm toán",
+      "archiveCleanupConfirmDesc": "Hệ thống sẽ kết xuất toàn bộ bản ghi kiểm toán cũ hơn 30 ngày thành file nén lưu trữ trước khi dọn dẹp khỏi cơ sở dữ liệu. Bạn có chắc chắn muốn thực hiện?",
+      "archiveCleanupSuccess": "Đã hoàn tất lưu trữ và dọn dẹp: {{count}} bản ghi.",
+      "archiveCleanupNoLogs": "Không có bản ghi kiểm toán nào cũ hơn 30 ngày.",
+      "archiveCleanupProcessing": "Đang nén lưu trữ và dọn dẹp...",
+      "archiveCleanupFailed": "Quá trình lưu trữ và dọn dẹp thất bại."
     },
     "errors": {
       "stats": "Không thể tải thống kê quản trị.",

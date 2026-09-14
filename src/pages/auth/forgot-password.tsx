@@ -61,71 +61,75 @@ const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <Page className="page flex flex-col justify-start overflow-y-auto">
+    <Page className="page flex flex-col overflow-y-auto">
       <Header title={t("auth.forgot.header")} showBackIcon={true} onBackClick={() => navigate("/login")} />
       <IconGradients />
 
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-6 px-2 pt-2">
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <Logo size={64} alt="FinWise" />
-          <div className="space-y-1">
-            <h1 className="clay-title-h1 text-clay-primary">{t("auth.forgot.title")}</h1>
-            <p className="clay-caption">{t("auth.forgot.subtitle")}</p>
+      <div className="flex flex-1 items-center justify-center px-4 py-6">
+        <div className="w-full max-w-sm flex flex-col gap-5">
+          <div className="flex flex-col items-center gap-2 text-center">
+            <Logo size={64} alt="FinWise" />
+            <div className="space-y-1">
+              <h1 className="clay-title-h1 text-clay-primary text-2xl sm:text-3xl">{t("auth.forgot.title")}</h1>
+              <p className="clay-caption text-xs sm:text-sm">{t("auth.forgot.subtitle")}</p>
+            </div>
           </div>
-        </div>
 
-        {isSent ? (
-          <Card className="text-center space-y-4">
-            <div className="w-16 h-16 bg-clay-info/20 text-clay-info rounded-full flex items-center justify-center mx-auto shadow-clay-raised border border-clay-highlight">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 className="clay-title-h3 text-clay-primary">{t("auth.forgot.sentTitle")}</h3>
-            <p className="clay-body text-sm">
-              {t("auth.forgot.sentDescription")}
-            </p>
-            <Button variant="primary" fullWidth onClick={() => navigate("/reset-password")}>
-              {t("auth.forgot.enterResetCode")}
-            </Button>
-          </Card>
-        ) : (
-          <>
-            <Card>
-              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-                <Input
-                  label={t("auth.forgot.linkedEmail")}
-                  placeholder="user@gmail.com"
-                  type="email"
-                  error={errors.email?.message}
-                  {...register("email")}
-                  disabled={isLoading}
-                />
-
-                <Button variant="primary" type="submit" fullWidth disabled={isLoading}>
-                  {isLoading ? (
-                    <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
-                      <span>{t("auth.forgot.submitting")}</span>
-                    </div>
-                  ) : (
-                    t("auth.forgot.submit")
-                  )}
-                </Button>
-              </form>
+          {isSent ? (
+            <Card className="p-5 text-center space-y-4 shadow-clay-raised">
+              <div className="w-16 h-16 bg-clay-info/20 text-clay-info rounded-full flex items-center justify-center mx-auto shadow-clay-raised border border-clay-highlight">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className="clay-title-h3 text-clay-primary">{t("auth.forgot.sentTitle")}</h3>
+              <p className="clay-body text-sm">
+                {t("auth.forgot.sentDescription")}
+              </p>
+              <Button id="btn-forgot-enter-code" variant="primary" fullWidth onClick={() => navigate("/reset-password")}>
+                {t("auth.forgot.enterResetCode")}
+              </Button>
             </Card>
+          ) : (
+            <>
+              <Card className="p-5 flex flex-col gap-4 shadow-clay-raised">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+                  <Input
+                    id="forgot-email-input"
+                    label={t("auth.forgot.linkedEmail")}
+                    placeholder="user@gmail.com"
+                    type="email"
+                    autoComplete="email"
+                    error={errors.email?.message}
+                    {...register("email")}
+                    disabled={isLoading}
+                  />
 
-            <div className="text-center text-sm font-nunito text-clay-text-muted">
-              {t("auth.forgot.rememberPassword")}{" "}
-              <span
-                onClick={() => navigate("/login")}
-                className="text-clay-primary font-bold hover:underline cursor-pointer"
-              >
-                {t("auth.forgot.login")}
-              </span>
-            </div>
-          </>
-        )}
+                  <Button id="btn-forgot-submit" variant="primary" type="submit" fullWidth disabled={isLoading} className="mt-1">
+                    {isLoading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 border-2 border-clay-on-primary border-t-transparent rounded-full animate-spin"></div>
+                        <span>{t("auth.forgot.submitting")}</span>
+                      </div>
+                    ) : (
+                      t("auth.forgot.submit")
+                    )}
+                  </Button>
+                </form>
+              </Card>
+
+              <div className="text-center text-sm font-nunito text-clay-text-muted">
+                {t("auth.forgot.rememberPassword")}{" "}
+                <span
+                  onClick={() => navigate("/login")}
+                  className="text-clay-primary font-bold hover:underline cursor-pointer select-none"
+                >
+                  {t("auth.forgot.login")}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </Page>
   );
