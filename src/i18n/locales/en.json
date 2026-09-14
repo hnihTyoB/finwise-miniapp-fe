@@ -1272,8 +1272,11 @@
       "goalDueMessage": "The target date is {{date}}.",
       "unusualTitle": "Unusual transaction detected",
       "unusualMessage": "This expense is significantly higher than your recent spending in the same wallet.",
-      "reminderFallback": "A scheduled financial reminder is due."
+      "reminderFallback": "A scheduled financial reminder is due.",
+      "recurringDueMessage": "Recurring transaction is due on {{date}}.",
+      "recurringDueMessageWithName": "Recurring transaction ({{name}}) is due on {{date}}."
     },
+    "dueDateLabel": "Due date",
     "settings": {
       "alertTitle": "Alert types",
       "alertHint": "Choose which financial signals FinWise should monitor.",
