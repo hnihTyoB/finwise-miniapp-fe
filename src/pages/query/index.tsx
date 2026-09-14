@@ -58,10 +58,10 @@ const QueryPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t("query.pageTitle")} showBackIcon={true} />
 
-      <div className="mx-auto max-w-md space-y-5 p-4">
+      <div className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-16">
         <Card className="space-y-1 border border-clay-primary/30 bg-clay-surface p-4 shadow-clay-raised">
           <h3 className="font-baloo text-sm font-bold text-clay-primary">{t("query.bannerTitle")}</h3>
           <p className="text-xs font-medium leading-relaxed text-clay-text-muted">

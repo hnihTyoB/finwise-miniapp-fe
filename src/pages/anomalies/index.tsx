@@ -15,10 +15,10 @@ const AnomaliesPage: React.FC = () => {
   const isLoading = recentQuery.isLoading;
 
   return (
-    <Page className="page min-h-screen pb-12 bg-clay-bg">
+    <Page className="page">
       <Header title={t("anomalies.pageTitle")} showBackIcon={true} />
 
-      <div className="p-4 space-y-5 max-w-md mx-auto">
+      <div className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-16">
         {/* Interactive Realtime Evaluator */}
         <AnomalyChecker />
 
