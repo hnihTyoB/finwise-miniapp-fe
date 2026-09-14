@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 export interface ZaloLinkCodeData {
   linkCode: string;
   expiresInSeconds: number;
+  botId?: string;
   botUsername: string;
   botDisplayName: string;
   deepLinkUrl: string;
