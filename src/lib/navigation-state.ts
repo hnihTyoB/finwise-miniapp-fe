@@ -6,6 +6,7 @@ export interface FinWiseNavigationState {
   fromAIRecommendations?: boolean;
   fromReports?: boolean;
   transactionId?: string;
+  scheduleId?: string;
   transactionTypeFilter?: TransactionType;
   categoryIdFilter?: string;
   walletIdFilter?: string;
@@ -40,6 +41,12 @@ export function getTransactionTypeFilter(state: unknown): TransactionType | unde
 export function getTransactionId(state: unknown): string | undefined {
   if (!state || typeof state !== "object") return undefined;
   const value = (state as FinWiseNavigationState).transactionId;
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+export function getScheduleId(state: unknown): string | undefined {
+  if (!state || typeof state !== "object") return undefined;
+  const value = (state as FinWiseNavigationState).scheduleId;
   return typeof value === "string" && value.trim() ? value : undefined;
 }
 

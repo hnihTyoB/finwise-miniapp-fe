@@ -21,6 +21,11 @@ export const recurringTransactionService = {
     return ensureSuccess(response.data);
   },
 
+  async getById(id: string): Promise<RecurringTransactionResponse<RecurringTransactionSchedule>> {
+    const response = await apiClient.get<RecurringTransactionResponse<RecurringTransactionSchedule>>(`/recurring-transactions/${id}`);
+    return ensureSuccess(response.data);
+  },
+
   async create(input: RecurringTransactionInput): Promise<RecurringTransactionResponse<RecurringTransactionSchedule>> {
     const response = await apiClient.post<RecurringTransactionResponse<RecurringTransactionSchedule>>("/recurring-transactions", input);
     return ensureSuccess(response.data);

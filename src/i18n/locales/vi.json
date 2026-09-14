@@ -1319,8 +1319,11 @@
       "goalDueMessage": "Ngày mục tiêu là {{date}}.",
       "unusualTitle": "Phát hiện giao dịch bất thường",
       "unusualMessage": "Khoản chi này cao hơn đáng kể so với lịch sử chi tiêu gần đây trong cùng ví.",
-      "reminderFallback": "Một lịch nhắc tài chính đã đến hạn."
+      "reminderFallback": "Một lịch nhắc tài chính đã đến hạn.",
+      "recurringDueMessage": "Giao dịch định kỳ sắp đến hạn thực hiện vào ngày {{date}}.",
+      "recurringDueMessageWithName": "Giao dịch định kỳ ({{name}}) sắp đến hạn thực hiện vào ngày {{date}}."
     },
+    "dueDateLabel": "Ngày đến hạn",
     "settings": {
       "alertTitle": "Loại cảnh báo",
       "alertHint": "Chọn những tín hiệu tài chính bạn muốn FinWise theo dõi.",

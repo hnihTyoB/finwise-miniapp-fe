@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Header, Page, useSnackbar } from "zmp-ui";
+import React, { useEffect, useRef, useState } from "react";
+import { Header, Page, useLocation, useSnackbar } from "zmp-ui";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,6 +10,7 @@ import {
   useCreateRecurringTransaction,
   useDeleteRecurringTransaction,
   usePauseRecurringTransaction,
+  useRecurringTransaction,
   useRecurringTransactions,
   useResumeRecurringTransaction,
   useUpdateRecurringTransaction,
@@ -20,6 +21,7 @@ import { useI18n } from "@/i18n";
 import { formatBusinessDate } from "@/lib/business-time";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import { normalizeAmountInput } from "@/lib/money-input";
+import { getScheduleId } from "@/lib/navigation-state";
 import {
   RecurringTransactionInput,
   RecurringTransactionSchedule,
@@ -29,6 +31,7 @@ import { RecurringTransactionDetailsModal } from "./components/RecurringTransact
 import { RecurringTransactionFormModal } from "./components/RecurringTransactionFormModal";
 
 const RecurringTransactionsPage: React.FC = () => {
+  const location = useLocation();
   const { t, formatCurrency, intlLocale } = useI18n();
   const { openSnackbar } = useSnackbar();
 
@@ -53,6 +56,45 @@ const RecurringTransactionsPage: React.FC = () => {
 
   const schedules = query.data?.data || [];
   const isSaving = createMutation.isPending || updateMutation.isPending;
+
+  const stateScheduleId = getScheduleId(location.state);
+  const searchParams = new URLSearchParams(
+    location.search || (typeof window !== "undefined" ? window.location.search : "")
+  );
+  const urlScheduleId = searchParams.get("id");
+  const targetScheduleId = stateScheduleId || urlScheduleId || undefined;
+
+  const openedScheduleRef = useRef<string>();
+
+  // Fetch individual schedule if targetScheduleId is specified but not in current list
+  const shouldFetchSingle = Boolean(
+    targetScheduleId &&
+    !query.isLoading &&
+    !schedules.some((s) => s.id === targetScheduleId)
+  );
+  const singleScheduleQuery = useRecurringTransaction(targetScheduleId || "", shouldFetchSingle);
+
+  // Auto-open details modal when targetScheduleId matches a schedule in the list
+  useEffect(() => {
+    if (!targetScheduleId || openedScheduleRef.current === targetScheduleId) return;
+
+    const found = schedules.find((s) => s.id === targetScheduleId);
+    if (found) {
+      openedScheduleRef.current = targetScheduleId;
+      setDetails(found);
+    }
+  }, [schedules, targetScheduleId]);
+
+  // Auto-open details modal if loaded via singleScheduleQuery
+  useEffect(() => {
+    if (!targetScheduleId || openedScheduleRef.current === targetScheduleId) return;
+
+    const schedule = singleScheduleQuery.data?.data;
+    if (schedule && schedule.id === targetScheduleId) {
+      openedScheduleRef.current = targetScheduleId;
+      setDetails(schedule);
+    }
+  }, [singleScheduleQuery.data?.data, targetScheduleId]);
 
   const formatDate = (value: string) => formatBusinessDate(value, intlLocale, {
     day: "2-digit", month: "2-digit", year: "numeric",

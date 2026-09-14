@@ -94,6 +94,8 @@ const NotificationsPage: React.FC = () => {
       if (/^https:\/\//i.test(item.actionUrl)) window.open(item.actionUrl, "_blank", "noopener,noreferrer");
       else {
         const transactionPathMatch = item.actionUrl.match(/^\/transactions\/([^/?#]+)/);
+        const recurringIdMatch = item.actionUrl.match(/[?&]id=([^/?#&]+)/);
+
         const dataTransactionId = item.data?.transactionId;
         const transactionId = typeof dataTransactionId === "string"
           ? dataTransactionId
@@ -101,9 +103,20 @@ const NotificationsPage: React.FC = () => {
             ? item.sourceId
             : transactionPathMatch?.[1];
 
+        const dataScheduleId = item.data?.scheduleId;
+        const scheduleId = typeof dataScheduleId === "string"
+          ? dataScheduleId
+          : recurringIdMatch?.[1];
+
         navigate(
           transactionPathMatch ? "/transactions" : item.actionUrl,
-          { state: { fromNotifications: true, ...(transactionId ? { transactionId } : {}) } },
+          {
+            state: {
+              fromNotifications: true,
+              ...(transactionId ? { transactionId } : {}),
+              ...(scheduleId ? { scheduleId } : {}),
+            },
+          },
         );
       }
     };
