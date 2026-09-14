@@ -178,7 +178,7 @@ const TransfersPage: React.FC = () => {
       <Header title={t("transfer.header")} showBackIcon onBackClick={() => navigate("/")} />
       <IconGradients />
 
-      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-4 px-4 pb-16">
+      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-4 pb-16">
         <Card className="overflow-hidden p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-clay bg-clay-warning/20 shadow-clay-pressed">

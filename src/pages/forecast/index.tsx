@@ -28,10 +28,10 @@ const ForecastPage: React.FC = () => {
   const isError = runwayQuery.isError || depletionQuery.isError;
 
   return (
-    <Page className="page min-h-screen pb-12 bg-clay-bg">
+    <Page className="page">
       <Header title={t("forecast.pageTitle")} showBackIcon={true} />
 
-      <div className="p-4 space-y-5 max-w-md mx-auto">
+      <div className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-16">
         {/* Horizon Selector Tabs */}
         <div className="space-y-2">
           <label className="clay-caption uppercase text-clay-text-muted font-bold text-[10px] tracking-wider">

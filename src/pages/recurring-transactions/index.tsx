@@ -128,9 +128,9 @@ const RecurringTransactionsPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t("recurringTransactions.pageTitle")} showBackIcon />
-      <div className="mx-auto max-w-md space-y-5 p-4">
+      <div className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-16">
         <Card className="space-y-3 border border-clay-primary/30 p-5">
           <div>
             <h2 className="font-baloo text-base font-bold text-clay-primary">{t("recurringTransactions.bannerTitle")}</h2>

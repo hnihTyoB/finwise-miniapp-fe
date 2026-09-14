@@ -48,10 +48,10 @@ const SimulationsPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t("simulations.pageTitle")} showBackIcon={true} />
 
-      <div className="mx-auto max-w-md space-y-5 p-4">
+      <div className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-16">
         {presetsQuery.isLoading && <SimulationSkeleton />}
 
         {!presetsQuery.isLoading && presetsQuery.isError && (
