@@ -23,6 +23,8 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
   const [linkCodeData, setLinkCodeData] = useState<ZaloLinkCodeData | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isCopied, setIsCopied] = useState(false);
+  const [isCopiedUrl, setIsCopiedUrl] = useState(false);
+
   const [showManualInput, setShowManualInput] = useState(false);
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -99,16 +101,15 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
     }
   };
 
-  const handleCopyCode = async () => {
+  const handleCopyCode = (isFullCommand = false) => {
     if (!linkCodeData) return;
-    try {
-      await navigator.clipboard.writeText(linkCodeData.linkCode);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    } catch {
-      // Fallback nếu clipboard API bị chặn
-    }
+    const textToCopy = isFullCommand ? `/link ${linkCodeData.linkCode}` : linkCodeData.linkCode;
+    // Fire-and-forget clipboard, không block hiệu ứng nút
+    if (navigator?.clipboard) navigator.clipboard.writeText(textToCopy).catch(() => {});
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
   };
+
 
   const handleUnlink = async () => {
     try {
@@ -174,7 +175,6 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
       {isZaloEnabled && (
         <Card className="p-5">
           <div className="flex items-start gap-3">
-            <span className="text-2xl">💬</span>
             <div className="flex-1">
               <h2 className="clay-title-h3">{t("notification.zaloBotLink.title")}</h2>
               {isZaloLinked ? (
@@ -220,51 +220,89 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
                   </span>
                 </div>
 
-                <p className="clay-caption text-xs text-blue-800">
-                  {t("notification.zaloBotLink.oneClickDesc")}
-                </p>
-
-                {/* Box hiển thị mã lớn */}
-                <div className="flex items-center justify-between rounded-clay-sm bg-white p-3 border border-blue-200 shadow-clay-pressed">
-                  <span className="font-mono text-xl font-extrabold tracking-widest text-blue-900">
-                    {linkCodeData.linkCode}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyCode}
-                    className="rounded-clay-sm bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-200 transition-colors"
-                  >
-                    {isCopied ? t("notification.zaloBotLink.copied") : t("notification.zaloBotLink.copyCode")}
-                  </button>
+                {/* Bước 1: Copy lệnh */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 font-nunito text-[10px] font-bold text-white">1</span>
+                    <span className="font-nunito text-xs font-bold text-blue-900">{t("notification.zaloBotLink.step1Title")}</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-clay-sm bg-white p-3 border border-blue-200 shadow-clay-pressed">
+                    <code className="flex-1 font-mono text-sm font-extrabold tracking-widest text-blue-900 select-all">
+                      /link {linkCodeData.linkCode}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCode(true)}
+                      className={`shrink-0 rounded-clay-sm px-3 py-1.5 text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 ${isCopied ? "bg-green-600 text-white" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+                    >
+                      {isCopied ? (
+                        <>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                          <span>{t("notification.zaloBotLink.copied")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                          <span>{t("notification.zaloBotLink.copyCommand")}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
-                {/* Nút mở thẳng sang Zalo */}
-                <div className="flex gap-2">
-                  <a
-                    href={linkCodeData.deepLinkUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex-1 rounded-clay-sm bg-blue-600 px-3 py-2 text-center font-nunito text-xs font-bold text-white shadow-clay-raised hover:bg-blue-700 transition-colors"
-                  >
-                    {t("notification.zaloBotLink.openZalo")}
-                  </a>
+                {/* Bước 2: Copy link bot */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 font-nunito text-[10px] font-bold text-white">2</span>
+                    <span className="font-nunito text-xs font-bold text-blue-900">{t("notification.zaloBotLink.step2Title")}</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-clay-sm bg-white p-3 border border-blue-200 shadow-clay-pressed">
+                    <span className="flex-1 font-mono text-xs font-bold text-blue-900 break-all select-all">
+                      {linkCodeData.deepLinkUrl || `https://bot.zaloplatforms.com/bots/${linkCodeData.botId || "3517263789471244097"}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = linkCodeData.deepLinkUrl || `https://bot.zaloplatforms.com/bots/${linkCodeData.botId || "3517263789471244097"}`;
+                        if (navigator?.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+                        setIsCopiedUrl(true);
+                        setTimeout(() => setIsCopiedUrl(false), 2000);
+                      }}
+                      className={`shrink-0 rounded-clay-sm px-3 py-1.5 text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 ${isCopiedUrl ? "bg-green-600 text-white" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+                    >
+                      {isCopiedUrl ? (
+                        <>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                          <span>{t("notification.zaloBotLink.copied")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                          <span>{t("notification.zaloBotLink.copyUrl")}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-blue-600 animate-ping"></span>
+                    <span className="clay-caption text-xs text-blue-700 font-medium">
+                      {t("notification.zaloBotLink.waiting")}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setLinkCodeData(null)}
-                    className="rounded-clay-sm border border-gray-300 bg-white px-3 py-2 font-nunito text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                    className="rounded-clay-sm border border-gray-300 bg-white px-3 py-1.5 font-nunito text-xs font-semibold text-gray-600 hover:bg-gray-50"
                   >
                     {t("common.cancel")}
                   </button>
                 </div>
-
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="h-2 w-2 rounded-full bg-blue-600 animate-ping"></span>
-                  <span className="clay-caption text-xs text-blue-700 font-medium">
-                    {t("notification.zaloBotLink.waiting")}
-                  </span>
-                </div>
               </div>
             )}
+
 
             {/* TH3: Đã liên kết -> Hiện nút Hủy liên kết */}
             {isZaloLinked && (
