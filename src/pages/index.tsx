@@ -274,6 +274,11 @@ function HomePage() {
                 {t("home.categories")}
               </Button>
             </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.STATEMENT_READ}>
+              <Button variant="secondary" fullWidth onClick={() => navigate("/statements")}>
+                {t("home.statements")}
+              </Button>
+            </PermissionGate>
             <PermissionGate permission={PERMISSIONS.NOTIFICATION_READ}>
               <Button
                 variant="secondary"
