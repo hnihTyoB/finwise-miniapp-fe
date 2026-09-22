@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { PermissionGate } from '@/components/shared/PermissionGate';
+import { IconGradients } from '@/components/ui/icons';
 import { PERMISSIONS } from '@/common/constants';
 import {
   useAdminRoles,
@@ -62,9 +63,10 @@ const AdminUserDetailPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.userDetail.title')} showBackIcon onBackClick={() => navigate('/admin/users')} />
-      <main className="mx-auto w-full max-w-4xl space-y-5 px-4 pt-6">
+      <IconGradients />
+      <main className="mx-auto mt-4 flex w-full max-w-4xl flex-col gap-5 pb-12">
         {userQuery.isLoading ? (
           <AdminSkeleton rows={3} />
         ) : userQuery.isError || !user ? (

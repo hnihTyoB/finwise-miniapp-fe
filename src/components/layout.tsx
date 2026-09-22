@@ -59,6 +59,8 @@ const AdminNotificationsPage = React.lazy(() => import("@/pages/admin/notificati
 const AdminAiPage = React.lazy(() => import("@/pages/admin/ai/index"));
 const IntegrationsPage = React.lazy(() => import("@/pages/integrations/index"));
 const StatementsPage = React.lazy(() => import("@/pages/statements/index"));
+const DataManagementPage = React.lazy(() => import("@/pages/data-management/index"));
+const AccountHandoverPage = React.lazy(() => import("@/pages/account-handover/index"));
 const NotFoundPage = React.lazy(() => import("@/pages/not-found/index"));
 
 import { PermissionGate } from "@/components/shared/PermissionGate";
@@ -205,6 +207,8 @@ export const Layout = () => {
                       <Route path="/admin/roles" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ROLE_READ} fallback={<AccessDenied />}><RolesPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/ai-assistant" element={<AuthGuard><PermissionGate permission={PERMISSIONS.AI_ASSISTANT_USE} fallback={<AccessDenied />}><AIAssistantPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
+                      <Route path="/data-management" element={<AuthGuard><DataManagementPage /></AuthGuard>}></Route>
+                      <Route path="/account-handover" element={<AuthGuard><AccountHandoverPage /></AuthGuard>}></Route>
                       {/* 404 Catch-All Route */}
                       <Route path="*" element={<NotFoundPage />}></Route>
                     </AnimationRoutes>

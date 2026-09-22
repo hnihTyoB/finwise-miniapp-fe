@@ -31,11 +31,11 @@ const IntegrationsPage: React.FC = () => {
   if (!canReadApiKeys && !canReadWebhooks) return <AccessDenied />;
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t("integrations.header")} showBackIcon onBackClick={() => navigate("/admin")} />
       <IconGradients />
-      <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-6">
-        <div className="flex items-center gap-3 px-1">
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
+        <div className="flex items-center gap-3">
           <span className="relative flex h-12 w-16 items-center justify-center">
             <span className="absolute left-0 rounded-clay-sm bg-clay-primary p-2 text-clay-on-primary shadow-clay-raised"><KeyIcon size={20} /></span>
             <span className="absolute right-0 rounded-clay-sm bg-clay-info p-2 text-clay-on-primary shadow-clay-raised"><NotificationIcon size={20} /></span>
