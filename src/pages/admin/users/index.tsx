@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { PermissionGate } from '@/components/shared/PermissionGate';
+import { IconGradients } from '@/components/ui/icons';
 import { PERMISSIONS } from '@/common/constants';
 import {
   useAdminRoles,
@@ -123,9 +124,10 @@ const AdminUsersPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.users.title')} showBackIcon onBackClick={() => navigate('/admin')} />
-      <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-6">
+      <IconGradients />
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

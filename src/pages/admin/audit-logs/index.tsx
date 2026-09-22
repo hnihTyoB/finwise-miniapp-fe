@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
+import { IconGradients } from '@/components/ui/icons';
 import { LocalizedDateInput } from '@/components/shared/LocalizedDateInput';
 import { addCalendarDays, businessDateStartIso } from '@/lib/business-time';
 import { useAdminAuditLogs, useArchiveCleanupAuditLogs } from '@/hooks/use-admin';
@@ -89,9 +90,10 @@ const AdminAuditLogsPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.audit.title')} showBackIcon onBackClick={() => navigate('/admin')} />
-      <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-6">
+      <IconGradients />
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
         {/* Retention Policy Banner */}
         <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-clay-info/30 bg-clay-info/10 p-4 shadow-clay-raised">
           <div className="flex items-start gap-3">

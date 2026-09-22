@@ -294,6 +294,9 @@ function HomePage() {
                 )}
               </Button>
             </PermissionGate>
+            <Button variant="secondary" fullWidth onClick={() => navigate("/data-management")}>
+              {t("dataManagement.header")}
+            </Button>
             <Button variant="secondary" fullWidth onClick={() => navigate("/profile")}>
               {t("home.profile")}
             </Button>

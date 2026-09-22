@@ -272,7 +272,7 @@ const RolesPage: React.FC = () => {
       />
       <IconGradients />
 
-      <div className="flex flex-col gap-5 mt-4 pb-20">
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
         {/* Banner Header Card */}
         <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/60 shadow-clay-raised">
           <div className="p-3 bg-clay-primary/10 rounded-full text-clay-primary flex-none">
@@ -424,7 +424,7 @@ const RolesPage: React.FC = () => {
               </div>
             )}
         </div>
-      </div>
+      </main>
 
       {/* ======================================================== */}
       {/* MODAL: PERMISSION MATRIX EDITOR */}

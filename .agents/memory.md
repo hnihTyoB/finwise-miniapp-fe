@@ -102,6 +102,12 @@ File này lưu trữ các quyết định thiết kế dài hạn và trạng th
   - Tích hợp hook `useStatementJob` và `useStatementHistory` tự động polling trạng thái (mỗi 2.5s - 3s) khi có job ở trạng thái PENDING hoặc PROCESSING. Tải file an toàn qua blob request có đính kèm Bearer token tự động hoặc mở trực tiếp presigned Cloudflare R2 URL, có thông báo toast phản hồi thành công/thất bại qua `useSnackbar`.
   - Route `/statements` được bảo vệ bởi `PermissionGate` với quyền `PERMISSIONS.STATEMENT_READ`. Nút điều hướng trên Trang chủ xuất hiện trong nhóm Mô-đun Tài chính Cốt lõi khi người dùng có quyền đọc. Tiêu đề tài liệu tự động cập nhật qua `DocumentTitle`.
   - Đầy đủ hỗ trợ đa ngôn ngữ Việt - Anh qua `src/i18n/`.
+- **Quy chuẩn bố cục trang (Page Layout & Safe-Area Padding Standards)**:
+  - `.page` trong `src/css/app.scss` đã có sẵn padding ngang mặc định (14px/16px) và padding an toàn cho header/bottom-nav.
+  - Tuyệt đối KHÔNG bọc thêm `px-4`, `p-4`, `min-h-screen`, `bg-clay-bg` bên trong `<Page className="page">` hoặc trên container con cấp 1 (như `<main>`), vì sẽ gây ra hiện tượng cộng dồn padding (32px+ mỗi bên), khiến viền hai bên màn hình bị thụt vào quá lớn trên thiết bị di động.
+  - Cấu trúc chuẩn áp dụng đồng nhất cho toàn bộ các trang (bao gồm cả phân hệ Quản lý dữ liệu `/data-management`, Chuyển giao `/account-handover`, Tích hợp API Key & Webhooks `/admin/integrations`, và toàn bộ các trang thuộc Trung tâm quản trị `/admin/*`):
+    `<Page className="page">` -> `<Header ... />` -> `<IconGradients />` -> `<main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">` (hoặc `max-w-lg`/`max-w-4xl` tùy đặc thù trang).
+  - **Khoảng cách hàng nút điều khiển trên Header (`.finwise-header-controls`)**: Nút chuyển đổi ngôn ngữ (Language Switcher), Darkmode và Thông báo được đặt cố định ở góc trên bên phải. Để tránh chạm viền hoặc đè lên cụm nút đóng/tùy chọn mặc định của Zalo (capsule buttons chiếm khoảng 88-96px từ mép phải), `.finwise-header-controls` phải giữ khoảng cách `right: calc(var(--zaui-safe-area-inset-right) + 104px)` trên màn hình di động (<= 480px) và `+ 108px` trên desktop; đồng thời `.zaui-header` phải có `padding-right: calc(var(--zaui-safe-area-inset-right) + 224px)` (hoặc `+ 248px`) để tiêu đề không bị che khuất.
 
 ## Khi cập nhật file này
 
