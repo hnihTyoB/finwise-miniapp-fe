@@ -35,6 +35,7 @@ export interface HandoverStatusResponse {
   targetUserName?: string | null;
   otpPrompt?: string;
   otpCodeDev?: string;
+  sourceUserEmailMasked?: string;
 }
 
 export interface ClaimHandoverRequest {

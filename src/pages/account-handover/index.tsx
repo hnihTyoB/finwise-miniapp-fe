@@ -24,6 +24,7 @@ import {
   TransferIcon,
   BudgetIcon,
   SavingGoalIcon,
+  MailIcon,
 } from "@/components/ui/icons";
 import { useAuthStore } from "@/stores/auth-store";
 import { handoverService } from "@/services/handover.service";
@@ -57,6 +58,7 @@ export const AccountHandoverPage: React.FC = () => {
   const [targetUserName, setTargetUserName] = useState<string>("");
   const [otpPrompt, setOtpPrompt] = useState<string>("");
   const [otpDevCode, setOtpDevCode] = useState<string>("");
+  const [maskedEmail, setMaskedEmail] = useState<string>("");
   const [otpInput, setOtpInput] = useState<string>("");
   const [senderTimeLeft, setSenderTimeLeft] = useState<number>(900);
   const [isInitiating, setIsInitiating] = useState<boolean>(false);
@@ -162,6 +164,7 @@ export const AccountHandoverPage: React.FC = () => {
             if (statusRes.targetUserName) setTargetUserName(statusRes.targetUserName);
             if (statusRes.otpPrompt) setOtpPrompt(statusRes.otpPrompt);
             if (statusRes.otpCodeDev) setOtpDevCode(statusRes.otpCodeDev);
+            if (statusRes.sourceUserEmailMasked) setMaskedEmail(statusRes.sourceUserEmailMasked);
           } else if (statusRes.status === "EXPIRED") {
             setSenderStatus("EXPIRED");
           }
@@ -222,6 +225,7 @@ export const AccountHandoverPage: React.FC = () => {
       setSenderStatus("IDLE");
       setInitiateData(null);
       setOtpInput("");
+      setMaskedEmail("");
       openSnackbar({
         type: "info",
         text: t("handover.cancelled") || "Đã hủy phiên chuyển giao",
@@ -461,6 +465,10 @@ export const AccountHandoverPage: React.FC = () => {
                         {t("handover.warningNotice4") ||
                           "Mã QR và mã PIN sẽ tự động hết hạn sau 15 phút."}
                       </li>
+                      <li>
+                        {t("handover.warningNoticeEmail") ||
+                          "Tài khoản cần có liên kết Email để nhận mã xác thực OTP ký duyệt chuyển giao."}
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -618,6 +626,22 @@ export const AccountHandoverPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Email Sent Banner (Production / Real Flow) */}
+                {maskedEmail && (
+                  <div className="p-3.5 rounded-clay-sm bg-clay-income/10 border border-clay-income/25 flex items-start gap-2.5">
+                    <MailIcon size={18} className="text-clay-income-dark shrink-0 mt-0.5" />
+                    <div className="text-xs text-clay-text leading-relaxed">
+                      <span className="font-bold text-clay-income-dark block">
+                        {t("handover.otpEmailSentTitle") || "Đã gửi mã OTP qua Email"}
+                      </span>
+                      <span>
+                        {t("handover.otpEmailSentDesc") || "Kiểm tra hộp thư đến (hoặc hòm thư Rác/Spam) của:"}{" "}
+                        <strong className="text-clay-primary font-bold">{maskedEmail}</strong>
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Sandbox / Dev OTP Code Notice (if present) */}
                 {otpDevCode && (
