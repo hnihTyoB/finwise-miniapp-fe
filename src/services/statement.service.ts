@@ -1,4 +1,6 @@
-import { apiClient } from "@/lib/api-client";
+import { apiClient, API_BASE_URL } from "@/lib/api-client";
+import { safeStorage } from "@/lib/storage";
+import { useAuthStore } from "@/stores/auth-store";
 import {
   CreateStatementExportDto,
   StatementHistoryResponse,
@@ -36,15 +38,54 @@ export const statementService = {
     return response.data.data;
   },
 
-  async downloadStatement(jobId: string, downloadUrl?: string | null): Promise<Blob> {
-    const targetUrl =
-      downloadUrl && downloadUrl.startsWith("http")
-        ? downloadUrl
-        : `/statements/jobs/${jobId}/download`;
+  getDirectDownloadUrl(jobId: string, downloadUrl?: string | null): string {
+    if (downloadUrl && downloadUrl.startsWith("http")) {
+      return downloadUrl;
+    }
+    const token = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
+    const query = token ? `?proxy=true&token=${encodeURIComponent(token)}` : "?proxy=true";
+    return `${API_BASE_URL}/statements/jobs/${jobId}/download${query}`;
+  },
 
-    const response = await apiClient.get<Blob>(targetUrl, {
-      responseType: "blob",
-    });
+  getBackendProxyDownloadUrl(jobId: string): string {
+    const token = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
+    const query = token ? `?proxy=true&token=${encodeURIComponent(token)}` : "?proxy=true";
+    return `${API_BASE_URL}/statements/jobs/${jobId}/download${query}`;
+  },
+
+  /**
+   * Returns a proxy URL with the filename (and extension) in the path.
+   * This is needed for Zalo openDocument to detect the file type from the URL extension.
+   * Example: /api/v1/statements/jobs/:id/download/finwise-statement-xxxx.pdf?proxy=true&inline=true&token=...
+   */
+  getDocumentViewerUrl(jobId: string, filename: string): string {
+    const token = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
+    const query = token
+      ? `?proxy=true&inline=true&token=${encodeURIComponent(token)}`
+      : "?proxy=true&inline=true";
+    return `${API_BASE_URL}/statements/jobs/${jobId}/download/${encodeURIComponent(filename)}${query}`;
+  },
+
+  /**
+   * Returns a proxy URL with filename (and extension) in path, WITHOUT inline=true.
+   * This ensures Content-Disposition: attachment for Zalo downloadFile (CSV, XLSX, PDF).
+   */
+  getProxyDownloadUrl(jobId: string, filename: string): string {
+    const token = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
+    const query = token
+      ? `?proxy=true&token=${encodeURIComponent(token)}`
+      : "?proxy=true";
+    return `${API_BASE_URL}/statements/jobs/${jobId}/download/${encodeURIComponent(filename)}${query}`;
+  },
+
+  async downloadStatement(jobId: string): Promise<Blob> {
+    const response = await apiClient.get<Blob>(
+      `/statements/jobs/${jobId}/download?proxy=true`,
+      {
+        responseType: "blob",
+      },
+    );
     return response.data;
   },
 };
+

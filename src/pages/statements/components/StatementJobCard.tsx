@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { ClockIcon, DownloadIcon, LockIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
+import { downloadStatementFile, getStatementFileName } from "@/lib/file-download";
 import { statementService } from "@/services/statement.service";
 import { StatementJobItem } from "@/types/statement";
 
@@ -13,9 +14,14 @@ interface StatementJobCardProps {
   job: StatementJobItem;
   walletName?: string;
   onRefresh?: () => void;
+  isHighlighted?: boolean;
 }
 
-export const StatementJobCard: React.FC<StatementJobCardProps> = ({ job, walletName }) => {
+export const StatementJobCard: React.FC<StatementJobCardProps> = ({
+  job,
+  walletName,
+  isHighlighted = false,
+}) => {
   const { formatDate, formatNumber, t } = useI18n();
   const { openSnackbar } = useSnackbar();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -25,29 +31,36 @@ export const StatementJobCard: React.FC<StatementJobCardProps> = ({ job, walletN
     setIsDownloading(true);
 
     try {
-      if (job.downloadUrl && job.downloadUrl.startsWith("http")) {
-        window.open(job.downloadUrl, "_blank");
+      const filename = getStatementFileName(job.jobId, job.format);
+      const directUrl = statementService.getDirectDownloadUrl(job.jobId, job.downloadUrl);
+      // viewerUrl: proxy URL with filename+extension in path and inline=true for Zalo openDocument (PDF)
+      const viewerUrl = statementService.getDocumentViewerUrl(job.jobId, filename);
+      // downloadUrl: proxy URL with filename in path and attachment disposition (no inline) for downloadFile
+      const downloadUrl = statementService.getProxyDownloadUrl(job.jobId, filename);
+
+      // Download binary blob with auth token via backend proxy (no CORS issues)
+      const blob = await statementService.downloadStatement(job.jobId);
+
+      const result = await downloadStatementFile({
+        blob,
+        filename,
+        format: job.format,
+        directUrl,
+        viewerUrl,
+        downloadUrl,
+      });
+
+      if (result.success && result.message) {
         openSnackbar({
           type: "success",
-          text: t("statement.downloadSuccess") || "Đang mở tệp sao kê để tải xuống",
+          text: result.message,
         });
-        return;
+      } else if (!result.success && !result.aborted) {
+        openSnackbar({
+          type: "error",
+          text: result.message || t("statement.downloadFailed") || "Tải sao kê thất bại",
+        });
       }
-
-      const blob = await statementService.downloadStatement(job.jobId, job.downloadUrl);
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `finwise-statement-${job.jobId.slice(0, 8)}.${job.format.toLowerCase()}`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.URL.revokeObjectURL(url);
-
-      openSnackbar({
-        type: "success",
-        text: t("statement.downloadSuccess") || "Đã tải sao kê thành công",
-      });
     } catch (err) {
       openSnackbar({
         type: "error",
@@ -99,11 +112,23 @@ export const StatementJobCard: React.FC<StatementJobCardProps> = ({ job, walletN
   };
 
   return (
-    <Card hoverable className="flex flex-col gap-4 p-5 transition-all duration-200">
+    <Card
+      hoverable
+      className={`flex flex-col gap-4 p-5 transition-all duration-200 ${
+        isHighlighted
+          ? "!border-clay-primary/70 ring-2 ring-clay-primary/60 !bg-clay-primary/5 shadow-clay-raised"
+          : ""
+      }`}
+    >
       {/* Top row: Format & Security info + Status */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {getFormatBadge(job.format)}
+          {isHighlighted && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-clay-primary px-2.5 py-0.5 font-nunito text-[11px] font-bold text-clay-on-primary shadow-clay-raised">
+              {t("statement.selectedJob") || "Sao kê từ thông báo"}
+            </span>
+          )}
           {job.isPasswordProtected && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full bg-clay-bg px-2.5 py-1 font-nunito text-xs font-bold text-clay-text-muted shadow-clay-pressed"
@@ -154,22 +179,26 @@ export const StatementJobCard: React.FC<StatementJobCardProps> = ({ job, walletN
 
       {/* Bottom Footer Action & Timestamps */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-clay-text-muted/10 pt-3">
-        <span className="font-nunito text-xs text-clay-text-muted">
-          {formatDate(job.createdAt, {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </span>
-
-        {job.status === "COMPLETED" && (
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1 font-nunito text-[11px] text-clay-text-muted">
-              <ClockIcon size={14} className="text-clay-warning" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 text-clay-text-muted">
+          <span className="font-nunito text-xs">
+            {formatDate(job.createdAt, {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
+          {job.status === "COMPLETED" && (
+            <span className="inline-flex items-center gap-1 font-nunito text-[11px] text-clay-text-muted">
+              <ClockIcon size={13} className="text-clay-warning shrink-0" />
               {t("statement.expiresIn48h")}
             </span>
+          )}
+        </div>
+
+        {job.status === "COMPLETED" && (
+          <div className="ml-auto flex items-center justify-end">
             <Button
               variant="primary"
               shape="pill"
@@ -178,7 +207,7 @@ export const StatementJobCard: React.FC<StatementJobCardProps> = ({ job, walletN
               disabled={isDownloading}
             >
               <DownloadIcon size={15} />
-              {isDownloading ? t("common.loading") : t("statement.downloadFile")}
+              {isDownloading ? t("common.loading") : (t("statement.downloadFile") || "Tải xuống")}
             </Button>
           </div>
         )}

@@ -2440,6 +2440,10 @@
     "createdAt": "Thời gian tạo",
     "expiresIn48h": "Hết hạn sau 48h",
     "downloadFile": "Tải xuống",
+    "shareBtn": "Chia sẻ",
+    "selectedJob": "Sao kê từ thông báo",
+    "notificationTargetTitle": "Sao kê được chọn từ thông báo",
+    "shareOrSave": "Chia sẻ hoặc lưu vào Tệp",
     "processingNotice": "Hệ thống đang trích xuất dữ liệu, vui lòng đợi trong giây lát...",
     "failedNotice": "Xử lý thất bại. Vui lòng thử lại sau."
   },

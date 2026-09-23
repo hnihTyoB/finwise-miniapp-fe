@@ -2339,6 +2339,10 @@
     "createdAt": "Created at",
     "expiresIn48h": "Expires in 48h",
     "downloadFile": "Download",
+    "shareBtn": "Share",
+    "selectedJob": "Selected Statement",
+    "notificationTargetTitle": "Selected Statement from Notification",
+    "shareOrSave": "Share or Save to Files",
     "processingNotice": "Extracting data in background, please wait a moment...",
     "failedNotice": "Processing failed. Please try again later."
   },

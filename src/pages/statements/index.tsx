@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { Header, Page, useNavigate } from "zmp-ui";
+import { Header, Page, useLocation, useNavigate, useParams } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconGradients, PlusIcon, ReportIcon } from "@/components/ui/icons";
-import { useStatementHistory } from "@/hooks/use-statements";
+import { useStatementHistory, useStatementJob } from "@/hooks/use-statements";
 import { useWallets } from "@/hooks/use-wallets";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
@@ -15,9 +15,16 @@ const PAGE_SIZE = 6;
 
 export const StatementHistoryPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams<{ id?: string }>();
   const { t } = useI18n();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [page, setPage] = useState(1);
+
+  const targetJobId = params.id || (location.state as any)?.statementJobId;
+  const targetJobQuery = useStatementJob(targetJobId || "", {
+    enabled: Boolean(targetJobId),
+  });
 
   const historyQuery = useStatementHistory(page, PAGE_SIZE);
   const walletsQuery = useWallets({
@@ -40,17 +47,33 @@ export const StatementHistoryPage: React.FC = () => {
   const totalItems = historyQuery.data?.meta.total || 0;
   const totalPages = historyQuery.data?.meta.totalPages || 0;
 
+  const isTargetInList = useMemo(
+    () => Boolean(targetJobId && items.some((job) => job.jobId === targetJobId)),
+    [targetJobId, items],
+  );
+
   const activeJobsCount = useMemo(
     () => items.filter((job) => job.status === "PENDING" || job.status === "PROCESSING").length,
     [items],
   );
+
+  const handleBack = () => {
+    if ((location.state as any)?.fromNotifications) {
+      navigate("/notifications");
+    } else if (params.id) {
+      navigate("/statements");
+    } else {
+      navigate("/");
+    }
+  };
+
 
   return (
     <Page className="page">
       <Header
         title={t("statement.pageTitle") || "Xuất sao kê giao dịch"}
         showBackIcon
-        onBackClick={() => navigate("/")}
+        onBackClick={handleBack}
       />
       <IconGradients />
 
@@ -109,6 +132,27 @@ export const StatementHistoryPage: React.FC = () => {
           </div>
         </Card>
 
+        {/* Target Job from Notification (if not in current page list) */}
+        {targetJobId && targetJobQuery.data && !isTargetInList && (
+          <div className="flex flex-col gap-2 rounded-clay p-3 bg-clay-primary/5 border border-clay-primary/40 shadow-clay-pressed">
+            <div className="flex items-center gap-2 px-1">
+              <span className="h-2 w-2 rounded-full bg-clay-primary animate-ping" />
+              <h3 className="font-baloo text-xs font-bold text-clay-primary uppercase tracking-wide">
+                {t("statement.notificationTargetTitle") || "Sao kê được chọn từ thông báo"}
+              </h3>
+            </div>
+            <StatementJobCard
+              job={targetJobQuery.data}
+              walletName={targetJobQuery.data.walletId ? walletMap.get(targetJobQuery.data.walletId) : undefined}
+              isHighlighted={true}
+              onRefresh={() => {
+                targetJobQuery.refetch();
+                historyQuery.refetch();
+              }}
+            />
+          </div>
+        )}
+
         {/* History List Section */}
         <section aria-labelledby="statement-list-heading" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3 px-1">
@@ -157,7 +201,7 @@ export const StatementHistoryPage: React.FC = () => {
           )}
 
           {/* Empty State */}
-          {!historyQuery.isLoading && !historyQuery.isError && items.length === 0 && (
+          {!historyQuery.isLoading && !historyQuery.isError && items.length === 0 && !targetJobQuery.data && (
             <Card className="flex flex-col items-center gap-4 py-9 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-clay-lg bg-clay-info/20 shadow-clay-pressed">
                 <ReportIcon size={34} />
@@ -186,6 +230,7 @@ export const StatementHistoryPage: React.FC = () => {
                 key={job.jobId}
                 job={job}
                 walletName={job.walletId ? walletMap.get(job.walletId) : undefined}
+                isHighlighted={job.jobId === targetJobId}
                 onRefresh={() => historyQuery.refetch()}
               />
             ))}

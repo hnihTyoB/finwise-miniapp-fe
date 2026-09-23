@@ -94,6 +94,7 @@ const NotificationsPage: React.FC = () => {
       if (/^https:\/\//i.test(item.actionUrl)) window.open(item.actionUrl, "_blank", "noopener,noreferrer");
       else {
         const transactionPathMatch = item.actionUrl.match(/^\/transactions\/([^/?#]+)/);
+        const statementJobMatch = item.actionUrl.match(/^\/statements\/jobs\/([^/?#]+)/);
         const recurringIdMatch = item.actionUrl.match(/[?&]id=([^/?#&]+)/);
 
         const dataTransactionId = item.data?.transactionId;
@@ -108,6 +109,11 @@ const NotificationsPage: React.FC = () => {
           ? dataScheduleId
           : recurringIdMatch?.[1];
 
+        const dataJobId = (item.data as any)?.statementJobId || (item.data as any)?.jobId;
+        const statementJobId = typeof dataJobId === "string"
+          ? dataJobId
+          : statementJobMatch?.[1] || (item.sourceType === "SYSTEM" ? item.sourceId : undefined);
+
         navigate(
           transactionPathMatch ? "/transactions" : item.actionUrl,
           {
@@ -115,6 +121,7 @@ const NotificationsPage: React.FC = () => {
               fromNotifications: true,
               ...(transactionId ? { transactionId } : {}),
               ...(scheduleId ? { scheduleId } : {}),
+              ...(statementJobId ? { statementJobId } : {}),
             },
           },
         );
