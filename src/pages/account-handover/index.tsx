@@ -57,6 +57,7 @@ export const AccountHandoverPage: React.FC = () => {
   const [targetUserName, setTargetUserName] = useState<string>("");
   const [otpPrompt, setOtpPrompt] = useState<string>("");
   const [otpDevCode, setOtpDevCode] = useState<string>("");
+  const [maskedEmail, setMaskedEmail] = useState<string>("");
   const [otpInput, setOtpInput] = useState<string>("");
   const [senderTimeLeft, setSenderTimeLeft] = useState<number>(900);
   const [isInitiating, setIsInitiating] = useState<boolean>(false);
@@ -162,6 +163,12 @@ export const AccountHandoverPage: React.FC = () => {
             if (statusRes.targetUserName) setTargetUserName(statusRes.targetUserName);
             if (statusRes.otpPrompt) setOtpPrompt(statusRes.otpPrompt);
             if (statusRes.otpCodeDev) setOtpDevCode(statusRes.otpCodeDev);
+            if (statusRes.sourceUserEmailMasked) {
+              setMaskedEmail(statusRes.sourceUserEmailMasked);
+            } else if (statusRes.otpPrompt) {
+              const emailMatch = statusRes.otpPrompt.match(/email\s+([^\s,]+)/i);
+              if (emailMatch?.[1]) setMaskedEmail(emailMatch[1]);
+            }
           } else if (statusRes.status === "EXPIRED") {
             setSenderStatus("EXPIRED");
           }
@@ -222,6 +229,7 @@ export const AccountHandoverPage: React.FC = () => {
       setSenderStatus("IDLE");
       setInitiateData(null);
       setOtpInput("");
+      setMaskedEmail("");
       openSnackbar({
         type: "info",
         text: t("handover.cancelled") || "Đã hủy phiên chuyển giao",
@@ -604,7 +612,7 @@ export const AccountHandoverPage: React.FC = () => {
                       {t("handover.targetConnected") || "Tài Khoản Mới Đã Kết Nối!"}
                     </span>
                     <span className="font-baloo font-bold text-sm sm:text-base text-clay-text block">
-                      {targetUserName || "Người dùng Zalo mới"}
+                      {targetUserName?.trim() || t("handover.targetUserDefault") || "Người dùng Zalo mới"}
                     </span>
                   </div>
                 </div>
@@ -617,8 +625,13 @@ export const AccountHandoverPage: React.FC = () => {
                       {t("handover.otpAuthNotice") || "Xác thực bảo mật 2 chiều:"}
                     </span>
                     <span>
-                      {otpPrompt ||
-                        "Vui lòng nhập mã OTP gồm 6 chữ số để ký duyệt lệnh chuyển giao quyền sở hữu."}
+                      {maskedEmail
+                        ? t("handover.otpPromptDescription", {
+                            email: maskedEmail,
+                            targetName: targetUserName?.trim() || t("handover.targetUserFallback") || "mới",
+                          })
+                        : t("handover.otpPromptDefault") ||
+                          "Vui lòng nhập mã OTP gồm 6 chữ số để ký duyệt lệnh chuyển giao quyền sở hữu."}
                     </span>
                   </div>
                 </div>
