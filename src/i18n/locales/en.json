@@ -1322,6 +1322,11 @@
       "copyUrl": "Copy",
       "copiedUrl": "Copied!",
       "openBot": "Open Bot Finwise in Zalo"
+    },
+    "fastEntry": {
+      "title": "Instant Chat Entry",
+      "desc": "Send natural messages to FinWise Bot to log transactions instantly — no need to open the app!",
+      "undoHint": "After bot confirms, type 'undo' or 'edit to X' within 15 minutes to make corrections."
     }
   },
   "reminder": {

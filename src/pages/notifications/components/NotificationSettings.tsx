@@ -304,20 +304,55 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ sett
             )}
 
 
-            {/* TH3: Đã liên kết -> Hiện nút Hủy liên kết */}
+            {/* TH3: Đã liên kết -> Hiện nút Hủy liên kết + hướng dẫn Fast-Entry */}
             {isZaloLinked && (
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <span className="clay-caption text-xs text-green-700 font-semibold">
-                  {t("notification.zaloBotLink.successLinked")}
-                </span>
-                <button
-                  type="button"
-                  disabled={isSaving}
-                  onClick={handleUnlink}
-                  className="rounded-clay-sm border border-red-300 bg-red-50 px-3 py-1.5 font-nunito text-xs font-bold text-red-600 shadow-clay-pressed transition-all duration-200 hover:bg-red-100 disabled:opacity-50"
-                >
-                  {t("notification.zaloBotLink.unlink")}
-                </button>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <span className="clay-caption text-xs text-green-700 font-semibold">
+                    {t("notification.zaloBotLink.successLinked")}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleUnlink}
+                    className="rounded-clay-sm border border-red-300 bg-red-50 px-3 py-1.5 font-nunito text-xs font-bold text-red-600 shadow-clay-pressed transition-all duration-200 hover:bg-red-100 disabled:opacity-50"
+                  >
+                    {t("notification.zaloBotLink.unlink")}
+                  </button>
+                </div>
+
+                {/* Panel hướng dẫn Fast-Entry */}
+                <div className="rounded-clay-md border border-emerald-200 bg-emerald-50/60 p-4 shadow-clay-pressed">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-emerald-600 text-base">⚡</span>
+                    <span className="font-nunito text-sm font-bold text-emerald-800">
+                      {t("notification.fastEntry.title")}
+                    </span>
+                  </div>
+                  <p className="clay-caption text-xs text-emerald-700 mb-3">
+                    {t("notification.fastEntry.desc")}
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    {[
+                      { icon: "☕", msg: "Cà phê sáng 35k ví tiền mặt" },
+                      { icon: "🍜", msg: "Ăn trưa 50k" },
+                      { icon: "💰", msg: "Vừa nhận lương 20tr ví VCB" },
+                      { icon: "↩️", msg: "hoàn tác" },
+                      { icon: "✏️", msg: "sửa thành 40k" },
+                    ].map(({ icon, msg }) => (
+                      <div
+                        key={msg}
+                        className="flex items-start gap-2 rounded-clay-sm bg-white/70 px-2.5 py-1.5 border border-emerald-100"
+                      >
+                        <span className="text-sm">{icon}</span>
+                        <code className="font-mono text-xs text-emerald-900 select-all break-all">{msg}</code>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="clay-caption text-[10px] text-emerald-600 mt-2.5 italic">
+                    {t("notification.fastEntry.undoHint")}
+                  </p>
+                </div>
               </div>
             )}
 
