@@ -100,6 +100,25 @@ const TransactionsPage: React.FC = () => {
   const openedNotificationTransactionRef = useRef<string>();
   const notifiedDetailErrorRef = useRef(false);
 
+  // Hỗ trợ mở trực tiếp giao dịch từ Deep Link Zalo Bot (?screen=transaction-edit&id=...&source=zalo_bot)
+  const deepLinkInfo = useMemo(() => {
+    if (typeof window === "undefined") return { id: undefined, screen: undefined, isZaloBot: false };
+    const searchStr =
+      window.location.search ||
+      (window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "");
+    const params = new URLSearchParams(searchStr);
+    const id = params.get("id") || undefined;
+    const screen = params.get("screen") || undefined;
+    const source = params.get("source") || undefined;
+    return {
+      id,
+      screen,
+      isZaloBot: source === "zalo_bot",
+    };
+  }, []);
+
+  const activeTargetTxId = notificationTransactionId || deepLinkInfo.id;
+
   // Search & Filter state
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
@@ -206,23 +225,28 @@ const TransactionsPage: React.FC = () => {
 
   // Main Transactions Query
   const transactionsQuery = useTransactions(query);
-  const notificationTransactionQuery = useTransaction(notificationTransactionId || "");
+  const targetTransactionQuery = useTransaction(activeTargetTxId || "");
 
   useEffect(() => {
-    const transaction = notificationTransactionQuery.data?.data;
+    const transaction = targetTransactionQuery.data?.data;
     if (!transaction || openedNotificationTransactionRef.current === transaction.id) return;
 
     openedNotificationTransactionRef.current = transaction.id;
     setSelectedTransaction(transaction);
-    setIsDetailOpen(true);
-  }, [notificationTransactionQuery.data?.data]);
+
+    if (deepLinkInfo.screen === "transaction-edit" || deepLinkInfo.isZaloBot) {
+      setIsEditOpen(true);
+    } else {
+      setIsDetailOpen(true);
+    }
+  }, [targetTransactionQuery.data?.data, deepLinkInfo.screen, deepLinkInfo.isZaloBot]);
 
   useEffect(() => {
-    if (!notificationTransactionQuery.isError || notifiedDetailErrorRef.current) return;
+    if (!targetTransactionQuery.isError || notifiedDetailErrorRef.current) return;
 
     notifiedDetailErrorRef.current = true;
     openSnackbar({ type: "error", text: t("transaction.loadFailed") });
-  }, [notificationTransactionQuery.isError, openSnackbar, t]);
+  }, [targetTransactionQuery.isError, openSnackbar, t]);
 
   // Mutations
   const createMutation = useCreateTransaction();

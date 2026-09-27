@@ -1386,6 +1386,11 @@
       "copyUrl": "Sao chép",
       "copiedUrl": "Đã sao chép!",
       "openBot": "Mở Bot Finwise trong Zalo"
+    },
+    "fastEntry": {
+      "title": "Ghi Chép Nhanh qua Zalo Chat",
+      "desc": "Nhắn tin tự nhiên cho Bot FinWise để ghi ngay vào sổ — không cần mở App!",
+      "undoHint": "Sau khi bot xác nhận, gõ 'hoàn tác' hoặc 'sửa thành Xk' trong vòng 15 phút để điều chỉnh."
     }
   },
   "reminder": {
