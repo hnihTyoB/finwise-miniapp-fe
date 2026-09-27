@@ -65,3 +65,28 @@ export interface ReminderDeleteResponse {
   errors?: unknown[] | null;
 }
 
+// ─── Daily Transaction Reminder ──────────────────────────────────────────────
+
+export interface DailyTransactionReminder {
+  id: string | null;
+  isActive: boolean;
+  time: string;          // HH:mm format, e.g. "20:00"
+  title: string;
+  message: string;
+  nextTriggerAt: string | null;
+  hasCreatedTransactionToday: boolean;
+}
+
+export interface UpdateDailyTransactionReminderInput {
+  isActive: boolean;
+  time?: string;         // HH:mm format
+}
+
+export interface DailyTransactionReminderResponse {
+  success: boolean;
+  message?: string;
+  data: DailyTransactionReminder;
+  errors?: unknown[] | null;
+}
+
+

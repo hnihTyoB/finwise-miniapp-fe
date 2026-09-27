@@ -24,7 +24,6 @@ import {
   TransferIcon,
   BudgetIcon,
   SavingGoalIcon,
-  MailIcon,
 } from "@/components/ui/icons";
 import { useAuthStore } from "@/stores/auth-store";
 import { handoverService } from "@/services/handover.service";
@@ -164,7 +163,12 @@ export const AccountHandoverPage: React.FC = () => {
             if (statusRes.targetUserName) setTargetUserName(statusRes.targetUserName);
             if (statusRes.otpPrompt) setOtpPrompt(statusRes.otpPrompt);
             if (statusRes.otpCodeDev) setOtpDevCode(statusRes.otpCodeDev);
-            if (statusRes.sourceUserEmailMasked) setMaskedEmail(statusRes.sourceUserEmailMasked);
+            if (statusRes.sourceUserEmailMasked) {
+              setMaskedEmail(statusRes.sourceUserEmailMasked);
+            } else if (statusRes.otpPrompt) {
+              const emailMatch = statusRes.otpPrompt.match(/email\s+([^\s,]+)/i);
+              if (emailMatch?.[1]) setMaskedEmail(emailMatch[1]);
+            }
           } else if (statusRes.status === "EXPIRED") {
             setSenderStatus("EXPIRED");
           }
@@ -608,7 +612,7 @@ export const AccountHandoverPage: React.FC = () => {
                       {t("handover.targetConnected") || "Tài Khoản Mới Đã Kết Nối!"}
                     </span>
                     <span className="font-baloo font-bold text-sm sm:text-base text-clay-text block">
-                      {targetUserName || "Người dùng Zalo mới"}
+                      {targetUserName?.trim() || t("handover.targetUserDefault") || "Người dùng Zalo mới"}
                     </span>
                   </div>
                 </div>
@@ -621,27 +625,16 @@ export const AccountHandoverPage: React.FC = () => {
                       {t("handover.otpAuthNotice") || "Xác thực bảo mật 2 chiều:"}
                     </span>
                     <span>
-                      {otpPrompt ||
-                        "Vui lòng nhập mã OTP gồm 6 chữ số để ký duyệt lệnh chuyển giao quyền sở hữu."}
+                      {maskedEmail
+                        ? t("handover.otpPromptDescription", {
+                            email: maskedEmail,
+                            targetName: targetUserName?.trim() || t("handover.targetUserFallback") || "mới",
+                          })
+                        : t("handover.otpPromptDefault") ||
+                          "Vui lòng nhập mã OTP gồm 6 chữ số để ký duyệt lệnh chuyển giao quyền sở hữu."}
                     </span>
                   </div>
                 </div>
-
-                {/* Email Sent Banner (Production / Real Flow) */}
-                {maskedEmail && (
-                  <div className="p-3.5 rounded-clay-sm bg-clay-income/10 border border-clay-income/25 flex items-start gap-2.5">
-                    <MailIcon size={18} className="text-clay-income-dark shrink-0 mt-0.5" />
-                    <div className="text-xs text-clay-text leading-relaxed">
-                      <span className="font-bold text-clay-income-dark block">
-                        {t("handover.otpEmailSentTitle") || "Đã gửi mã OTP qua Email"}
-                      </span>
-                      <span>
-                        {t("handover.otpEmailSentDesc") || "Kiểm tra hộp thư đến (hoặc hòm thư Rác/Spam) của:"}{" "}
-                        <strong className="text-clay-primary font-bold">{maskedEmail}</strong>
-                      </span>
-                    </div>
-                  </div>
-                )}
 
                 {/* Sandbox / Dev OTP Code Notice (if present) */}
                 {otpDevCode && (
