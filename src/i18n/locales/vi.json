@@ -1353,27 +1353,27 @@
     "channelHint": {
       "IN_APP": "Hộp thư và badge",
       "EMAIL": "Gửi tới email tài khoản",
-      "ZALO": "Tin nhắn qua Zalo Bot cá nhân",
+      "ZALO": "Tin nhắn qua Bot Zalo",
       "PUSH": "Kết nối sắp tới"
     },
     "zaloBotLink": {
-      "title": "Liên kết Zalo Bot",
+      "title": "Liên kết Bot Zalo",
       "hint": "Gửi tin nhắn cho Bot FinWise để kết nối nhận thông báo tự động.",
       "placeholder": "Ví dụ: dbcb8889dbdc32826bcd",
-      "linked": "Đã liên kết Zalo Bot",
+      "linked": "Đã liên kết Bot Zalo",
       "unlink": "Hủy liên kết",
       "saveChat": "Lưu Chat ID",
-      "oneClickBtn": "Kết nối với Zalo Bot",
-      "oneClickTitle": "Kết Nối Zalo Bot",
+      "oneClickBtn": "Kết nối với Bot Zalo",
+      "oneClickTitle": "Kết Nối Bot Zalo",
       "oneClickDesc": "Nhắn mã bên dưới cho Bot Finwise để hoàn tất kết nối tự động:",
-      "openZalo": "Mở khung chat Zalo Bot",
+      "openZalo": "Mở khung chat Zalo",
       "copyCode": "Sao chép",
       "copyCommand": "Sao chép",
       "copied": "Đã sao chép!",
       "copiedCommand": "Đã sao chép lệnh liên kết!",
       "autoCopiedToast": "Đã sao chép lệnh! Đang chuyển sang Zalo...",
       "waiting": "Đang chờ nhận tin nhắn từ Zalo...",
-      "successLinked": "Đã liên kết Zalo Bot thành công!",
+      "successLinked": "Đã liên kết Bot Zalo thành công!",
       "codeExpires": "Mã hết hạn sau",
       "manualToggle": "Hoặc nhập Chat ID thủ công",
       "hideManual": "Ẩn nhập thủ công",
@@ -1463,6 +1463,17 @@
       "future": "Lịch nhắc một lần phải nằm trong tương lai",
       "onceNoEnd": "Lịch nhắc một lần không có ngày kết thúc",
       "endAfter": "Thời gian kết thúc phải sau thời gian bắt đầu"
+    },
+    "daily": {
+      "title": "Nhắc nhở ghi chép giao dịch hôm nay",
+      "hint": "Hệ thống sẽ gửi thông báo vào giờ đã cài đặt nếu hôm nay bạn chưa ghi bất kỳ giao dịch nào.",
+      "timeLabel": "Giờ nhắc mỗi ngày",
+      "toggleLabel": "Bật/tắt nhắc nhở ghi chép giao dịch",
+      "todayDone": "Đã ghi chép hôm nay ✓",
+      "todayPending": "Chưa ghi chép hôm nay",
+      "nextTrigger": "Lần nhắc tiếp theo:",
+      "saveSuccess": "Đã bật nhắc nhở ghi chép giao dịch.",
+      "saveDisabled": "Đã tắt nhắc nhở ghi chép giao dịch."
     }
   },
   "ai": {
@@ -2155,8 +2166,8 @@
         "inAppDesc": "Gửi tin nhắn trực tiếp vào hộp thư thông báo trên app",
         "emailTitle": "Email Transactional (EMAIL)",
         "emailDesc": "Gửi email cảnh báo vượt hạn mức & sao kê tháng",
-        "zaloTitle": "Zalo Notification Service (ZNS)",
-        "zaloDesc": "Gửi tin nhắn qua Zalo Official Account",
+        "zaloTitle": "Bot Zalo",
+        "zaloDesc": "Gửi tin nhắn tự động qua Bot Zalo",
         "pushTitle": "Mobile Push Notifications (PUSH)",
         "pushDesc": "Thông báo đẩy native qua FCM / Apple APNs",
         "error": "Lưu cấu hình kênh thất bại"

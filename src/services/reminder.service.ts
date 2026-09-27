@@ -1,10 +1,12 @@
 import { apiClient } from "@/lib/api-client";
 import {
   CreateReminderInput,
+  DailyTransactionReminderResponse,
   ReminderDeleteResponse,
   ReminderListResponse,
   ReminderQuery,
   ReminderResponse,
+  UpdateDailyTransactionReminderInput,
   UpdateReminderInput,
 } from "@/types/reminder";
 
@@ -30,5 +32,16 @@ export const reminderService = {
     const response = await apiClient.delete<ReminderDeleteResponse>(`/reminders/${id}`);
     return ensureSuccess(response.data);
   },
+
+  // ─── Daily Transaction Reminder ─────────────────────────────────────────
+  async getDailyTransactionReminder(): Promise<DailyTransactionReminderResponse> {
+    const response = await apiClient.get<DailyTransactionReminderResponse>("/reminders/daily-transaction");
+    return ensureSuccess(response.data);
+  },
+  async updateDailyTransactionReminder(input: UpdateDailyTransactionReminderInput): Promise<DailyTransactionReminderResponse> {
+    const response = await apiClient.put<DailyTransactionReminderResponse>("/reminders/daily-transaction", input);
+    return ensureSuccess(response.data);
+  },
 };
+
 
