@@ -1360,7 +1360,7 @@
       "title": "Liên kết Bot Zalo",
       "hint": "Gửi tin nhắn cho Bot FinWise để kết nối nhận thông báo tự động.",
       "placeholder": "Ví dụ: dbcb8889dbdc32826bcd",
-      "linked": "Đã liên kết Bot Zalo",
+      "linked": "Đã liên kết",
       "unlink": "Hủy liên kết",
       "saveChat": "Lưu Chat ID",
       "oneClickBtn": "Kết nối với Bot Zalo",

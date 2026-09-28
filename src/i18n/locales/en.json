@@ -1296,7 +1296,7 @@
       "title": "Link Bot Zalo",
       "hint": "Send a message to Bot FinWise on Zalo to automatically connect alerts.",
       "placeholder": "e.g. dbcb8889dbdc32826bcd",
-      "linked": "Bot Zalo linked",
+      "linked": "Linked",
       "unlink": "Unlink",
       "saveChat": "Save Chat ID",
       "oneClickBtn": "Link via Bot Zalo",
