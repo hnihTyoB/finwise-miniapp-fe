@@ -34,7 +34,20 @@ export const debtService = {
     const response = await apiClient.get<DebtListResponse>("/debts", {
       params: query,
     });
-    return ensureSuccess(response.data);
+    const resData = response.data;
+    const items = resData.data ?? resData.items ?? [];
+    const meta = resData.meta ?? resData.pagination ?? {
+      total: items.length,
+      page: query.page || 1,
+      limit: query.limit || 20,
+      totalPages: Math.ceil(items.length / (query.limit || 20)),
+    };
+    return ensureSuccess({
+      ...resData,
+      data: items,
+      items,
+      meta,
+    });
   },
 
   /**

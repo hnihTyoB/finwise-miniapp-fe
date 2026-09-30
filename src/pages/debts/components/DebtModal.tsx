@@ -17,30 +17,39 @@ import { todayInBusinessTime } from "@/lib/business-time";
 import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
 import { TrendingDownIcon, TrendingUpIcon } from "@/components/ui/icons";
 import { AmortizationMethod, DebtType } from "@/types/debt";
+import { getErrorMessage } from "@/lib/error-message";
 
 const createDebtFormSchema = (t: TranslationFunction) =>
   z.object({
-    name: z.string().trim().min(1, "Vui lòng nhập tên khoản nợ").max(100, "Tối đa 100 ký tự"),
-    counterparty: z.string().trim().min(1, "Vui lòng nhập đối tác").max(100, "Tối đa 100 ký tự"),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("debts.validation.nameRequired"))
+      .max(100, t("debts.validation.max100")),
+    counterparty: z
+      .string()
+      .trim()
+      .min(1, t("debts.validation.counterpartyRequired"))
+      .max(100, t("debts.validation.max100")),
     type: z.enum(["DEBT_PAYABLE", "LOAN_RECEIVABLE"] as const),
     method: z.enum(["REDUCING_BALANCE", "FIXED_ANNUITY", "INTEREST_ONLY"] as const),
     principal: z
       .string()
       .trim()
-      .min(1, "Vui lòng nhập số tiền gốc")
-      .refine((val) => Number(val) > 0, "Số tiền gốc phải lớn hơn 0"),
+      .min(1, t("debts.validation.principalRequired"))
+      .refine((val) => Number(val) > 0, t("debts.validation.principalPositive")),
     annualInterestRate: z
       .number()
-      .min(0, "Lãi suất không được âm")
-      .max(100, "Lãi suất tối đa 100%"),
+      .min(0, t("debts.validation.interestRateMin"))
+      .max(100, t("debts.validation.interestRateMax")),
     termMonths: z
       .number()
-      .int("Thời hạn phải là số nguyên")
-      .min(1, "Thời hạn tối thiểu là 1 tháng")
-      .max(360, "Thời hạn tối đa 360 tháng"),
-    startDate: z.string().min(1, "Vui lòng chọn ngày bắt đầu"),
+      .int(t("debts.validation.termMonthsInt"))
+      .min(1, t("debts.validation.termMonthsMin"))
+      .max(360, t("debts.validation.termMonthsMax")),
+    startDate: z.string().min(1, t("debts.validation.startDateRequired")),
     walletId: z.string().optional(),
-    notes: z.string().max(500, "Ghi chú tối đa 500 ký tự").optional(),
+    notes: z.string().max(500, t("debts.validation.notesMax")).optional(),
   });
 
 type DebtFormValues = z.infer<ReturnType<typeof createDebtFormSchema>>;
@@ -59,9 +68,11 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   const { t, formatCurrency, formatDate, locale } = useI18n();
   const { openSnackbar } = useSnackbar();
 
-  // Active inner tab: "config" vs "preview"
+  const isSimulator = initialMode === "simulator";
+
+  // Active inner tab: "config" vs "preview" (only used in simulator mode)
   const [activeTab, setActiveTab] = useState<string>(
-    initialMode === "simulator" ? "preview" : "config",
+    isSimulator ? "preview" : "config",
   );
 
   const schema = useMemo(() => createDebtFormSchema(t), [t]);
@@ -92,7 +103,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
-      setActiveTab(initialMode === "simulator" ? "preview" : "config");
+      setActiveTab(isSimulator ? "preview" : "config");
       reset({
         name: "",
         counterparty: "",
@@ -106,7 +117,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
         notes: "",
       });
     }
-  }, [isOpen, initialMode, reset]);
+  }, [isOpen, isSimulator, reset]);
 
   // Watched form fields for live preview calculation
   const watchedType = watch("type");
@@ -140,7 +151,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
     [walletsQuery.data?.data, t],
   );
 
-  // Live preview query
+  // Live preview query (only enabled in simulator mode)
   const previewQuery = useDebtPreview(
     {
       principal: numericPrincipal,
@@ -149,7 +160,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       startDate: watchedStartDate || todayInBusinessTime(),
       method: watchedMethod,
     },
-    isOpen,
+    isOpen && isSimulator,
   );
 
   const createDebtMutation = useCreateDebt();
@@ -176,8 +187,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
       onClose();
     } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Không thể tạo khoản nợ";
+      const errorMessage = getErrorMessage(err, t("debts.modal.createFailed"));
       openSnackbar({
         text: errorMessage,
         type: "error",
@@ -193,7 +203,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={
-        initialMode === "simulator"
+        isSimulator
           ? t("debts.modal.simulatorTitle")
           : t("debts.modal.createTitle")
       }
@@ -220,17 +230,19 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       }
     >
       <div className="flex flex-col gap-4">
-        {/* Navigation Tabs between Configuration & Preview Table */}
-        <Tabs
-          tabs={[
-            { key: "config", label: "Thiết lập thông số" },
-            { key: "preview", label: "Dự tính lịch trả nợ" },
-          ]}
-          activeTab={activeTab}
-          onChange={setActiveTab}
-        />
+        {/* Navigation Tabs between Configuration & Preview Table (only in simulator mode) */}
+        {isSimulator && (
+          <Tabs
+            tabs={[
+              { key: "config", label: t("debts.modal.configTab") },
+              { key: "preview", label: t("debts.modal.previewTab") },
+            ]}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
+        )}
 
-        {activeTab === "config" ? (
+        {!isSimulator || activeTab === "config" ? (
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5">
             {/* Type Switcher: Tôi nợ vs Cho vay */}
             <div className="flex flex-col gap-1.5">
@@ -328,7 +340,9 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                     onChange={(e) => field.onChange(Number(e.target.value))}
                     error={errors.annualInterestRate?.message}
                     endAdornment={
-                      <span className="text-xs font-bold text-clay-text-muted">%/năm</span>
+                      <span className="text-xs font-bold text-clay-text-muted">
+                        {t("debts.modal.rateUnit")}
+                      </span>
                     }
                   />
                 )}
@@ -350,7 +364,9 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                     onChange={(e) => field.onChange(Number(e.target.value))}
                     error={errors.termMonths?.message}
                     endAdornment={
-                      <span className="text-xs font-bold text-clay-text-muted">tháng</span>
+                      <span className="text-xs font-bold text-clay-text-muted">
+                        {t("debts.modal.termUnit")}
+                      </span>
                     }
                   />
                 )}
@@ -461,10 +477,10 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                       }`}
                     >
                       {m === "REDUCING_BALANCE"
-                        ? "Dư nợ giảm dần"
+                        ? t("debts.methods.reducingBalanceShort")
                         : m === "FIXED_ANNUITY"
-                        ? "Niên kim cố định"
-                        : "Lãi định kỳ"}
+                        ? t("debts.methods.fixedAnnuityShort")
+                        : t("debts.methods.interestOnlyShort")}
                     </button>
                   ))}
                 </div>
@@ -517,12 +533,12 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                     <table className="w-full text-left text-xs">
                       <thead className="bg-clay-bg/90 text-clay-text-muted uppercase text-[10px] font-bold sticky top-0 z-10 border-b border-clay-highlight/30">
                         <tr>
-                          <th className="py-2.5 px-3">Kỳ</th>
-                          <th className="py-2.5 px-2">Hạn trả</th>
-                          <th className="py-2.5 px-2 text-right">Gốc</th>
-                          <th className="py-2.5 px-2 text-right">Lãi</th>
-                          <th className="py-2.5 px-2 text-right">Tổng trả</th>
-                          <th className="py-2.5 px-3 text-right">Dư nợ</th>
+                          <th className="py-2.5 px-3">{t("debts.detail.periodCol")}</th>
+                          <th className="py-2.5 px-2">{t("debts.detail.dueDateCol")}</th>
+                          <th className="py-2.5 px-2 text-right">{t("debts.detail.principalCol")}</th>
+                          <th className="py-2.5 px-2 text-right">{t("debts.detail.interestCol")}</th>
+                          <th className="py-2.5 px-2 text-right">{t("debts.detail.totalCol")}</th>
+                          <th className="py-2.5 px-3 text-right">{t("debts.detail.remainingCol")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-clay-text-muted/10 font-nunito">
@@ -559,8 +575,8 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             ) : (
               <div className="py-8 text-center text-clay-text-muted text-xs">
                 {previewQuery.isLoading
-                  ? "Đang tính toán bảng lịch..."
-                  : "Nhập số tiền và thời hạn để xem trước bảng trả nợ"}
+                  ? t("debts.modal.calculating")
+                  : t("debts.modal.previewEmptyPrompt")}
               </div>
             )}
           </div>

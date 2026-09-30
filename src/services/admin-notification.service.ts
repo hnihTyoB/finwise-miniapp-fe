@@ -12,6 +12,7 @@ export type NotificationType =
   | 'RECURRING_PAYMENT_DUE'
   | 'UNUSUAL_TRANSACTION'
   | 'USER_REMINDER'
+  | 'DEBT_PAYMENT_DUE'
   | 'SYSTEM';
 
 export interface NotificationOverviewStats {
