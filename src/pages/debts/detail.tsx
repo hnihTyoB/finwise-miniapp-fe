@@ -20,12 +20,14 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import {
   CalendarIcon,
+  EditIcon,
   HandshakeIcon,
   IconGradients,
   TrashIcon,
   WalletIcon,
   ZapIcon,
 } from "@/components/ui/icons";
+import { EditDebtModal } from "./components/EditDebtModal";
 import {
   DebtScheduleItem,
   DebtScheduleStatus,
@@ -69,6 +71,9 @@ const DebtDetailPage: React.FC = () => {
 
   // Archive Confirm State
   const [isArchiveConfirmOpen, setIsArchiveConfirmOpen] = useState(false);
+
+  // Edit Debt Modal State
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   if (debtQuery.isLoading) {
     return (
@@ -271,9 +276,20 @@ const DebtDetailPage: React.FC = () => {
               </div>
               <h1 className="clay-title-h2 mt-0.5">{debt.name}</h1>
             </div>
-            <Badge type={statusBadgeType[debt.status] || "primary"}>
-              {t(`debts.status.${statusKeyMap[debt.status] || "active"}`)}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge type={statusBadgeType[debt.status] || "primary"}>
+                {t(`debts.status.${statusKeyMap[debt.status] || "active"}`)}
+              </Badge>
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(true)}
+                className="w-8 h-8 rounded-full bg-clay-surface shadow-clay-raised hover:shadow-clay-pressed flex items-center justify-center text-clay-text-muted hover:text-clay-primary transition-all duration-200"
+                title={t("debts.detail.editBtn")}
+                aria-label={t("debts.detail.editBtn")}
+              >
+                <EditIcon size={15} />
+              </button>
+            </div>
           </div>
 
           {/* Key Figures Banner */}
@@ -375,9 +391,17 @@ const DebtDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Early Settlement & Archive Buttons */}
-          {debt.status === "ACTIVE" && (
-            <div className="pt-2 flex items-center gap-2.5">
+          {/* Action Buttons: Edit, Settle Early, Archive */}
+          <div className="pt-2 flex items-center gap-2">
+            <Button
+              variant="secondary"
+              shape="pill"
+              onClick={() => setIsEditOpen(true)}
+              className="py-2 px-3.5 text-xs sm:text-sm bg-clay-surface text-clay-text gap-1.5 shadow-clay-raised"
+            >
+              <EditIcon size={15} /> {t("debts.detail.editBtn")}
+            </Button>
+            {debt.status === "ACTIVE" && (
               <Button
                 variant="secondary"
                 shape="pill"
@@ -390,17 +414,17 @@ const DebtDetailPage: React.FC = () => {
               >
                 <ZapIcon size={16} /> {t("debts.detail.settleEarlyBtn")}
               </Button>
-              <Button
-                variant="ghost"
-                shape="pill"
-                onClick={() => setIsArchiveConfirmOpen(true)}
-                className="px-3 py-2 text-clay-text-muted hover:text-clay-expense text-xs sm:text-sm gap-1.5"
-                title={t("debts.detail.archive")}
-              >
-                <TrashIcon size={16} /> {t("common.delete")}
-              </Button>
-            </div>
-          )}
+            )}
+            <Button
+              variant="ghost"
+              shape="pill"
+              onClick={() => setIsArchiveConfirmOpen(true)}
+              className="px-3 py-2 text-clay-text-muted hover:text-clay-expense text-xs sm:text-sm gap-1.5"
+              title={t("debts.detail.archive")}
+            >
+              <TrashIcon size={16} /> {t("common.delete")}
+            </Button>
+          </div>
         </Card>
 
         {/* Amortization Schedule Section */}
@@ -690,6 +714,13 @@ const DebtDetailPage: React.FC = () => {
           {t("debts.detail.confirmArchive")}
         </p>
       </Modal>
+
+      {/* Edit Debt Modal */}
+      <EditDebtModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        debt={debt}
+      />
     </Page>
   );
 };
