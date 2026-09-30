@@ -16,6 +16,8 @@ import {
   IconGradients,
   PlusIcon,
 } from "@/components/ui/icons";
+import { PERMISSIONS } from "@/common/constants";
+import { PermissionGate } from "@/components/shared/PermissionGate";
 import { getErrorMessage } from "@/lib/error-message";
 import { DebtType } from "@/types/debt";
 
@@ -70,14 +72,16 @@ const DebtsPage: React.FC = () => {
             <p className="clay-caption">{t("debts.subtitle")}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="primary"
-              shape="pill"
-              onClick={handleOpenCreate}
-              className="gap-1.5 px-3.5 py-2 text-xs sm:text-sm shadow-clay-raised"
-            >
-              <PlusIcon size={16} /> {t("debts.createDebtBtn")}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.DEBT_CREATE}>
+              <Button
+                variant="primary"
+                shape="pill"
+                onClick={handleOpenCreate}
+                className="gap-1.5 px-3.5 py-2 text-xs sm:text-sm shadow-clay-raised"
+              >
+                <PlusIcon size={16} /> {t("debts.createDebtBtn")}
+              </Button>
+            </PermissionGate>
             <Button
               variant="secondary"
               shape="pill"

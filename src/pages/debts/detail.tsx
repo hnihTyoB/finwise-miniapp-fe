@@ -34,6 +34,8 @@ import {
   DebtStatus,
 } from "@/types/debt";
 import { getErrorMessage } from "@/lib/error-message";
+import { PERMISSIONS } from "@/common/constants";
+import { PermissionGate } from "@/components/shared/PermissionGate";
 
 const DebtDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
@@ -393,37 +395,43 @@ const DebtDetailPage: React.FC = () => {
 
           {/* Action Buttons: Edit, Settle Early, Archive */}
           <div className="pt-2 flex items-center gap-2">
-            <Button
-              variant="secondary"
-              shape="pill"
-              onClick={() => setIsEditOpen(true)}
-              className="py-2 px-3.5 text-xs sm:text-sm bg-clay-surface text-clay-text gap-1.5 shadow-clay-raised"
-            >
-              <EditIcon size={15} /> {t("debts.detail.editBtn")}
-            </Button>
-            {debt.status === "ACTIVE" && (
+            <PermissionGate permission={PERMISSIONS.DEBT_UPDATE}>
               <Button
                 variant="secondary"
                 shape="pill"
-                onClick={() => {
-                  setSettleWalletId(debt.walletId || "");
-                  setPenaltyFeeRaw("0");
-                  setIsSettleEarlyOpen(true);
-                }}
-                className="flex-1 py-2 text-xs sm:text-sm bg-clay-primary/10 text-clay-primary border-clay-primary/20 gap-1.5"
+                onClick={() => setIsEditOpen(true)}
+                className="py-2 px-3.5 text-xs sm:text-sm bg-clay-surface text-clay-text gap-1.5 shadow-clay-raised"
               >
-                <ZapIcon size={16} /> {t("debts.detail.settleEarlyBtn")}
+                <EditIcon size={15} /> {t("debts.detail.editBtn")}
               </Button>
+            </PermissionGate>
+            {debt.status === "ACTIVE" && (
+              <PermissionGate permission={PERMISSIONS.DEBT_SETTLE}>
+                <Button
+                  variant="secondary"
+                  shape="pill"
+                  onClick={() => {
+                    setSettleWalletId(debt.walletId || "");
+                    setPenaltyFeeRaw("0");
+                    setIsSettleEarlyOpen(true);
+                  }}
+                  className="flex-1 py-2 text-xs sm:text-sm bg-clay-primary/10 text-clay-primary border-clay-primary/20 gap-1.5"
+                >
+                  <ZapIcon size={16} /> {t("debts.detail.settleEarlyBtn")}
+                </Button>
+              </PermissionGate>
             )}
-            <Button
-              variant="ghost"
-              shape="pill"
-              onClick={() => setIsArchiveConfirmOpen(true)}
-              className="px-3 py-2 text-clay-text-muted hover:text-clay-expense text-xs sm:text-sm gap-1.5"
-              title={t("debts.detail.archive")}
-            >
-              <TrashIcon size={16} /> {t("common.delete")}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.DEBT_DELETE}>
+              <Button
+                variant="ghost"
+                shape="pill"
+                onClick={() => setIsArchiveConfirmOpen(true)}
+                className="px-3 py-2 text-clay-text-muted hover:text-clay-expense text-xs sm:text-sm gap-1.5"
+                title={t("debts.detail.archive")}
+              >
+                <TrashIcon size={16} /> {t("common.delete")}
+              </Button>
+            </PermissionGate>
           </div>
         </Card>
 
@@ -474,14 +482,16 @@ const DebtDetailPage: React.FC = () => {
                         {scheduleStatusLabel[item.status]}
                       </Badge>
                       {canPay && (
-                        <Button
-                          variant="primary"
-                          shape="pill"
-                          onClick={() => handleOpenPayModal(item)}
-                          className="!px-3 !py-1 text-xs font-baloo"
-                        >
-                          {t("debts.detail.payNow")}
-                        </Button>
+                        <PermissionGate permission={PERMISSIONS.DEBT_SETTLE}>
+                          <Button
+                            variant="primary"
+                            shape="pill"
+                            onClick={() => handleOpenPayModal(item)}
+                            className="!px-3 !py-1 text-xs font-baloo"
+                          >
+                            {t("debts.detail.payNow")}
+                          </Button>
+                        </PermissionGate>
                       )}
                     </div>
                   </div>
