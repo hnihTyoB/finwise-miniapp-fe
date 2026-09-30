@@ -61,6 +61,8 @@ const IntegrationsPage = React.lazy(() => import("@/pages/integrations/index"));
 const StatementsPage = React.lazy(() => import("@/pages/statements/index"));
 const DataManagementPage = React.lazy(() => import("@/pages/data-management/index"));
 const AccountHandoverPage = React.lazy(() => import("@/pages/account-handover/index"));
+const DebtsPage = React.lazy(() => import("@/pages/debts/index"));
+const DebtDetailPage = React.lazy(() => import("@/pages/debts/detail"));
 const NotFoundPage = React.lazy(() => import("@/pages/not-found/index"));
 
 import { PermissionGate } from "@/components/shared/PermissionGate";
@@ -191,6 +193,8 @@ export const Layout = () => {
                       <Route path="/forecast" element={<AuthGuard><PermissionGate permission={PERMISSIONS.FORECAST_READ} fallback={<AccessDenied />}><ForecastPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/simulations" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SIMULATION_READ} fallback={<AccessDenied />}><SimulationsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/anomalies" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ANOMALY_READ} fallback={<AccessDenied />}><AnomaliesPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/debts" element={<AuthGuard><DebtsPage /></AuthGuard>}></Route>
+                      <Route path="/debts/:id" element={<AuthGuard><DebtDetailPage /></AuthGuard>}></Route>
                       <Route path="/subscriptions" element={<SubscriptionsRedirect />}></Route>
                       <Route path="/recurring-transactions" element={<AuthGuard><PermissionGate permission={PERMISSIONS.RECURRING_TRANSACTION_READ} fallback={<AccessDenied />}><RecurringTransactionsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/query" element={<AuthGuard><PermissionGate permission={PERMISSIONS.QUERY_EXECUTE} fallback={<AccessDenied />}><QueryPage /></PermissionGate></AuthGuard>}></Route>

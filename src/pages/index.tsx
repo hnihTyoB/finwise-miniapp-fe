@@ -212,6 +212,9 @@ function HomePage() {
                 {t("home.wallets")}
               </Button>
             </PermissionGate>
+            <Button variant="secondary" fullWidth onClick={() => navigate("/debts")} className="gap-2">
+              {t("home.debts")}
+            </Button>
             <PermissionGate permission={PERMISSIONS.TRANSACTION_READ}>
               <Button variant="secondary" fullWidth onClick={() => navigate("/transactions")}>
                 {t("home.transactions")}
