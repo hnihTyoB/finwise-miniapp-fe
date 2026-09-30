@@ -31,6 +31,7 @@ import {
   DebtScheduleStatus,
   DebtStatus,
 } from "@/types/debt";
+import { getErrorMessage } from "@/lib/error-message";
 
 const DebtDetailPage: React.FC = () => {
   const params = useParams<{ id: string }>();
@@ -100,7 +101,7 @@ const DebtDetailPage: React.FC = () => {
             </div>
             <div>
               <h2 className="clay-title-h3">{t("common.error")}</h2>
-              <p className="clay-caption mt-1">Không tìm thấy thông tin hợp đồng nợ</p>
+              <p className="clay-caption mt-1">{t("debts.detail.notFound")}</p>
             </div>
             <Button variant="secondary" onClick={() => navigate("/debts")}>
               {t("common.backToHome")}
@@ -126,10 +127,23 @@ const DebtDetailPage: React.FC = () => {
 
   // Status mapping
   const statusBadgeType: Record<DebtStatus, BadgeType> = {
+    DRAFT: "info",
     ACTIVE: "primary",
+    OVERDUE: "warning",
     COMPLETED: "income",
     DEFAULTED: "expense",
+    CANCELLED: "expense",
     SETTLED_EARLY: "income",
+  };
+
+  const statusKeyMap: Record<DebtStatus, string> = {
+    DRAFT: "draft",
+    ACTIVE: "active",
+    OVERDUE: "overdue",
+    COMPLETED: "completed",
+    DEFAULTED: "defaulted",
+    CANCELLED: "cancelled",
+    SETTLED_EARLY: "settledEarly",
   };
 
   const scheduleBadgeType: Record<DebtScheduleStatus, BadgeType> = {
@@ -182,7 +196,7 @@ const DebtDetailPage: React.FC = () => {
       });
       setPayingPeriod(null);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Không thể thanh toán kỳ nợ";
+      const msg = getErrorMessage(err, t("debts.detail.payFailed"));
       openSnackbar({
         text: msg,
         type: "error",
@@ -205,7 +219,7 @@ const DebtDetailPage: React.FC = () => {
       });
       setIsSettleEarlyOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Không thể tất toán sớm";
+      const msg = getErrorMessage(err, t("debts.detail.settleEarlyFailed"));
       openSnackbar({
         text: msg,
         type: "error",
@@ -223,7 +237,7 @@ const DebtDetailPage: React.FC = () => {
       });
       navigate("/debts");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Không thể lưu trữ khoản nợ";
+      const msg = getErrorMessage(err, t("debts.detail.archiveFailed"));
       openSnackbar({
         text: msg,
         type: "error",
@@ -258,13 +272,7 @@ const DebtDetailPage: React.FC = () => {
               <h1 className="clay-title-h2 mt-0.5">{debt.name}</h1>
             </div>
             <Badge type={statusBadgeType[debt.status] || "primary"}>
-              {t(
-                `debts.status.${
-                  debt.status === "SETTLED_EARLY"
-                    ? "settledEarly"
-                    : debt.status.toLowerCase()
-                }`,
-              )}
+              {t(`debts.status.${statusKeyMap[debt.status] || "active"}`)}
             </Badge>
           </div>
 
@@ -298,8 +306,11 @@ const DebtDetailPage: React.FC = () => {
               <div className="flex justify-between text-[11px]">
                 <span className="text-clay-text-muted">
                   {t("debts.detail.progressTitle")} (
-                  {debt.metrics?.paidInstallments || 0}/
-                  {debt.metrics?.totalInstallments || 0} kỳ)
+                  {t("debts.detail.periodsCount", {
+                    paid: debt.metrics?.paidInstallments || 0,
+                    total: debt.metrics?.totalInstallments || 0,
+                  })}
+                  )
                 </span>
                 <span className="font-nunito font-bold text-clay-primary">
                   {debt.metrics?.progressPercent || 0}%
@@ -328,7 +339,7 @@ const DebtDetailPage: React.FC = () => {
                 {t("debts.card.interestRate")} & {t("debts.card.term")}
               </span>
               <span className="font-semibold text-clay-text mt-0.5 block font-nunito">
-                {Number(debt.annualInterestRate)}%/năm • {debt.termMonths}T
+                {t("debts.card.ratePerYear", { rate: Number(debt.annualInterestRate) })} • {debt.termMonths} {t("debts.card.months")}
               </span>
             </div>
           </div>
@@ -358,7 +369,8 @@ const DebtDetailPage: React.FC = () => {
             <div className="flex items-center gap-2 pt-1 border-t border-clay-text-muted/10 text-xs text-clay-text-muted">
               <WalletIcon size={16} />
               <span>
-                Ví liên kết: <strong className="text-clay-text">{debt.wallet.name}</strong>
+                {t("debts.detail.linkedWallet")}{" "}
+                <strong className="text-clay-text">{debt.wallet.name}</strong>
               </span>
             </div>
           )}
@@ -399,7 +411,7 @@ const DebtDetailPage: React.FC = () => {
               <span>{t("debts.detail.scheduleTitle")}</span>
             </h2>
             <span className="text-xs text-clay-text-muted font-nunito font-semibold">
-              {debt.scheduleItems?.length || 0} kỳ
+              {t("debts.detail.totalPeriods", { count: debt.scheduleItems?.length || 0 })}
             </span>
           </div>
 
@@ -453,19 +465,25 @@ const DebtDetailPage: React.FC = () => {
                   {/* Period Financial Details */}
                   <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-clay-text-muted/10 text-xs font-nunito">
                     <div>
-                      <span className="text-[10px] text-clay-text-muted block">Gốc</span>
+                      <span className="text-[10px] text-clay-text-muted block">
+                        {t("debts.detail.principalCol")}
+                      </span>
                       <span className="font-bold text-clay-text">
                         {formatCurrency(Number(item.principalDue), "VND")}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-clay-text-muted block">Lãi</span>
+                      <span className="text-[10px] text-clay-text-muted block">
+                        {t("debts.detail.interestCol")}
+                      </span>
                       <span className="font-bold text-clay-expense">
                         {formatCurrency(Number(item.interestDue), "VND")}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] text-clay-text-muted block">Tổng kỳ</span>
+                      <span className="text-[10px] text-clay-text-muted block">
+                        {t("debts.detail.totalCol")}
+                      </span>
                       <span className="font-extrabold text-clay-primary">
                         {formatCurrency(Number(item.totalDue), "VND")}
                       </span>
@@ -474,7 +492,7 @@ const DebtDetailPage: React.FC = () => {
 
                   {/* Remaining Principal after Period */}
                   <div className="flex justify-between items-center text-[10px] text-clay-text-muted pt-1 border-t border-clay-text-muted/10 font-nunito">
-                    <span>Dư nợ sau kỳ:</span>
+                    <span>{t("debts.detail.remainingAfterPeriod")}</span>
                     <span className="font-semibold text-clay-text">
                       {formatCurrency(Number(item.remainingPrincipal), "VND")}
                     </span>
@@ -491,7 +509,7 @@ const DebtDetailPage: React.FC = () => {
         <Modal
           isOpen={payingPeriod !== null}
           onClose={() => setPayingPeriod(null)}
-          title={`Thanh toán Kỳ #${selectedItemForPay.period}`}
+          title={t("debts.detail.payModalTitle", { period: selectedItemForPay.period })}
           footer={
             <div className="flex w-full items-center justify-end gap-2 pt-2 border-t border-clay-text-muted/10">
               <Button
@@ -517,19 +535,19 @@ const DebtDetailPage: React.FC = () => {
             {/* Amount Summary */}
             <div className="rounded-clay bg-clay-bg p-3.5 border border-clay-highlight/40 flex flex-col gap-1.5 font-nunito">
               <div className="flex justify-between text-xs text-clay-text-muted">
-                <span>Tiền gốc:</span>
+                <span>{t("debts.detail.principalDue")}</span>
                 <span className="font-bold text-clay-text">
                   {formatCurrency(Number(selectedItemForPay.principalDue), "VND")}
                 </span>
               </div>
               <div className="flex justify-between text-xs text-clay-text-muted">
-                <span>Tiền lãi:</span>
+                <span>{t("debts.detail.interestDue")}</span>
                 <span className="font-bold text-clay-expense">
                   {formatCurrency(Number(selectedItemForPay.interestDue), "VND")}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-clay-text-muted/10">
-                <span className="text-clay-text">Tổng thanh toán:</span>
+                <span className="text-clay-text">{t("debts.detail.totalDue")}</span>
                 <span className="text-clay-primary font-extrabold text-base">
                   {formatCurrency(Number(selectedItemForPay.totalDue), "VND")}
                 </span>
@@ -546,7 +564,7 @@ const DebtDetailPage: React.FC = () => {
 
             {/* Localized Payment Date */}
             <LocalizedDateInput
-              label="Ngày thực hiện thanh toán"
+              label={t("debts.detail.paymentDate")}
               type="date"
               value={payDate}
               onChange={(e) => setPayDate(e.target.value)}
@@ -555,7 +573,7 @@ const DebtDetailPage: React.FC = () => {
             {/* Notes */}
             <Input
               label={t("debts.modal.notes")}
-              placeholder="Ghi chú thanh toán..."
+              placeholder={t("debts.detail.paymentNotesPlaceholder")}
               value={payNotes}
               onChange={(e) => setPayNotes(e.target.value)}
             />
@@ -596,19 +614,19 @@ const DebtDetailPage: React.FC = () => {
 
           <div className="rounded-clay bg-clay-bg p-3.5 border border-clay-highlight/40 flex flex-col gap-1.5 font-nunito">
             <div className="flex justify-between text-xs text-clay-text-muted">
-              <span>Dư nợ gốc cần tất toán:</span>
+              <span>{t("debts.detail.settlePrincipal")}</span>
               <span className="font-bold text-clay-text">
                 {formatCurrency(remaining, "VND")}
               </span>
             </div>
             <div className="flex justify-between text-xs text-clay-text-muted">
-              <span>Phí phạt tất toán trước hạn:</span>
+              <span>{t("debts.detail.settlePenaltyFee")}</span>
               <span className="font-bold text-clay-expense">
                 {formatCurrency(numericPenaltyFee, "VND")}
               </span>
             </div>
             <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-clay-text-muted/10">
-              <span className="text-clay-text">Tổng tiền tất toán:</span>
+              <span className="text-clay-text">{t("debts.detail.settleTotal")}</span>
               <span className="font-extrabold text-clay-primary text-base">
                 {formatCurrency(remaining + numericPenaltyFee, "VND")}
               </span>
@@ -636,7 +654,7 @@ const DebtDetailPage: React.FC = () => {
           />
 
           <LocalizedDateInput
-            label="Ngày tất toán"
+            label={t("debts.detail.settleDate")}
             type="date"
             value={settleDate}
             onChange={(e) => setSettleDate(e.target.value)}
@@ -648,7 +666,7 @@ const DebtDetailPage: React.FC = () => {
       <Modal
         isOpen={isArchiveConfirmOpen}
         onClose={() => setIsArchiveConfirmOpen(false)}
-        title={t("debts.detail.archive")}
+        title={t("debts.detail.archiveTitle")}
         footer={
           <div className="flex w-full items-center justify-end gap-2 pt-2 border-t border-clay-text-muted/10">
             <Button

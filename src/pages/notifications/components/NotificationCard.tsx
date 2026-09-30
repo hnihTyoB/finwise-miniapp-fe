@@ -29,6 +29,7 @@ const typeSurface: Record<NotificationType, string> = {
   RECURRING_PAYMENT_DUE: "bg-clay-info/20",
   UNUSUAL_TRANSACTION: "bg-clay-expense/20",
   USER_REMINDER: "bg-clay-primary/20",
+  DEBT_PAYMENT_DUE: "bg-clay-warning/20",
   SYSTEM: "bg-clay-info/20",
 };
 

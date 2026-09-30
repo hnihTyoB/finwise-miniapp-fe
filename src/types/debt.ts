@@ -2,7 +2,14 @@ export type DebtType = 'DEBT_PAYABLE' | 'LOAN_RECEIVABLE';
 
 export type AmortizationMethod = 'REDUCING_BALANCE' | 'FIXED_ANNUITY' | 'INTEREST_ONLY';
 
-export type DebtStatus = 'ACTIVE' | 'COMPLETED' | 'DEFAULTED' | 'SETTLED_EARLY';
+export type DebtStatus =
+  | 'DRAFT'
+  | 'ACTIVE'
+  | 'OVERDUE'
+  | 'COMPLETED'
+  | 'DEFAULTED'
+  | 'CANCELLED'
+  | 'SETTLED_EARLY';
 
 export type DebtScheduleStatus = 'SCHEDULED' | 'UPCOMING' | 'PAID' | 'OVERDUE' | 'WAIVED';
 
@@ -74,8 +81,15 @@ export interface DebtListResponse {
   success: boolean;
   message?: string;
   data: DebtContract[];
+  items?: DebtContract[];
   summary: DebtSummary;
   meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  pagination?: {
     total: number;
     page: number;
     limit: number;

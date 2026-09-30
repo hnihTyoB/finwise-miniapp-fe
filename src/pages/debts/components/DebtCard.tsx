@@ -21,15 +21,26 @@ export const DebtCard: React.FC<DebtCardProps> = ({ debt }) => {
 
   // Status mapping to Design System badge types
   const statusBadgeType: Record<DebtStatus, BadgeType> = {
+    DRAFT: "info",
     ACTIVE: "primary",
+    OVERDUE: "warning",
     COMPLETED: "income",
     DEFAULTED: "expense",
+    CANCELLED: "expense",
     SETTLED_EARLY: "income",
   };
 
-  const statusLabel = t(
-    `debts.status.${debt.status === "SETTLED_EARLY" ? "settledEarly" : debt.status.toLowerCase()}`,
-  );
+  const statusKeyMap: Record<DebtStatus, string> = {
+    DRAFT: "draft",
+    ACTIVE: "active",
+    OVERDUE: "overdue",
+    COMPLETED: "completed",
+    DEFAULTED: "defaulted",
+    CANCELLED: "cancelled",
+    SETTLED_EARLY: "settledEarly",
+  };
+
+  const statusLabel = t(`debts.status.${statusKeyMap[debt.status] || "active"}`);
 
   // Method label
   const methodLabel =
@@ -130,7 +141,9 @@ export const DebtCard: React.FC<DebtCardProps> = ({ debt }) => {
       {/* Footer Info: Rate, Term & Next Due */}
       <div className="flex items-center justify-between pt-2 border-t border-clay-text-muted/10 text-xs text-clay-text-muted">
         <div className="font-nunito">
-          <span>{Number(debt.annualInterestRate)}%/năm</span>
+          <span>
+            {t("debts.card.ratePerYear", { rate: Number(debt.annualInterestRate) })}
+          </span>
           <span className="mx-1.5">•</span>
           <span>
             {debt.termMonths} {t("debts.card.months")}

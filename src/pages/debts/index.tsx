@@ -38,7 +38,7 @@ const DebtsPage: React.FC = () => {
     limit: 50,
   });
 
-  const debtsList = debtsQuery.data?.data || [];
+  const debtsList = debtsQuery.data?.data || debtsQuery.data?.items || [];
 
   const handleOpenCreate = () => {
     setModalMode("create");
@@ -117,7 +117,7 @@ const DebtsPage: React.FC = () => {
             <div>
               <h2 className="clay-title-h3">{t("common.error")}</h2>
               <p className="clay-caption mt-1">
-                {getErrorMessage(debtsQuery.error, "Không thể tải danh sách hợp đồng nợ")}
+                {getErrorMessage(debtsQuery.error, t("debts.loadFailed"))}
               </p>
             </div>
             <Button variant="secondary" className="text-sm" onClick={() => debtsQuery.refetch()}>
