@@ -2709,9 +2709,16 @@
       "archive": "Archive",
       "archiveBtn": "Archive Contract",
       "archiveTitle": "Archive Contract",
-      "confirmArchive": "Are you sure you want to archive this debt contract?",
       "archiveSuccess": "Contract archived successfully!",
-      "archiveFailed": "Failed to archive contract"
+      "archiveFailed": "Failed to archive contract",
+      "editBtn": "Edit",
+      "editTitle": "Edit Debt Information",
+      "editNotice": "Financial parameters (Principal, Interest Rate, Term, and Method) are fixed to preserve the integrity of the amortization schedule and wallet balances.",
+      "editSuccess": "Debt information updated successfully!",
+      "editFailed": "Failed to update debt information",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "fixedFinancialTerms": "Immutable Financial Terms"
     }
   }
 }

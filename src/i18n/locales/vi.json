@@ -2810,9 +2810,16 @@
       "archive": "Lưu trữ",
       "archiveBtn": "Lưu trữ khoản nợ",
       "archiveTitle": "Lưu Trữ Khoản Nợ",
-      "confirmArchive": "Bạn có chắc chắn muốn lưu trữ khoản nợ này?",
       "archiveSuccess": "Đã lưu trữ khoản nợ thành công!",
-      "archiveFailed": "Không thể lưu trữ khoản nợ"
+      "archiveFailed": "Không thể lưu trữ khoản nợ",
+      "editBtn": "Chỉnh sửa",
+      "editTitle": "Chỉnh Sửa Thông Tin Khoản Nợ",
+      "editNotice": "Các thông số tài chính (Số tiền gốc, Lãi suất, Kỳ hạn, Phương thức tính) được cố định để bảo toàn tính toàn vẹn của bảng lịch trả nợ và số dư ví.",
+      "editSuccess": "Đã cập nhật thông tin khoản nợ thành công!",
+      "editFailed": "Không thể cập nhật thông tin khoản nợ",
+      "saveChanges": "Lưu Thay Đổi",
+      "saving": "Đang lưu...",
+      "fixedFinancialTerms": "Thông số tài chính cố định"
     }
   }
 }
