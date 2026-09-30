@@ -5,6 +5,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ForecastRunway } from "@/types/forecast";
 import { useI18n } from "@/i18n";
 import { formatBusinessDate } from "@/lib/business-time";
+import { AlertTriangleIcon } from "@/components/ui/icons";
 
 interface ForecastRunwayCardProps {
   data: ForecastRunway;
@@ -100,17 +101,22 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
 
       {/* Projected Depletion Date */}
       {data.metrics.depletionDate && (
-        <div className="bg-clay-expense-soft border border-clay-expense/30 p-3.5 rounded-clay-sm">
-          <span className="text-[11px] text-clay-expense font-bold block">
-            {t("forecast.depletionAlert")}
-          </span>
-          <p className="font-bold text-clay-expense text-sm mt-0.5">
-            {formatBusinessDate(data.metrics.depletionDate, intlLocale, {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
-          </p>
+        <div className="rounded-clay-sm border border-clay-expense/30 bg-clay-expense/10 p-3.5 flex items-center justify-between gap-3 shadow-clay-pressed">
+          <div>
+            <span className="block text-[11px] font-bold text-clay-text-muted">
+              {t("forecast.depletionAlert")}
+            </span>
+            <p className="mt-0.5 font-baloo text-base sm:text-lg font-bold text-clay-expense">
+              {formatBusinessDate(data.metrics.depletionDate, intlLocale, {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-clay-expense/15 text-clay-expense shadow-clay-pressed">
+            <AlertTriangleIcon size={18} />
+          </div>
         </div>
       )}
 
