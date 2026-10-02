@@ -81,9 +81,9 @@ const ReportsPage: React.FC = () => {
   const availableCurrencies = useMemo(() => {
     if (!overview) return [];
     return Array.from(new Set([
-      ...overview.metricsByCurrency.map((item) => item.currency),
-      ...overview.budgets.byType.map((item) => item.currency),
-      ...overview.savingGoals.byCurrency.map((item) => item.currency),
+      ...(overview.metricsByCurrency || []).map((item) => item.currency),
+      ...(overview.budgets?.byType || []).map((item) => item.currency),
+      ...(overview.savingGoals?.byCurrency || []).map((item) => item.currency),
     ])).sort();
   }, [overview]);
 
@@ -97,12 +97,12 @@ const ReportsPage: React.FC = () => {
     setActiveCurrency((defaultCurrency && availableCurrencies.includes(defaultCurrency)) ? defaultCurrency : (availableCurrencies[0] || ""));
   }, [activeCurrency, availableCurrencies.join("|"), selectedWallet, wallets]);
 
-  const metric = overview?.metricsByCurrency.find((item) => item.currency === activeCurrency);
-  const currencyWallets = overview?.wallets.items.filter((wallet) => wallet.currency === activeCurrency) || [];
+  const metric = overview?.metricsByCurrency?.find((item) => item.currency === activeCurrency);
+  const currencyWallets = overview?.wallets?.items?.filter((wallet) => wallet.currency === activeCurrency) || [];
   const cashFlow = cashFlowQuery.data?.data;
-  const cashFlowTotal = cashFlow?.totalsByCurrency.find((item) => item.currency === activeCurrency);
-  const categoryData = spendingQuery.data?.data.currencies.find((item) => item.currency === activeCurrency);
-  const currencyBudgets = budgetQuery.data?.data.budgets.filter((item) => item.currency === activeCurrency) || [];
+  const cashFlowTotal = cashFlow?.totalsByCurrency?.find((item) => item.currency === activeCurrency);
+  const categoryData = spendingQuery.data?.data?.currencies?.find((item) => item.currency === activeCurrency);
+  const currencyBudgets = budgetQuery.data?.data?.budgets?.filter((item) => item.currency === activeCurrency) || [];
   const isRefreshing = [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].some((query) => query.isFetching && !query.isLoading);
 
   const handleWalletChange = (value: string) => {

@@ -5,15 +5,15 @@ import { useI18n } from "@/i18n";
 import { Logo } from "@/components/logo";
 
 export const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, isInitialized } = useAuthStore();
+  const { isAuthenticated, isGuest, isInitialized } = useAuthStore();
   const navigate = useNavigate();
   const { t } = useI18n();
 
   useEffect(() => {
-    if (isInitialized && !isAuthenticated) {
+    if (isInitialized && !isAuthenticated && !isGuest) {
       navigate("/login", { replace: true });
     }
-  }, [isInitialized, isAuthenticated, navigate]);
+  }, [isInitialized, isAuthenticated, isGuest, navigate]);
 
   if (!isInitialized) {
     return (
@@ -24,7 +24,7 @@ export const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children })
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isGuest) {
     return null;
   }
 

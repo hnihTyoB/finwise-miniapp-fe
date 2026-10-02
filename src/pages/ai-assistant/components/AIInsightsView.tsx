@@ -72,17 +72,24 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
 
   const insights = insightsQuery.data?.data;
   const recs = recommendationsQuery.data?.data;
+  const trends = Array.isArray(insights?.trends) ? insights.trends : [];
+  const anomalies = Array.isArray(insights?.anomalies) ? insights.anomalies : [];
+  const recommendations = Array.isArray(insights?.recommendations) ? insights.recommendations : [];
+  const budgetRecommendations = Array.isArray(recs?.budgetRecommendations) ? recs.budgetRecommendations : [];
+  const savingRecommendations = Array.isArray(recs?.savingRecommendations) ? recs.savingRecommendations : [];
+  const actions = Array.isArray(recs?.actions) ? recs.actions : [];
+
   const insightsHasItems = Boolean(
     insights &&
-      (insights.trends.length > 0 ||
-        insights.anomalies.length > 0 ||
-        insights.recommendations.length > 0)
+      (trends.length > 0 ||
+        anomalies.length > 0 ||
+        recommendations.length > 0)
   );
   const recommendationsHaveItems = Boolean(
     recs &&
-      (recs.budgetRecommendations.length > 0 ||
-        recs.savingRecommendations.length > 0 ||
-        recs.actions.length > 0)
+      (budgetRecommendations.length > 0 ||
+        savingRecommendations.length > 0 ||
+        actions.length > 0)
   );
 
   const getTrendBadge = (direction: TrendDirection) => {
@@ -220,13 +227,13 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           </Card>
 
           {/* Spending Trends Section */}
-          {insights.trends.length > 0 && (
+          {trends.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="font-baloo text-sm font-bold text-clay-text px-1">
                 {t("ai.insights.sections.trends")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {insights.trends.map((trend, i) => (
+                {trends.map((trend, i) => (
                   <Card key={i} className="p-4 border border-clay-highlight/30">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <h5 className="min-w-0 break-words font-nunito text-sm font-bold text-clay-text">{trend.title}</h5>
@@ -244,13 +251,13 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           )}
 
           {/* Anomalies Section */}
-          {insights.anomalies.length > 0 && (
+          {anomalies.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="font-baloo text-sm font-bold text-clay-text px-1">
                 {t("ai.insights.sections.anomalies")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {insights.anomalies.map((item, i) => (
+                {anomalies.map((item, i) => (
                   <Card key={i} className="p-4 border-l-4 border-l-clay-warning">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <h5 className="min-w-0 break-words font-nunito text-sm font-bold text-clay-text">{item.title}</h5>
@@ -268,14 +275,14 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           )}
 
           {/* Improvement Recommendations Section */}
-          {insights.recommendations.length > 0 && (
+          {recommendations.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="flex items-center gap-2 px-1 font-baloo text-sm font-bold text-clay-text">
                 <AIAssistantIcon size={17} aria-hidden="true" className="text-clay-primary" />
                 {t("ai.insights.sections.recommendations")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {insights.recommendations.map((recommendation, index) => (
+                {recommendations.map((recommendation, index) => (
                   <Card key={index} className="p-4 border border-clay-highlight/30">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <h5 className="min-w-0 font-nunito text-sm font-bold text-clay-text">
@@ -321,14 +328,14 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           </Card>
 
           {/* Budget Recommendations */}
-          {recs.budgetRecommendations.length > 0 && (
+          {budgetRecommendations.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="flex items-center gap-2 px-1 font-baloo text-sm font-bold text-clay-text">
                 <BudgetIcon size={17} aria-hidden="true" />
                 {t("ai.insights.sections.budgetRecs")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {recs.budgetRecommendations.map((bRec, i) => (
+                {budgetRecommendations.map((bRec, i) => (
                   <Card key={i} className="p-4 flex flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="min-w-0 break-words font-nunito text-sm font-bold text-clay-text">
@@ -356,14 +363,14 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           )}
 
           {/* Saving Goal Recommendations */}
-          {recs.savingRecommendations.length > 0 && (
+          {savingRecommendations.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="flex items-center gap-2 px-1 font-baloo text-sm font-bold text-clay-text">
                 <SavingGoalIcon size={17} aria-hidden="true" />
                 {t("ai.insights.sections.savingRecs")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {recs.savingRecommendations.map((sRec, i) => (
+                {savingRecommendations.map((sRec, i) => (
                   <Card key={i} className="p-4 flex flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="min-w-0 break-words font-nunito text-sm font-bold text-clay-text">
@@ -391,14 +398,14 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
           )}
 
           {/* Priority Actions */}
-          {recs.actions.length > 0 && (
+          {actions.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="flex items-center gap-2 px-1 font-baloo text-sm font-bold text-clay-text">
                 <NotificationIcon size={17} aria-hidden="true" className="text-clay-primary" />
                 {t("ai.insights.sections.actionRecs")}
               </h4>
               <div className="grid grid-cols-1 gap-3">
-                {recs.actions.map((action, index) => (
+                {actions.map((action, index) => (
                   <Card key={index} className="p-4 border border-clay-highlight/30">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <h5 className="min-w-0 font-nunito text-sm font-bold text-clay-text">

@@ -257,8 +257,8 @@ const TransactionsPage: React.FC = () => {
     setPage(1);
   }, [deferredSearch, walletId, categoryId, type, dateFrom, dateTo, minAmount, maxAmount, sort]);
 
-  const totalItems = transactionsQuery.data?.meta.total || 0;
-  const totalPages = transactionsQuery.data?.meta.totalPages || 0;
+  const totalItems = transactionsQuery.data?.meta?.total ?? (transactionsQuery.data?.data?.length || 0);
+  const totalPages = transactionsQuery.data?.meta?.totalPages ?? (totalItems > 0 ? 1 : 0);
 
   useEffect(() => {
     if (totalPages > 0 && page > totalPages) {
@@ -378,10 +378,11 @@ const TransactionsPage: React.FC = () => {
     ];
   }, [categoriesQuery.data?.data, t]);
 
-  function flattenTree(nodes: CategoryTreeNode[], depth = 0): FlatCategoryOption[] {
+  function flattenTree(nodes: CategoryTreeNode[] = [], depth = 0): FlatCategoryOption[] {
+    if (!Array.isArray(nodes)) return [];
     return nodes.flatMap((node) => [
       { category: node, depth },
-      ...flattenTree(node.children, depth + 1),
+      ...flattenTree(node?.children || [], depth + 1),
     ]);
   }
 

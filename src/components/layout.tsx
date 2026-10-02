@@ -9,7 +9,7 @@ import {
 } from "zmp-ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore, GUEST_STORAGE_KEY } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { safeStorage } from "@/lib/storage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
@@ -89,8 +89,14 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
   useEffect(() => {
     const initAuth = async () => {
       try {
+        const isGuest = safeStorage.getItem(GUEST_STORAGE_KEY) === "true";
         const storedAccessToken = safeStorage.getItem("accessToken");
         const storedRefreshToken = safeStorage.getItem("refreshToken");
+
+        // If in guest mode and no real token, maintain guest state and finish initializing
+        if (isGuest && !storedAccessToken) {
+          return;
+        }
 
         // If no tokens exist in storage, user is not logged in
         if (!storedAccessToken && !storedRefreshToken) {

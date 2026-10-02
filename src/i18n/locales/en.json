@@ -43,6 +43,13 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
   },
+  "guest": {
+    "badge": "Demo Mode",
+    "bannerMessage": "You are exploring FinWise with sample data. Data is not synced to the cloud.",
+    "loginNow": "Sign in now",
+    "exitGuest": "Exit guest mode",
+    "guestProfileNote": "Temporary guest account. Sign in to permanently save your financial records."
+  },
   "document": {
     "default": "Expense Journal & Financial Reports",
     "home": "Home",
@@ -171,7 +178,19 @@
         "wallet": "Manage Wallets",
         "report": "Reports",
         "ai": "AI Assistant"
-      }
+      },
+      "appDescription": "Personal Finance & Expense Management",
+      "contextNotice": "FinWise requires an account to secure your wallet data and synchronize personal expenses to the cloud. You can sign in or explore the app in demo mode below.",
+      "guestExplore": "Explore Now",
+      "guestExploreSubtext": "Experience the app with sample data, no sign-in required",
+      "orEmail": "Or sign in with Email"
+    },
+    "guest": {
+      "badge": "Demo Mode",
+      "bannerMessage": "You are exploring FinWise with sample data. Data is not synced to the cloud.",
+      "loginNow": "Sign in now",
+      "exitGuest": "Exit guest mode",
+      "guestProfileNote": "Temporary guest account. Sign in to permanently save your financial records."
     },
     "zalo": {
       "loginButton": "Link Account",
@@ -237,7 +256,7 @@
     }
   },
   "home": {
-    "header": "FinWise Mini App",
+    "header": "FinWise",
     "greeting": "Hello, {{name}}!",
     "subtitle": "Smart Financial Management & Runway Forecasting",
     "account": "Account:",

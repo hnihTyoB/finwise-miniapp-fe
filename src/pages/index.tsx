@@ -22,6 +22,7 @@ import { useRecurringTransactions } from "@/hooks/use-recurring-transactions";
 import { useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
 import { todayInBusinessTime, addCalendarDays } from "@/lib/business-time";
+import { GuestModeBanner } from "@/components/shared/GuestModeBanner";
 
 function HomePage() {
   const navigate = useNavigate();
@@ -85,7 +86,7 @@ function HomePage() {
       }
     }
 
-    const discoveredItems = discoveryQuery.data?.data.items || [];
+    const discoveredItems = discoveryQuery.data?.data?.items || [];
     const unlinkedCount = discoveredItems.filter(
       (item) => !item.isLinkedToSchedule && !schedules.some((s) => s.description?.toLowerCase() === item.merchantName.toLowerCase()),
     ).length;
@@ -93,16 +94,17 @@ function HomePage() {
     count += unlinkedCount;
 
     return { recurringAlertCount: count, hasDueTodayOrOverdue: urgent };
-  }, [recurringQuery.data?.data, discoveryQuery.data?.data.items, today]);
+  }, [recurringQuery.data?.data, discoveryQuery.data?.data?.items, today]);
 
   // Unread notifications count
   const unreadNotificationsQuery = useUnreadNotificationCount();
-  const unreadCount = unreadNotificationsQuery.data?.data.count || 0;
+  const unreadCount = unreadNotificationsQuery.data?.data?.count || 0;
 
   return (
     <Page className="page flex flex-col justify-start overflow-y-auto">
       <Header title={t("home.header")} showBackIcon={false} />
       <IconGradients />
+      <GuestModeBanner />
 
       <div className="flex flex-col items-center justify-start gap-3.5 pt-2 pb-5">
         {/* Logo/Avatar Area */}

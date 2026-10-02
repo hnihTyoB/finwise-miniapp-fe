@@ -25,9 +25,25 @@ const refreshClient = axios.create({
   },
 });
 
+import { handleGuestRequest } from "@/lib/guest-mock";
+
 // Request interceptor to attach bearer token
 apiClient.interceptors.request.use(
   (config) => {
+    // If in Guest Mode and not an auth endpoint, serve rich sample data
+    const isGuest = useAuthStore.getState().isGuest;
+    const isAuthEndpoint =
+      config.url?.includes("/auth/login") ||
+      config.url?.includes("/auth/register") ||
+      config.url?.includes("/auth/zalo-login") ||
+      config.url?.includes("/auth/forgot-password") ||
+      config.url?.includes("/auth/reset-password");
+
+    if (isGuest && !isAuthEndpoint) {
+      config.adapter = async () => handleGuestRequest(config);
+      return config;
+    }
+
     const accessToken = useAuthStore.getState().accessToken || safeStorage.getItem("accessToken");
     if (accessToken && config.headers) {
       config.headers.Authorization = `Bearer ${accessToken}`;

@@ -43,6 +43,13 @@
     "switchToLight": "Chuyển sang giao diện sáng",
     "switchToDark": "Chuyển sang giao diện tối"
   },
+  "guest": {
+    "badge": "Chế độ Dùng thử",
+    "bannerMessage": "Bạn đang trải nghiệm FinWise với dữ liệu mẫu. Dữ liệu chưa được đồng bộ đám mây.",
+    "loginNow": "Đăng nhập ngay",
+    "exitGuest": "Thoát chế độ khách",
+    "guestProfileNote": "Tài khoản khách tạm thời. Đăng nhập để lưu trữ vĩnh viễn sổ thu chi của bạn."
+  },
   "document": {
     "default": "Sổ tay Chi tiêu & Báo cáo Tài chính",
     "home": "Trang chủ",
@@ -171,7 +178,19 @@
         "wallet": "Quản lý ví",
         "report": "Báo cáo",
         "ai": "Trợ lý AI"
-      }
+      },
+      "appDescription": "Ứng dụng Quản lý Tài chính & Sổ thu chi Cá nhân",
+      "contextNotice": "FinWise cần tài khoản để bảo mật dữ liệu ví tiền và đồng bộ sổ thu chi cá nhân của bạn trên đám mây. Bạn có thể đăng nhập hoặc tiếp tục trải nghiệm ở chế độ dùng thử bên dưới.",
+      "guestExplore": "Khám phá ngay",
+      "guestExploreSubtext": "Trải nghiệm tính năng với dữ liệu mẫu, không cần đăng nhập",
+      "orEmail": "Hoặc đăng nhập bằng tài khoản Email"
+    },
+    "guest": {
+      "badge": "Chế độ Dùng thử",
+      "bannerMessage": "Bạn đang trải nghiệm FinWise với dữ liệu mẫu. Dữ liệu chưa được đồng bộ đám mây.",
+      "loginNow": "Đăng nhập ngay",
+      "exitGuest": "Thoát chế độ khách",
+      "guestProfileNote": "Tài khoản khách tạm thời. Đăng nhập để lưu trữ vĩnh viễn sổ thu chi của bạn."
     },
     "zalo": {
       "loginButton": "Liên kết tài khoản",
@@ -237,7 +256,7 @@
     }
   },
   "home": {
-    "header": "FinWise Mini App",
+    "header": "FinWise",
     "greeting": "Xin chào, {{name}}!",
     "subtitle": "Quản lý Tài chính Thông minh & Dự báo Dòng tiền",
     "account": "Tài khoản:",
