@@ -504,7 +504,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                         {t("debts.modal.principal")}
                       </span>
                       <span className="font-nunito font-extrabold text-sm text-clay-text">
-                        {formatCurrency(previewData.summary.principal, "VND")}
+                        {formatCurrency(previewData.summary?.principal ?? 0, "VND")}
                       </span>
                     </div>
                     <div>
@@ -512,7 +512,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                         {t("debts.modal.totalInterest")}
                       </span>
                       <span className="font-nunito font-extrabold text-sm text-clay-expense">
-                        {formatCurrency(previewData.summary.totalInterest, "VND")}
+                        {formatCurrency(previewData.summary?.totalInterest ?? 0, "VND")}
                       </span>
                     </div>
                   </div>
@@ -522,7 +522,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                       {t("debts.modal.totalPayment")}
                     </span>
                     <span className="font-nunito font-extrabold text-base text-clay-primary">
-                      {formatCurrency(previewData.summary.totalPayment, "VND")}
+                      {formatCurrency(previewData.summary?.totalPayment ?? 0, "VND")}
                     </span>
                   </div>
                 </div>
@@ -542,7 +542,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-clay-text-muted/10 font-nunito">
-                        {previewData.installments.map((inst) => (
+                        {(previewData.installments || []).map((inst) => (
                           <tr
                             key={inst.period}
                             className="hover:bg-clay-primary/5 transition-colors"

@@ -40,7 +40,11 @@ const DebtsPage: React.FC = () => {
     limit: 50,
   });
 
-  const debtsList = debtsQuery.data?.data || debtsQuery.data?.items || [];
+  const debtsList = Array.isArray(debtsQuery.data?.data)
+    ? debtsQuery.data.data
+    : Array.isArray(debtsQuery.data?.items)
+    ? debtsQuery.data.items
+    : [];
 
   const handleOpenCreate = () => {
     setModalMode("create");

@@ -81,12 +81,12 @@ const WalletsPage: React.FC = () => {
   const visibleWallets = deferredSearch
     ? filteredWallets.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
     : filteredWallets;
-  const totalItems = deferredSearch ? filteredWallets.length : (walletsQuery.data?.meta.total || 0);
+  const totalItems = deferredSearch ? filteredWallets.length : (walletsQuery.data?.meta?.total ?? (walletsQuery.data?.data?.length || 0));
   const totalPages = deferredSearch
     ? Math.ceil(filteredWallets.length / PAGE_SIZE)
-    : (walletsQuery.data?.meta.totalPages || 0);
+    : (walletsQuery.data?.meta?.totalPages ?? (totalItems > 0 ? 1 : 0));
   const balances = groupBalancesByCurrency(summary.data?.data || []);
-  const activeWalletCount = summary.data?.meta.total || 0;
+  const activeWalletCount = summary.data?.meta?.total ?? (summary.data?.data?.length || 0);
 
   useEffect(() => {
     if (totalPages > 0 && page > totalPages) {

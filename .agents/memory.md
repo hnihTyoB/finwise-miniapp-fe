@@ -121,9 +121,21 @@ File này lưu trữ các quyết định thiết kế dài hạn và trạng th
     - Đầy đủ hỗ trợ đa ngôn ngữ Việt - Anh qua `src/i18n/` và cập nhật tiêu đề trang `DocumentTitle`; toàn bộ schema validation Zod, các thẻ dữ liệu, nút hành động, bảng phân bổ, hộp thoại thanh toán/tất toán, thông báo lỗi/thành công và đơn vị tính (%/năm, %/yr, tháng, months, kỳ, periods) đều được chuẩn hóa qua i18n (`vi.json` và `en.json`), tuyệt đối không còn hardcode chuỗi ký tự thô.
     - Tách bạch Modal Tạo Mới và Trình Mô Phỏng: Tại modal "Tạo Khoản Nợ / Cho Vay Mới" (chế độ `create`), giao diện tập trung trực tiếp vào form nhập liệu tinh gọn, ẩn hoàn toàn thanh Tabs và lược bỏ tab "Dự tính lịch trả nợ"; chức năng dự tính lịch trả nợ và live preview API query chỉ kích hoạt khi người dùng mở qua nút "Mô phỏng trả nợ" (chế độ `simulator`).
     - Chức năng Chỉnh sửa Hợp đồng Nợ (`EditDebtModal`): Cho phép cập nhật các thông tin phi tài chính (Tên khoản nợ, Đối tác, Ví liên kết và Ghi chú) qua `PUT /api/v1/debts/:id`. Các thông số tài chính cốt lõi (Gốc, Lãi suất, Kỳ hạn, Phương thức) được cố định bất biến (Immutable Invariants) kèm thông báo giải thích rõ ràng nhằm bảo toàn tính toàn vẹn của động cơ lịch trả nợ và hạch toán số dư ví. Nút "Chỉnh sửa" được bố trí thuận tiện tại cả phần đầu thẻ (quick action) và hàng nút hành động.
+- **Chế độ Khách & Tuân thủ Xét duyệt Zalo Mini App (Guest Mode & Zalo Review Compliance)**:
+  - Để tuân thủ chính sách kiểm duyệt của Zalo Mini App (không chặn cứng người dùng ở màn hình đăng nhập, phải thể hiện rõ thông tin/ngữ cảnh và có lối vào trải nghiệm cho người dùng từ chối cấp quyền):
+    - Màn hình `/login` cung cấp khối giới thiệu ứng dụng, nêu rõ lý do cần tài khoản để đồng bộ đám mây và bảo mật sổ thu chi, cùng nút nổi bật **"Khám phá ngay (Chế độ Dùng thử / Khách)"**.
+    - Trạng thái `isGuest` được quản lý trong Zustand `auth-store` và lưu vào `safeStorage` (`finwise.isGuest`).
+    - `AuthGuard` cho phép người dùng truy cập vào ứng dụng khi `isAuthenticated || isGuest`.
+    - `apiClient` tự động chuyển tiếp các request sang `handleGuestRequest` (`src/lib/guest-mock.ts`) khi `isGuest === true`, đảm bảo trải nghiệm mượt mà với dữ liệu mẫu chân thực (ví tiền, danh mục, giao dịch, ngân sách, mục tiêu, báo cáo) mà không bị lỗi 401 hay lỗi mạng.
+    - Banner `GuestModeBanner` xuất hiện ở đầu Trang chủ để thông báo người dùng đang xem dữ liệu mẫu và cung cấp lối tắt quay lại đăng nhập bất cứ lúc nào.
+    - **QUY TẮC BẮT BUỘC KHI THÊM TÍNH NĂNG MỚI**:
+      1. Bổ sung quyền của tính năng mới vào danh sách `GUEST_USER.permissions` trong `src/stores/auth-store.ts` để `PermissionGate` không chặn khách.
+      2. Bổ sung mock data phản hồi cho endpoint GET mới vào `src/lib/guest-mock.ts`.
+      3. Đọc dữ liệu từ query cache luôn dùng optional chaining `?.` để tránh lỗi null/undefined crash.
 
 ## Khi cập nhật file này
 
 - Ghi lại các quyết định lâu dài mới về UI/UX hoặc cấu trúc frontend.
 - Cập nhật danh sách thư viện hoặc thay đổi lớn trong phương thức kết nối API.
+
 

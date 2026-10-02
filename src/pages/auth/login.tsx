@@ -45,6 +45,7 @@ const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const setAuth = useAuthStore((state) => state.setAuth);
+  const setGuestMode = useAuthStore((state) => state.setGuestMode);
   const { t } = useI18n();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,6 +54,21 @@ const LoginPage: React.FC = () => {
   const loginSchema = useMemo(() => createLoginSchema(t), [t]);
 
   const isBusy = isSubmitting;
+
+  const handleGuestExplore = () => {
+    setGuestMode();
+    const guestMsg =
+      t("guest.bannerMessage") !== "guest.bannerMessage"
+        ? t("guest.bannerMessage")
+      : t("auth.guest.bannerMessage") !== "auth.guest.bannerMessage"
+      ? t("auth.guest.bannerMessage")
+      : "Bạn đang trải nghiệm FinWise với dữ liệu mẫu.";
+    openSnackbar({
+      type: "info",
+      text: guestMsg,
+    });
+    navigate("/", { replace: true });
+  };
 
   const {
     register,
@@ -109,13 +125,15 @@ const LoginPage: React.FC = () => {
       <IconGradients />
 
       <div className="flex flex-1 items-center justify-center px-4 py-6">
-      <div className="w-full max-w-sm flex flex-col gap-5">
+      <div className="w-full max-w-sm flex flex-col gap-4">
         {/* Top: Branding */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Logo size={64} alt="FinWise" />
           <div className="space-y-1">
             <h1 className="clay-title-h1 text-clay-primary text-2xl sm:text-3xl">FinWise</h1>
-            <p className="clay-caption text-xs sm:text-sm whitespace-nowrap overflow-hidden text-ellipsis">{t("auth.login.subtitle")}</p>
+            <p className="clay-caption text-xs sm:text-sm font-medium text-clay-primary/80">
+              {t("auth.login.appDescription")}
+            </p>
           </div>
         </div>
 
@@ -198,7 +216,7 @@ const LoginPage: React.FC = () => {
           </form>
         </Card>
 
-        {/* Bottom: Link to Register */}
+        {/* Link to Register */}
         <div className="text-center text-sm font-nunito text-clay-text-muted">
           {t("auth.login.noAccount")}{" "}
           <span
@@ -207,6 +225,31 @@ const LoginPage: React.FC = () => {
           >
             {t("auth.login.registerNow")}
           </span>
+        </div>
+
+        {/* Divider */}
+        <div className="flex items-center gap-3 my-0.5">
+          <div className="h-[1px] flex-1 bg-clay-border/40" />
+          <span className="font-nunito text-xs font-semibold text-clay-text-muted uppercase tracking-wider">
+            {t("auth.login.or")}
+          </span>
+          <div className="h-[1px] flex-1 bg-clay-border/40" />
+        </div>
+
+        {/* Action: Guest Exploration Mode (Placed at the bottom) */}
+        <div className="flex flex-col gap-1.5">
+          <Button
+            id="btn-guest-explore"
+            variant="secondary"
+            fullWidth
+            onClick={handleGuestExplore}
+            className="border border-clay-primary/30 font-semibold shadow-clay-hover active:scale-[0.98] py-2.5"
+          >
+            {t("auth.login.guestExplore")}
+          </Button>
+          <p className="text-center font-nunito text-[11px] text-clay-text-muted">
+            {t("auth.login.guestExploreSubtext")}
+          </p>
         </div>
       </div>
       </div>
