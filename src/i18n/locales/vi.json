@@ -180,9 +180,10 @@
         "ai": "Trợ lý AI"
       },
       "appDescription": "Ứng dụng Quản lý Tài chính & Sổ thu chi Cá nhân",
-      "contextNotice": "FinWise cần tài khoản để bảo mật dữ liệu ví tiền và đồng bộ sổ thu chi cá nhân của bạn trên đám mây. Bạn có thể đăng nhập hoặc tiếp tục trải nghiệm ở chế độ dùng thử bên dưới.",
-      "guestExplore": "Khám phá ngay",
-      "guestExploreSubtext": "Trải nghiệm tính năng với dữ liệu mẫu, không cần đăng nhập",
+      "contextTitle": "Mục đích & Lý do đăng nhập",
+      "contextNotice": "FinWise là ứng dụng sổ tay quản lý tài chính cá nhân. Việc đăng nhập tài khoản giúp định danh người dùng, bảo mật dữ liệu ví tiền và đồng bộ an toàn sổ thu chi của bạn trên đám mây giữa các thiết bị. Bạn có thể đăng nhập hoặc chọn 'Dùng thử không cần đăng nhập' bên dưới để khám phá ứng dụng.",
+      "guestExplore": "Dùng thử không cần đăng nhập",
+      "guestExploreSubtext": "Từ chối đăng nhập và truy cập ứng dụng để trải nghiệm với dữ liệu mẫu",
       "orEmail": "Hoặc đăng nhập bằng tài khoản Email"
     },
     "guest": {

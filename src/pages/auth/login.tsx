@@ -10,6 +10,7 @@ import {
   IconGradients,
   EyeIcon,
   EyeOffIcon,
+  ShieldCheckIcon,
 } from "@/components/ui/icons";
 import { Logo } from "@/components/logo";
 import { useAuthStore } from "@/stores/auth-store";
@@ -133,6 +134,21 @@ const LoginPage: React.FC = () => {
             <h1 className="clay-title-h1 text-clay-primary text-2xl sm:text-3xl">FinWise</h1>
             <p className="clay-caption text-xs sm:text-sm font-medium text-clay-primary/80">
               {t("auth.login.appDescription")}
+            </p>
+          </div>
+        </div>
+
+        {/* Context Notice Card: Explains clearly why login is required per Zalo guidelines */}
+        <div className="rounded-2xl bg-clay-primary/10 border border-clay-primary/25 p-3.5 shadow-clay-card flex items-start gap-3 text-left">
+          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-clay-primary/20 text-clay-primary">
+            <ShieldCheckIcon size={16} />
+          </div>
+          <div className="space-y-1">
+            <h2 className="font-baloo text-xs font-bold text-clay-primary uppercase tracking-wider">
+              {t("auth.login.contextTitle")}
+            </h2>
+            <p className="font-nunito text-[11px] text-clay-text-muted leading-relaxed">
+              {t("auth.login.contextNotice")}
             </p>
           </div>
         </div>
