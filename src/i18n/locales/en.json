@@ -180,9 +180,12 @@
         "ai": "AI Assistant"
       },
       "appDescription": "Personal Finance & Expense Management",
-      "contextNotice": "FinWise requires an account to secure your wallet data and synchronize personal expenses to the cloud. You can sign in or explore the app in demo mode below.",
-      "guestExplore": "Explore Now",
-      "guestExploreSubtext": "Experience the app with sample data, no sign-in required",
+      "contextTitle": "Purpose & Context of Login",
+      "contextNotice": "FinWise is a personal finance management app. Logging in helps identify your account, secure wallet balances, and safely sync your financial records to the cloud. You can sign in to save your personal records or choose 'Try Demo' below to experience the app with sample data.",
+      "contextCollapse": "Collapse",
+      "contextExpand": "Details",
+      "guestExplore": "Try Demo",
+      "guestExploreSubtext": "Decline login and access the app to experience features with sample data",
       "orEmail": "Or sign in with Email"
     },
     "guest": {
