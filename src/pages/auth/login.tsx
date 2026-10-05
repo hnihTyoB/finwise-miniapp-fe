@@ -11,6 +11,7 @@ import {
   EyeIcon,
   EyeOffIcon,
   ShieldCheckIcon,
+  ChevronDownIcon,
 } from "@/components/ui/icons";
 import { Logo } from "@/components/logo";
 import { useAuthStore } from "@/stores/auth-store";
@@ -20,6 +21,7 @@ import { safeStorage } from "@/lib/storage";
 import { TranslationFunction, useI18n } from "@/i18n";
 
 const REMEMBERED_EMAIL_KEY = "finwise.rememberedEmail";
+const LOGIN_CONTEXT_STORAGE_KEY = "finwise.loginContextOpen";
 
 const getRememberedEmail = (): string => {
   return safeStorage.getItem(REMEMBERED_EMAIL_KEY) || "";
@@ -53,6 +55,19 @@ const LoginPage: React.FC = () => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [rememberedEmail] = useState(getRememberedEmail);
   const loginSchema = useMemo(() => createLoginSchema(t), [t]);
+
+  const [isContextOpen, setIsContextOpen] = useState<boolean>(() => {
+    const saved = safeStorage.getItem(LOGIN_CONTEXT_STORAGE_KEY);
+    return saved !== null ? saved === "true" : true;
+  });
+
+  const toggleContext = () => {
+    setIsContextOpen((prev) => {
+      const next = !prev;
+      safeStorage.setItem(LOGIN_CONTEXT_STORAGE_KEY, String(next));
+      return next;
+    });
+  };
 
   const isBusy = isSubmitting;
 
@@ -138,19 +153,53 @@ const LoginPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Context Notice Card: Explains clearly why login is required per Zalo guidelines */}
-        <div className="rounded-2xl bg-clay-primary/10 border border-clay-primary/25 p-3.5 shadow-clay-card flex items-start gap-3 text-left">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-clay-primary/20 text-clay-primary">
-            <ShieldCheckIcon size={16} />
+        {/* Context Notice Card: Explains clearly why login is required per Zalo guidelines with toggle */}
+        <div className="rounded-2xl bg-clay-primary/10 border border-clay-primary/25 p-3 shadow-clay-card text-left transition-all">
+          <div
+            className="flex items-center justify-between cursor-pointer select-none"
+            onClick={toggleContext}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleContext();
+              }
+            }}
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-clay-primary/20 text-clay-primary">
+                <ShieldCheckIcon size={14} />
+              </div>
+              <h2 className="font-baloo text-xs font-bold text-clay-primary uppercase tracking-wider">
+                {t("auth.login.contextTitle")}
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="flex items-center gap-1 text-[11px] font-medium text-clay-primary hover:text-clay-primary-dark transition-colors px-1.5 py-0.5 rounded-md hover:bg-clay-primary/10"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleContext();
+              }}
+              aria-expanded={isContextOpen}
+              aria-label={isContextOpen ? t("auth.login.contextCollapse") : t("auth.login.contextExpand")}
+            >
+              <span>{isContextOpen ? t("auth.login.contextCollapse") : t("auth.login.contextExpand")}</span>
+              <ChevronDownIcon
+                size={14}
+                className={`transition-transform duration-200 ${isContextOpen ? "rotate-180" : ""}`}
+              />
+            </button>
           </div>
-          <div className="space-y-1">
-            <h2 className="font-baloo text-xs font-bold text-clay-primary uppercase tracking-wider">
-              {t("auth.login.contextTitle")}
-            </h2>
-            <p className="font-nunito text-[11px] text-clay-text-muted leading-relaxed">
-              {t("auth.login.contextNotice")}
-            </p>
-          </div>
+
+          {isContextOpen && (
+            <div className="mt-2.5 pt-2.5 border-t border-clay-primary/15">
+              <p className="font-nunito text-[11px] text-clay-text-muted leading-relaxed">
+                {t("auth.login.contextNotice")}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Card: Login Form */}
