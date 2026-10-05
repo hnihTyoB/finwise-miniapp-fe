@@ -181,10 +181,10 @@
       },
       "appDescription": "Personal Finance & Expense Management",
       "contextTitle": "Purpose & Context of Login",
-      "contextNotice": "FinWise is a personal finance management app. Logging in helps identify your account, secure wallet balances, and safely sync your financial records to the cloud. You can sign in to save your personal records or choose 'Explore without login' below to experience the app with sample data.",
+      "contextNotice": "FinWise is a personal finance management app. Logging in helps identify your account, secure wallet balances, and safely sync your financial records to the cloud. You can sign in to save your personal records or choose 'Try Demo' below to experience the app with sample data.",
       "contextCollapse": "Collapse",
       "contextExpand": "Details",
-      "guestExplore": "Explore without login",
+      "guestExplore": "Try Demo",
       "guestExploreSubtext": "Decline login and access the app to experience features with sample data",
       "orEmail": "Or sign in with Email"
     },
