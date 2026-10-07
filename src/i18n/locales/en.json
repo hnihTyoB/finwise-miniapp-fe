@@ -1537,6 +1537,7 @@
       "previewAlt": "Receipt preview",
       "itemCount": "{{count}} items",
       "warnings": "AI Warnings",
+      "defaultWarning": "Please verify extracted values against the original receipt before creating a transaction.",
       "confirmTransaction": "Confirm Create Transaction",
       "confirmHint": "Pre-fill this extracted receipt data into a new Transaction",
       "reScan": "Scan Another Receipt"

@@ -1638,6 +1638,7 @@
       "previewAlt": "Bản xem trước hóa đơn",
       "itemCount": "{{count}} món",
       "warnings": "Cảnh báo từ AI",
+      "defaultWarning": "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
       "confirmTransaction": "Xác nhận tạo Giao dịch",
       "confirmHint": "Tự động điền dữ liệu hóa đơn này vào Form tạo giao dịch mới",
       "reScan": "Quét hóa đơn khác"

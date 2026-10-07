@@ -61,7 +61,13 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
 
     // Auto trigger extraction
     extractMutation.mutate(
-      { file },
+      {
+        file,
+        hints: {
+          languageHint: intlLocale === "vi" ? "vi" : "en",
+          currencyHint: "VND",
+        },
+      },
       {
         onSuccess: (res) => {
           if (res.success && res.data) {
@@ -164,6 +170,16 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
         year: "numeric",
       })
     : "—";
+
+  const localizeWarning = (warn: string): string => {
+    const trimmed = warn.trim();
+    const standardEn = "please verify extracted values against the original receipt before creating a transaction.";
+    const standardVi = "vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.";
+    if (trimmed.toLowerCase() === standardEn || trimmed.toLowerCase() === standardVi) {
+      return t("ai.ocr.defaultWarning");
+    }
+    return trimmed;
+  };
 
   return (
     <div className="flex flex-col gap-5 px-2 pb-4 pt-2">
@@ -391,7 +407,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
                   {t("ai.ocr.warnings")}:
                 </span>
                 {extractedData.warnings.map((warn, i) => (
-                  <p key={i}>• {warn}</p>
+                  <p key={i}>• {localizeWarning(warn)}</p>
                 ))}
               </div>
             )}
