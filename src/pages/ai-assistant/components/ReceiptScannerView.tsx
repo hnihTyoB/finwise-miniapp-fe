@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import api from "zmp-sdk";
 import { Button } from "@/components/ui/Button";
+import { AlertTriangleIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { useExtractReceipt } from "@/hooks/use-ai-assistant";
 import { formatBusinessDate } from "@/lib/business-time";
@@ -60,11 +61,30 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
 
     // Auto trigger extraction
     extractMutation.mutate(
-      { file },
+      {
+        file,
+        hints: {
+          languageHint: intlLocale === "vi" ? "vi" : "en",
+          currencyHint: "VND",
+        },
+      },
       {
         onSuccess: (res) => {
           if (res.success && res.data) {
-            setExtractedData(res.data);
+            const raw = res.data as any;
+            const normalizedData: ExtractReceiptData = {
+              merchant: raw.merchant || raw.merchantName || null,
+              transactionDate: raw.transactionDate || null,
+              totalAmount: raw.totalAmount || null,
+              currency: raw.currency || "VND",
+              taxAmount: raw.taxAmount || null,
+              category: raw.category || null,
+              lineItems: Array.isArray(raw.lineItems) ? raw.lineItems : [],
+              rawText: raw.rawText || "",
+              confidence: typeof raw.confidence === "number" ? raw.confidence : 0.95,
+              warnings: Array.isArray(raw.warnings) ? raw.warnings : [],
+            };
+            setExtractedData(normalizedData);
           }
         },
       }
@@ -97,19 +117,22 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
   const handleConfirmTransaction = () => {
     if (!extractedData) return;
 
+    const lineItemsCount = Array.isArray(extractedData.lineItems) ? extractedData.lineItems.length : 0;
+    const merchantName = extractedData.merchant || (extractedData as any).merchantName || "";
+
     const prefillData = {
       amount: extractedData.totalAmount || "",
       type: "EXPENSE" as const,
       categoryId: extractedData.category?.id || "",
       date: extractedData.transactionDate || "",
-      description: extractedData.merchant
-        ? `${extractedData.merchant}${
-            extractedData.lineItems.length > 0
-              ? ` (${t("ai.ocr.itemCount", { count: extractedData.lineItems.length })})`
+      description: merchantName
+        ? `${merchantName}${
+            lineItemsCount > 0
+              ? ` (${t("ai.ocr.itemCount", { count: lineItemsCount })})`
               : ""
           }`
         : "",
-      location: extractedData.merchant || "",
+      location: merchantName,
     };
 
     onTransactionPrefill(prefillData, selectedFile);
@@ -124,10 +147,11 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  const confidence = typeof extractedData?.confidence === "number" ? extractedData.confidence : 0.95;
   const confidenceClassName = extractedData
-    ? extractedData.confidence >= 0.8
+    ? confidence >= 0.8
       ? "border-clay-income/30 bg-clay-income/20 text-clay-income"
-      : extractedData.confidence >= 0.5
+      : confidence >= 0.5
         ? "border-clay-warning/30 bg-clay-warning/20 text-clay-warning"
         : "border-clay-expense/30 bg-clay-expense/20 text-clay-expense"
     : "";
@@ -146,6 +170,39 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
         year: "numeric",
       })
     : "—";
+
+  const localizeWarning = (warn: string): string => {
+    const trimmed = warn.trim();
+    const standardEn = "please verify extracted values against the original receipt before creating a transaction.";
+    const standardVi = "vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.";
+    const demoVi = "hóa đơn mẫu mô phỏng trong chế độ dùng thử (100% xử lý tại máy, không tốn token ai thật).";
+    const demoEn = "sample receipt simulated in demo mode (processed 100% locally, no real ai tokens consumed).";
+
+    const lower = trimmed.toLowerCase();
+    if (lower === standardEn || lower === standardVi) {
+      return t("ai.ocr.defaultWarning");
+    }
+    if (
+      lower === demoVi ||
+      lower === demoEn ||
+      lower.includes("hóa đơn mẫu mô phỏng trong chế độ dùng thử") ||
+      lower.includes("sample receipt simulated in demo mode")
+    ) {
+      return t("ai.ocr.guestDemoWarning");
+    }
+    return trimmed;
+  };
+
+  const standardWarningTexts = [
+    "please verify extracted values against the original receipt before creating a transaction.",
+    "vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+  ];
+
+  const specificWarnings = Array.isArray(extractedData?.warnings)
+    ? extractedData.warnings.filter(
+        (w) => !standardWarningTexts.includes(w.trim().toLowerCase())
+      )
+    : [];
 
   return (
     <div className="flex flex-col gap-5 px-2 pb-4 pt-2">
@@ -262,7 +319,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
                 {t("ai.ocr.resultTitle")}
               </h4>
               <span className={`shrink-0 rounded-full border px-3 py-1 font-baloo text-xs font-bold shadow-clay-pressed ${confidenceClassName}`}>
-                {t("ai.ocr.confidence")}: {formatNumber(extractedData.confidence, {
+                {t("ai.ocr.confidence")}: {formatNumber(confidence, {
                   style: "percent",
                   maximumFractionDigits: 0,
                 })}
@@ -275,7 +332,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
                   {t("ai.ocr.merchant")}
                 </span>
                 <span className="break-words font-nunito text-sm font-bold text-clay-text">
-                  {extractedData.merchant || "—"}
+                  {extractedData.merchant || (extractedData as any).merchantName || "—"}
                 </span>
               </div>
 
@@ -317,7 +374,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
             </div>
 
             {/* Line Items Table */}
-            {extractedData.lineItems.length > 0 && (
+            {Array.isArray(extractedData.lineItems) && extractedData.lineItems.length > 0 && (
               <div className="mt-2 border-t border-clay-highlight/40 pt-3">
                 <h5 className="mb-2 font-nunito text-xs font-bold text-clay-text">
                   {t("ai.ocr.lineItems")} ({extractedData.lineItems.length})
@@ -366,17 +423,22 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
               </details>
             )}
 
-            {/* Warnings */}
-            {extractedData.warnings.length > 0 && (
-              <div className="mt-4 rounded-clay-sm bg-clay-warning/10 p-3 border border-clay-warning/30 text-xs font-medium text-clay-text space-y-1">
-                <span className="block font-bold text-clay-warning">
-                  {t("ai.ocr.warnings")}:
-                </span>
-                {extractedData.warnings.map((warn, i) => (
-                  <p key={i}>• {warn}</p>
-                ))}
+            {/* AI Accuracy Disclaimer & Warnings */}
+            <div className="mt-4 rounded-xl border border-clay-warning/30 bg-clay-warning/10 p-3 text-left">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangleIcon size={16} className="shrink-0 text-clay-warning mt-0.5" />
+                <p className="font-nunito text-xs text-clay-text-muted leading-relaxed">
+                  {t("ai.ocr.disclaimer")}
+                </p>
               </div>
-            )}
+              {specificWarnings.length > 0 && (
+                <div className="mt-2 pt-2 border-t border-clay-warning/20 font-nunito text-[11px] text-clay-text-muted space-y-1 pl-6">
+                  {specificWarnings.map((warn, i) => (
+                    <p key={i}>• {localizeWarning(warn)}</p>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Confirm Create Transaction Action */}
             <div className="mt-5 flex flex-col items-center justify-between gap-4 border-t border-clay-highlight/40 px-2 pb-2 pt-4 sm:flex-row">

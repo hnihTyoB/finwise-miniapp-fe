@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import {
   AIAssistantIcon,
+  AlertTriangleIcon,
   ChevronRightIcon,
   ClockIcon,
   LightbulbIcon,
@@ -16,7 +17,11 @@ import { useAIChat } from "@/hooks/use-ai-assistant";
 import { AIAssistantError } from "@/services/ai-assistant.service";
 import { AIChatMessage, useAIChatStore } from "@/stores/ai-chat-store";
 
-export const AIChatView: React.FC = () => {
+export interface AIChatViewProps {
+  onOpenDisclaimer?: () => void;
+}
+
+export const AIChatView: React.FC<AIChatViewProps> = ({ onOpenDisclaimer }) => {
   const { t } = useI18n();
   const chatMutation = useAIChat();
 
@@ -344,6 +349,23 @@ export const AIChatView: React.FC = () => {
             {chatMutation.isPending ? t("common.processing") : t("ai.chat.send")}
           </Button>
         </Card>
+
+        {/* Permanent disclaimer notice for AI content accuracy compliant with Zalo review */}
+        <div className="flex items-center justify-center gap-1.5 px-2 text-center">
+          <AlertTriangleIcon size={12} className="shrink-0 text-clay-warning" />
+          <p className="font-nunito text-[11px] text-clay-text-muted leading-tight">
+            {t("ai.chat.disclaimer")}
+            {onOpenDisclaimer && (
+              <button
+                type="button"
+                onClick={onOpenDisclaimer}
+                className="ml-1 font-semibold text-clay-primary hover:underline inline-flex items-center"
+              >
+                {t("ai.disclaimer.learnMore")}
+              </button>
+            )}
+          </p>
+        </div>
       </div>
     </div>
   );

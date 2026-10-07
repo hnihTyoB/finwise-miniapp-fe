@@ -1513,6 +1513,28 @@
     "shortHeader": "Trợ lý AI",
     "liveBadge": "AI trực tiếp",
     "subtitle": "Phân tích thông minh và tư vấn tài chính cá nhân",
+    "disclaimer": {
+      "button": "Lưu ý về AI",
+      "title": "Lưu ý & Khuyến cáo về Trợ lý AI",
+      "badge": "Thông tin quan trọng",
+      "lead": "Để đảm bảo an toàn và tính chính xác trong quá trình quản lý tài chính cá nhân, vui lòng lưu ý các điều sau khi sử dụng tính năng AI:",
+      "points": {
+        "accuracy": {
+          "title": "Khả năng sai sót của AI",
+          "desc": "Trợ lý AI và Chatbot được vận hành bởi mô hình trí tuệ nhân tạo. Phản hồi và phân tích của AI có thể không hoàn toàn chính xác hoặc có thể có sai sót trong việc nhận diện và tính toán."
+        },
+        "advisory": {
+          "title": "Chỉ mang tính chất tham khảo",
+          "desc": "Mọi câu trả lời, nhận định xu hướng chi tiêu, phân tích ngân sách hay bóc tách hóa đơn chỉ mang tính chất hỗ trợ và tham khảo, không cấu thành lời khuyên đầu tư, kế toán hay tài chính chuyên nghiệp."
+        },
+        "responsibility": {
+          "title": "Tự kiểm chứng dữ liệu",
+          "desc": "Người dùng cần luôn kiểm tra, đối chiếu lại với hóa đơn, sao kê ngân hàng và thực tế trước khi đưa ra các quyết định tài chính quan trọng."
+        }
+      },
+      "confirm": "Tôi đã hiểu",
+      "learnMore": "Xem lưu ý"
+    },
     "tabs": {
       "label": "Các chức năng của Trợ lý AI",
       "chat": "Tư vấn",
@@ -1521,6 +1543,7 @@
     "chat": {
       "title": "FinWise AI Advisor",
       "subtitle": "Hỏi đáp thu chi, ngân sách & mục tiêu tiết kiệm",
+      "disclaimer": "Trợ lý AI có thể đưa ra câu trả lời không chính xác. Hãy kiểm chứng lại thông tin quan trọng.",
       "placeholder": "Hỏi AI về tài chính cá nhân...",
       "send": "Gửi",
       "clearHistory": "Cuộc trò chuyện mới",
@@ -1543,6 +1566,7 @@
     "insights": {
       "title": "Phân tích Tài chính và Đề xuất của AI",
       "subtitle": "Tự động phân tích xu hướng chi tiêu, phát hiện bất thường và đề xuất kế hoạch tài chính",
+      "disclaimer": "Lưu ý: Các phân tích và gợi ý do AI tạo ra mang tính chất tham khảo và có thể có sai sót. Vui lòng đối chiếu với dữ liệu thực tế.",
       "period": "Kỳ báo cáo",
       "tabsLabel": "Phân tích và đề xuất tài chính",
       "analysisTab": "Phân tích",
@@ -1591,6 +1615,7 @@
     "ocr": {
       "title": "Trích xuất Hóa đơn bằng AI (OCR)",
       "subtitle": "Tải hoặc chụp ảnh hóa đơn để AI tự động bóc tách thông tin giao dịch",
+      "disclaimer": "Lưu ý: Kết quả trích xuất tự động bằng AI có thể có sai sót. Vui lòng kiểm tra kỹ lại số tiền và hạng mục trước khi lưu.",
       "uploadTitle": "Tải lên hoặc chụp ảnh hóa đơn",
       "uploadHint": "Hỗ trợ tệp JPEG, PNG, WebP hoặc PDF (tối đa 5 MB)",
       "selectFile": "Chọn tệp hóa đơn",
@@ -1613,6 +1638,8 @@
       "previewAlt": "Bản xem trước hóa đơn",
       "itemCount": "{{count}} món",
       "warnings": "Cảnh báo từ AI",
+      "defaultWarning": "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+      "guestDemoWarning": "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
       "confirmTransaction": "Xác nhận tạo Giao dịch",
       "confirmHint": "Tự động điền dữ liệu hóa đơn này vào Form tạo giao dịch mới",
       "reScan": "Quét hóa đơn khác"
@@ -1620,6 +1647,7 @@
     "preview": {
       "title": "Tóm tắt và đề xuất từ AI",
       "subtitle": "Những điểm quan trọng nhất trong kỳ báo cáo hiện tại",
+      "disclaimer": "Thông tin phân tích do AI tạo ra chỉ mang tính tham khảo và có thể có sai sót.",
       "summaryLabel": "Nhận định tổng quan",
       "highlightsLabel": "{{count}} điểm đáng chú ý",
       "scopeHint": "Phân tích chi tiết sẽ tiếp tục sử dụng khoảng thời gian và tiền tệ của báo cáo này.",

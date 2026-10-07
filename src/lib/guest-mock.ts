@@ -1528,11 +1528,29 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       responseData = {
         success: true,
         data: {
+          merchant: "Siêu thị Co.opmart",
           merchantName: "Siêu thị Co.opmart",
           totalAmount: "250000",
+          currency: "VND",
+          taxAmount: "20000",
           transactionDate: todayStr,
+          category: {
+            id: "cat-expense-1",
+            name: "Ăn uống",
+            icon: "utensils",
+            color: "#EF4444",
+          },
           lineItems: [
-            { name: "Sữa chua hoa quả", quantity: 2, unitPrice: "35000", totalAmount: "70000" },
+            { name: "Sữa chua hoa quả Co.op", quantity: 2, unitPrice: "35000", totalAmount: "70000" },
+            { name: "Bánh mì sandwich bơ", quantity: 1, unitPrice: "45000", totalAmount: "45000" },
+            { name: "Nước ép cam ép tươi 1L", quantity: 2, unitPrice: "55000", totalAmount: "110000" },
+            { name: "Khăn giấy ướt cao cấp", quantity: 1, unitPrice: "25000", totalAmount: "25000" },
+          ],
+          rawText: `SIEU THI CO.OPMART\nNgay: ${todayStr}\n1. Sua chua hoa qua: 70.000\n2. Banh mi sandwich: 45.000\n3. Nuoc ep cam: 110.000\n4. Khan giay: 25.000\nTong tien: 250.000 VND\nVAT 8%: 20.000 VND`,
+          confidence: 0.96,
+          warnings: [
+            "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+            "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
           ],
         },
       };
