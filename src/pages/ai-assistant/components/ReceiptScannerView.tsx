@@ -175,8 +175,20 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
     const trimmed = warn.trim();
     const standardEn = "please verify extracted values against the original receipt before creating a transaction.";
     const standardVi = "vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.";
-    if (trimmed.toLowerCase() === standardEn || trimmed.toLowerCase() === standardVi) {
+    const demoVi = "hóa đơn mẫu mô phỏng trong chế độ dùng thử (100% xử lý tại máy, không tốn token ai thật).";
+    const demoEn = "sample receipt simulated in demo mode (processed 100% locally, no real ai tokens consumed).";
+
+    const lower = trimmed.toLowerCase();
+    if (lower === standardEn || lower === standardVi) {
       return t("ai.ocr.defaultWarning");
+    }
+    if (
+      lower === demoVi ||
+      lower === demoEn ||
+      lower.includes("hóa đơn mẫu mô phỏng trong chế độ dùng thử") ||
+      lower.includes("sample receipt simulated in demo mode")
+    ) {
+      return t("ai.ocr.guestDemoWarning");
     }
     return trimmed;
   };

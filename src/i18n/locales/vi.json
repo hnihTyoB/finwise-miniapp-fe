@@ -1639,6 +1639,7 @@
       "itemCount": "{{count}} món",
       "warnings": "Cảnh báo từ AI",
       "defaultWarning": "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+      "guestDemoWarning": "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
       "confirmTransaction": "Xác nhận tạo Giao dịch",
       "confirmHint": "Tự động điền dữ liệu hóa đơn này vào Form tạo giao dịch mới",
       "reScan": "Quét hóa đơn khác"
