@@ -214,11 +214,6 @@ function HomePage() {
                 {t("home.wallets")}
               </Button>
             </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.DEBT_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/debts")} className="gap-2">
-                {t("home.debts")}
-              </Button>
-            </PermissionGate>
             <PermissionGate permission={PERMISSIONS.TRANSACTION_READ}>
               <Button variant="secondary" fullWidth onClick={() => navigate("/transactions")}>
                 {t("home.transactions")}
@@ -274,6 +269,11 @@ function HomePage() {
             <PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ}>
               <Button variant="secondary" fullWidth onClick={() => navigate("/saving-goals")}>
                 {t("home.savingGoals")}
+              </Button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.DEBT_READ}>
+              <Button variant="secondary" fullWidth onClick={() => navigate("/debts")} className="gap-2">
+                {t("home.debts")}
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.CATEGORY_READ}>
