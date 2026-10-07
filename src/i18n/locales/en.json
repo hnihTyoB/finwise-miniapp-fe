@@ -1412,6 +1412,28 @@
     "shortHeader": "AI Assistant",
     "liveBadge": "Live AI",
     "subtitle": "Smart analysis and personal finance guidance",
+    "disclaimer": {
+      "button": "AI Notice",
+      "title": "Notice & Disclaimer on AI Features",
+      "badge": "Important Notice",
+      "lead": "To ensure transparency and accuracy in managing your personal finances, please note the following when using AI features:",
+      "points": {
+        "accuracy": {
+          "title": "Possibility of AI Inaccuracies",
+          "desc": "The AI Assistant and Chatbot are powered by artificial intelligence models. AI-generated responses and analytics may contain inaccuracies or errors."
+        },
+        "advisory": {
+          "title": "Informational Purpose Only",
+          "desc": "All insights, trend analysis, recommendations, and receipt extractions are for reference purposes only and do not constitute professional financial, tax, or investment advice."
+        },
+        "responsibility": {
+          "title": "Verify Important Information",
+          "desc": "Users should always verify data against actual bank statements, receipts, and invoices before making any financial decisions."
+        }
+      },
+      "confirm": "I Understand",
+      "learnMore": "Learn more"
+    },
     "tabs": {
       "label": "AI Assistant features",
       "chat": "Advisor",
@@ -1420,6 +1442,7 @@
     "chat": {
       "title": "FinWise AI Advisor",
       "subtitle": "Ask questions about income, expenses, budgets & saving goals",
+      "disclaimer": "AI assistant may make mistakes. Please verify important financial information.",
       "placeholder": "Ask AI about your personal finances...",
       "send": "Send",
       "clearHistory": "New conversation",
@@ -1442,6 +1465,7 @@
     "insights": {
       "title": "AI Financial Insights & Recommendations",
       "subtitle": "Automated trend analysis, anomaly detection, and optimization advice",
+      "disclaimer": "Notice: AI-generated insights and recommendations are for reference purposes only and may contain inaccuracies. Please cross-check with your actual financial data.",
       "period": "Analysis Period",
       "tabsLabel": "Financial insights and recommendations",
       "analysisTab": "Analysis",
@@ -1490,6 +1514,7 @@
     "ocr": {
       "title": "AI Receipt Extraction (OCR)",
       "subtitle": "Upload or take a photo of a receipt for automatic data extraction",
+      "disclaimer": "Notice: Automatic AI receipt extraction may contain errors. Please review the details before saving.",
       "uploadTitle": "Upload or capture a receipt",
       "uploadHint": "Supports JPEG, PNG, WebP or PDF files (max 5 MB)",
       "selectFile": "Select Receipt File",
@@ -1519,6 +1544,7 @@
     "preview": {
       "title": "AI summary and suggestions",
       "subtitle": "The most important takeaways from the current report period",
+      "disclaimer": "AI-generated analysis is for informational purposes only and may contain errors.",
       "summaryLabel": "Overview",
       "highlightsLabel": "{{count}} notable insights",
       "scopeHint": "Detailed analysis will keep this report's date range and currency.",

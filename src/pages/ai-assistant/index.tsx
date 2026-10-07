@@ -4,18 +4,32 @@ import { Card } from "@/components/ui/Card";
 import {
   AIAssistantIcon,
   IconGradients,
+  InfoIcon,
 } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
+import { safeStorage } from "@/lib/storage";
 import { FinWiseNavigationState, isFromReports } from "@/lib/navigation-state";
 import { AIChatView } from "./components/AIChatView";
 import { AIInsightsView } from "./components/AIInsightsView";
+import { AIDisclaimerModal } from "./components/AIDisclaimerModal";
 
 type AITab = "chat" | "insights";
+
+const AI_DISCLAIMER_KEY = "finwise.aiDisclaimerAcknowledged";
 
 const AIAssistantPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useI18n();
+
+  const [isDisclaimerOpen, setIsDisclaimerOpen] = useState<boolean>(() => {
+    return safeStorage.getItem(AI_DISCLAIMER_KEY) !== "true";
+  });
+
+  const handleCloseDisclaimer = () => {
+    safeStorage.setItem(AI_DISCLAIMER_KEY, "true");
+    setIsDisclaimerOpen(false);
+  };
 
   const navigationState = location.state as FinWiseNavigationState | null;
   const initialTab: AITab = navigationState?.tab === "insights" ? "insights" : "chat";
@@ -50,18 +64,29 @@ const AIAssistantPage: React.FC = () => {
         <Card className="relative overflow-hidden !bg-clay-primary p-5 !text-clay-on-primary shadow-clay-raised">
           <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-clay-highlight/20" />
           <div className="absolute -bottom-10 left-1/2 h-28 w-28 rounded-full bg-clay-info/20" />
-          <div className="relative flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-clay bg-clay-surface text-clay-primary shadow-clay-raised">
-              <AIAssistantIcon size={28} />
+          <div className="relative flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-clay bg-clay-surface text-clay-primary shadow-clay-raised">
+                <AIAssistantIcon size={28} />
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-baloo text-xl font-bold leading-tight sm:text-2xl truncate">
+                  {t("ai.header")}
+                </h1>
+                <p className="mt-0.5 font-nunito text-xs text-clay-on-primary/80 line-clamp-1">
+                  {t("ai.subtitle")}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="font-baloo text-xl font-bold leading-tight sm:text-2xl">
-                {t("ai.header")}
-              </h1>
-              <p className="mt-0.5 font-nunito text-xs text-clay-on-primary/80">
-                {t("ai.subtitle")}
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsDisclaimerOpen(true)}
+              className="shrink-0 flex items-center gap-1.5 rounded-full bg-clay-surface/20 hover:bg-clay-surface/30 px-3 py-1.5 text-xs font-bold text-clay-on-primary backdrop-blur-sm transition-all focus:outline-none focus:ring-2 focus:ring-white/40 active:scale-95"
+              title={t("ai.disclaimer.title")}
+            >
+              <InfoIcon size={14} />
+              <span className="hidden sm:inline">{t("ai.disclaimer.button")}</span>
+            </button>
           </div>
         </Card>
 
@@ -104,7 +129,7 @@ const AIAssistantPage: React.FC = () => {
             role="tabpanel"
             aria-labelledby="ai-tab-chat"
           >
-            <AIChatView />
+            <AIChatView onOpenDisclaimer={() => setIsDisclaimerOpen(true)} />
           </div>
         )}
         {visitedTabs.has("insights") && (
@@ -122,6 +147,12 @@ const AIAssistantPage: React.FC = () => {
           </div>
         )}
       </main>
+
+      {/* AI Accuracy Disclaimer Modal */}
+      <AIDisclaimerModal
+        isOpen={isDisclaimerOpen}
+        onClose={handleCloseDisclaimer}
+      />
     </Page>
   );
 };

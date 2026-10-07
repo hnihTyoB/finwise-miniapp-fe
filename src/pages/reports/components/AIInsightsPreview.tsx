@@ -215,8 +215,11 @@ export const AIInsightsPreview: React.FC<AIInsightsPreviewProps> = ({ context })
             )}
 
             <div className="border-t border-clay-text/10 pt-1">
-              <p className="mb-3 text-center font-nunito text-[11px] font-semibold text-clay-text-muted">
+              <p className="mb-1 text-center font-nunito text-[11px] font-semibold text-clay-text-muted">
                 {t("ai.preview.scopeHint")}
+              </p>
+              <p className="mb-3 text-center font-nunito text-[10px] text-clay-text-muted/80">
+                {t("ai.preview.disclaimer")}
               </p>
               <Button
                 fullWidth

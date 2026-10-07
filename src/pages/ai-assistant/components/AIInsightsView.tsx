@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
 import {
   AIAssistantIcon,
+  AlertTriangleIcon,
   BudgetIcon,
   ChevronRightIcon,
   NotificationIcon,
@@ -127,6 +128,14 @@ export const AIInsightsView: React.FC<AIInsightsViewProps> = ({
 
   return (
     <div className="flex flex-col gap-4 pb-8">
+      {/* AI Accuracy Disclaimer Notice */}
+      <div className="flex items-center gap-2 rounded-xl border border-clay-warning/30 bg-clay-warning/10 p-2.5 px-3 text-left">
+        <AlertTriangleIcon size={15} className="shrink-0 text-clay-warning" />
+        <p className="font-nunito text-[11px] text-clay-text-muted leading-tight">
+          {t("ai.insights.disclaimer")}
+        </p>
+      </div>
+
       {/* Sub-tab switcher */}
       <div
         className="flex rounded-clay border border-clay-highlight/30 bg-clay-bg p-1 shadow-clay-pressed"

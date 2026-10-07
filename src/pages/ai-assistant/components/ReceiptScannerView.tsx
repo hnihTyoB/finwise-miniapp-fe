@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import api from "zmp-sdk";
 import { Button } from "@/components/ui/Button";
+import { AlertTriangleIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
 import { useExtractReceipt } from "@/hooks/use-ai-assistant";
 import { formatBusinessDate } from "@/lib/business-time";
@@ -377,6 +378,14 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({ onTransa
                 ))}
               </div>
             )}
+
+            {/* AI Accuracy Disclaimer Notice */}
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-clay-warning/30 bg-clay-warning/10 p-2.5 px-3 text-left">
+              <AlertTriangleIcon size={15} className="shrink-0 text-clay-warning" />
+              <p className="font-nunito text-[11px] text-clay-text-muted leading-tight">
+                {t("ai.ocr.disclaimer")}
+              </p>
+            </div>
 
             {/* Confirm Create Transaction Action */}
             <div className="mt-5 flex flex-col items-center justify-between gap-4 border-t border-clay-highlight/40 px-2 pb-2 pt-4 sm:flex-row">
