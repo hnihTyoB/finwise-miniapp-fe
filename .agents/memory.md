@@ -133,6 +133,26 @@ File này lưu trữ các quyết định thiết kế dài hạn và trạng th
       2. Bổ sung mock data phản hồi cho endpoint GET mới vào `src/lib/guest-mock.ts`.
       3. Đọc dữ liệu từ query cache luôn dùng optional chaining `?.` để tránh lỗi null/undefined crash.
 
+- **Quản lý Sổ Tiết kiệm & Tích lũy (Savings & Term Deposits - Phase 3.2)**:
+  - Tách độc lập thành Tab riêng trên Trang chủ (phía trên "Mục tiêu tiết kiệm") và trang quản lý chuyên biệt `/savings`.
+  - Toàn bộ trang `/savings` và các components tuân thủ 100% token Claymorphism từ `tailwind.config.js` (loại bỏ hoàn toàn các màu xanh lá đậm / gradient teal-emerald tùy tiện):
+    - Thẻ tổng quan danh mục (Executive Portfolio Banner) dùng `bg-clay-surface` bo góc `rounded-clay-lg` với viền `border-clay-highlight/40` và bóng đổ `shadow-clay-raised`, hài hòa với màu nền app `bg-clay-bg`.
+    - Số dư gốc và các thông số hiển thị bằng `text-clay-primary` (tím periwinkle) và các ô thẻ lún `bg-clay-bg/70 shadow-clay-pressed`.
+    - Các nút hành động chính (Mở sổ mới, Tất toán) sử dụng base `<Button variant="primary">` chuẩn Claymorphism (`bg-clay-primary`, `shadow-clay-raised`, `active:shadow-clay-pressed`).
+  - Chuẩn hóa modal "Mở Sổ Tiết Kiệm Mới" / "Chỉnh sửa Sổ Tiết Kiệm" (`SavingsFormModal.tsx`) theo chuẩn Claymorphism:
+    - Bố cục Modal chuẩn với `footer` prop cố định (sticky), kết nối `form={formId}` chống che nút trên mobile.
+    - Executive Artwork preview banner động hiển thị màu thương hiệu ngân hàng, kỳ hạn, lãi suất và tiền lãi dự kiến.
+    - Bộ chọn ngân hàng dạng dropdown (`Select`) đưa lựa chọn "Khác (Nhập tên ngân hàng...)" lên vị trí đầu tiên trên cùng, tiếp theo là danh sách các ngân hàng thương mại phổ biến (Vietcombank, Techcombank, MBBank, BIDV, VietinBank, ACB, VPBank, TPBank, HDBank, Sacombank, VIB, SHB, MSB, SeABank, OCB, LPBank). Khi chọn "Khác", form tự động mở rộng ô `<Input>` có giới hạn thực tế tối đa 50 ký tự (`maxLength={50}`).
+    - Giới hạn độ dài các trường nhập liệu được tinh chỉnh thực tế và an toàn: Tên ngân hàng (`bankName`) tối đa 50 ký tự, Tên sổ tiết kiệm (`name`) tối đa 50 ký tự, Số tài khoản / Mã sổ (`accountNumber`) tối đa 30 ký tự, Ghi chú (`notes`) tối đa 200 ký tự.
+    - Cơ chế validation đa ngôn ngữ sử dụng schema factory `createSavingsFormSchema(t)` theo đúng chuẩn dự án, kết hợp `trigger()` phản ứng khi `t` thay đổi giúp thông báo lỗi validation chuyển đổi ngôn ngữ Anh - Việt lập tức theo thời gian thực.
+    - Tự động sinh tên sổ tiết kiệm theo mẫu i18n chuẩn hóa (`savings.defaultDepositName`), ví dụ "Sổ Tiết Kiệm Vietcombank 6T" (VI) hoặc "Vietcombank 6M Term Deposit" (EN).
+    - Bộ chọn kỳ hạn nhanh (1T, 3T, 6T, 12T, 24T) và tùy biến số tháng/lãi suất thủ công.
+    - Khung ước tính tiền lãi động theo Thông tư 14/2017/TT-NHNN (cơ sở 365 ngày, số ngày thực tế, tổng thu nhập khi đáo hạn).
+    - Nhập số tiền gốc chuẩn hóa phân cách hàng nghìn (`formatMoneyInput`, `parseMoneyInput`) kèm tích hợp Máy tính tài chính (`CalculatorModal`).
+    - Chọn ngày gửi qua `LocalizedDateInput` (`DD/MM/YYYY`).
+    - Thẻ radio chọn phương thức tái tục / đáo hạn (`ROLLOVER_ALL`, `ROLLOVER_PRINCIPAL`, `SETTLE_TO_WALLET`) hiệu ứng đất sét nổi/chìm.
+    - Tùy chọn nguồn trích tiền mở sổ (Trích từ ví thanh toán khả dụng hoặc khai báo sổ có sẵn).
+
 ## Khi cập nhật file này
 
 - Ghi lại các quyết định lâu dài mới về UI/UX hoặc cấu trúc frontend.

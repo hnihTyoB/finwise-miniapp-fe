@@ -21,6 +21,7 @@ import { useBudgets } from "@/hooks/use-budgets";
 import { useRecurringTransactions } from "@/hooks/use-recurring-transactions";
 import { useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
+import { useSavings } from "@/hooks/use-savings";
 import { todayInBusinessTime, addCalendarDays } from "@/lib/business-time";
 import { GuestModeBanner } from "@/components/shared/GuestModeBanner";
 
@@ -99,6 +100,10 @@ function HomePage() {
   // Unread notifications count
   const unreadNotificationsQuery = useUnreadNotificationCount();
   const unreadCount = unreadNotificationsQuery.data?.data?.count || 0;
+
+  // Savings due soon alert count
+  const savingsQuery = useSavings({ page: 1, limit: 1 });
+  const savingsDueSoonCount = savingsQuery.data?.summary?.dueSoonCount || 0;
 
   return (
     <Page className="page flex flex-col justify-start overflow-y-auto">
@@ -266,6 +271,21 @@ function HomePage() {
                 )}
               </Button>
             </PermissionGate>
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => navigate("/savings")}
+              className="relative gap-2"
+            >
+              <span>{t("home.savings")}</span>
+              {savingsDueSoonCount > 0 && (
+                <span
+                  className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised bg-amber-500 text-white animate-pulse"
+                >
+                  {savingsDueSoonCount > 99 ? "99+" : savingsDueSoonCount}
+                </span>
+              )}
+            </Button>
             <PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ}>
               <Button variant="secondary" fullWidth onClick={() => navigate("/saving-goals")}>
                 {t("home.savingGoals")}
