@@ -12,9 +12,13 @@ export default () => {
       assetsInlineLimit: 0,
     },
     resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-      },
+      alias: [
+        { find: "@", replacement: path.resolve(__dirname, "./src") },
+        {
+          find: /.*\/components\/router\/ZMPRouter(\.js)?$/,
+          replacement: path.resolve(__dirname, "./src/components/router/ZMPRouter.tsx"),
+        },
+      ],
     },
   });
 };
