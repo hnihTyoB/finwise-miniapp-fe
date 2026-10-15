@@ -1203,6 +1203,69 @@ const GUEST_AI_CHAT = {
   ],
 };
 
+const GUEST_SAVINGS = [
+  {
+    id: "savings-guest-1",
+    userId: "guest-user-session",
+    walletId: "wallet-guest-savings-1",
+    walletName: "Sổ Tiết Kiệm VCB 6T",
+    bankName: "Vietcombank",
+    accountNumber: "STK-987211",
+    principalAmount: "50000000",
+    interestRate: "4.8",
+    termMonths: 6,
+    startDate: `${currentYear}-01-15`,
+    maturityDate: `${currentYear}-07-15`,
+    estimatedInterest: "1200000",
+    rolloverMethod: "ROLLOVER_ALL",
+    targetWalletId: "wallet-guest-2",
+    status: "ACTIVE",
+    isDueSoon: false,
+    accrued: {
+      accruedInterest: "650000",
+      progressPercentage: 54,
+      elapsedDays: 98,
+      totalDays: 181,
+      remainingDays: 83,
+    },
+    rolloverCount: 0,
+    color: "#0F766E",
+    notes: "Tiết kiệm tích lũy định kỳ",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "savings-guest-2",
+    userId: "guest-user-session",
+    walletId: "wallet-guest-savings-2",
+    walletName: "Sổ Tiết Kiệm TCB 12T",
+    bankName: "Techcombank",
+    accountNumber: "STK-112345",
+    principalAmount: "100000000",
+    interestRate: "5.5",
+    termMonths: 12,
+    startDate: `${currentYear - 1}-10-20`,
+    maturityDate: `${currentYear}-10-20`,
+    estimatedInterest: "5500000",
+    rolloverMethod: "ROLLOVER_PRINCIPAL",
+    targetWalletId: "wallet-guest-2",
+    status: "ACTIVE",
+    isDueSoon: true,
+    accrued: {
+      accruedInterest: "5420000",
+      progressPercentage: 98,
+      elapsedDays: 360,
+      totalDays: 365,
+      remainingDays: 5,
+    },
+    rolloverCount: 1,
+    color: "#DC2626",
+    notes: "Sổ tiết kiệm dự phòng",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];
+
 function makeMeta(total: number, page = 1, limit = 100) {
   return {
     total,
@@ -1468,6 +1531,20 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       responseData = { success: true, data: GUEST_AI_CHAT };
     } else if (url.includes("/zalo-bot/link-status")) {
       responseData = { success: true, data: { linked: false, zaloBotChatId: null } };
+    } else if (url.includes("/savings")) {
+      responseData = {
+        success: true,
+        data: GUEST_SAVINGS,
+        summary: {
+          totalPrincipal: "150000000",
+          totalEstimatedInterest: "6700000",
+          totalAccruedInterest: "6070000",
+          activeCount: 2,
+          dueSoonCount: 1,
+          settledCount: 0,
+        },
+        meta: makeMeta(GUEST_SAVINGS.length, 1, 50),
+      };
     } else if (url.includes("/auth/sessions")) {
       responseData = { success: true, data: [], items: [], meta: makeMeta(0, 1, 20) };
     } else {
@@ -1587,6 +1664,36 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
             remainingPrincipal: Math.max(0, principal - (i + 1) * monthlyPrincipal),
           })),
         },
+      };
+    } else if (url.includes("/savings/preview")) {
+      let body: Record<string, unknown> = {};
+      try {
+        body = typeof config.data === "string" ? JSON.parse(config.data || "{}") : (config.data || {});
+      } catch {
+        body = {};
+      }
+      const principal = Number(body.principalAmount) || 50000000;
+      const rate = Number(body.interestRate) || 4.8;
+      const term = Number(body.termMonths) || 6;
+      const estInterest = Math.round((principal * (rate / 100) * term * 30) / 365);
+      responseData = {
+        success: true,
+        data: {
+          principalAmount: String(principal),
+          interestRate: String(rate),
+          termMonths: term,
+          startDate: (body.startDate as string) || todayStr,
+          maturityDate: `${currentYear}-12-31`,
+          actualDays: term * 30,
+          estimatedInterest: String(estInterest),
+          totalAtMaturity: String(principal + estInterest),
+        },
+      };
+    } else if (url.includes("/savings")) {
+      responseData = {
+        success: true,
+        data: GUEST_SAVINGS[0],
+        message: "Thao tác sổ tiết kiệm thành công trong chế độ dùng thử",
       };
     } else {
       responseData = {

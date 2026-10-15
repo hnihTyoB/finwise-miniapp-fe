@@ -14,7 +14,7 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({ clickable = true
   const navigate = useNavigate();
   const { t, formatCurrency } = useI18n();
 
-  // 1. Fetch Wallets balance
+  // 1. Fetch Wallets balance (separating Liquid from Term Deposits)
   const walletsQuery = useWallets({
     includeArchived: false,
     sortBy: "name",
@@ -22,12 +22,21 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({ clickable = true
     page: 1,
     limit: 100,
   });
-  const totalWallets = useMemo(() => {
+
+  const { liquidWalletsTotal, savingsTotal } = useMemo(() => {
     const wallets = walletsQuery.data?.data || [];
-    return wallets.reduce(
-      (sum, w) => sum + (w.isArchived ? 0 : Number(w.balance || 0)),
-      0,
-    );
+    let liquid = 0;
+    let savings = 0;
+    for (const w of wallets) {
+      if (w.isArchived) continue;
+      const bal = Number(w.balance || 0);
+      if (w.type === "SAVINGS_ACCOUNT") {
+        savings += bal;
+      } else {
+        liquid += bal;
+      }
+    }
+    return { liquidWalletsTotal: liquid, savingsTotal: savings };
   }, [walletsQuery.data?.data]);
 
   // 2. Fetch Debts Summary (Lending & Borrowing)
@@ -36,8 +45,8 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({ clickable = true
   const totalLending = summary.totalLending || 0;
   const totalBorrowing = summary.totalBorrowing || 0;
 
-  // Net Worth = Wallets + Lending - Borrowing
-  const netWorth = totalWallets + totalLending - totalBorrowing;
+  // Net Worth = Liquid Wallets + Savings Deposits + Lending - Borrowing
+  const netWorth = liquidWalletsTotal + savingsTotal + totalLending - totalBorrowing;
 
   const isLoading = walletsQuery.isLoading || debtsQuery.isLoading;
 
@@ -55,8 +64,9 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({ clickable = true
           <div className="h-8 w-44 rounded-full bg-clay-primary/25" />
           <div className="h-3 w-3/4 rounded-full bg-clay-primary/10" />
         </div>
-        <div className="grid grid-cols-3 gap-2 pt-1">
+        <div className="grid grid-cols-4 gap-2 pt-1">
           <div className="h-14 rounded-clay-sm bg-clay-bg/80" />
+          <div className="h-14 rounded-clay-sm bg-teal-500/10" />
           <div className="h-14 rounded-clay-sm bg-clay-income/10" />
           <div className="h-14 rounded-clay-sm bg-clay-expense/10" />
         </div>
@@ -110,15 +120,25 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({ clickable = true
         </p>
       </div>
 
-      {/* 3 Component Breakdown Cards */}
-      <div className="relative grid grid-cols-3 gap-2 pt-1">
-        {/* Wallets */}
+      {/* 4 Component Breakdown Cards */}
+      <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+        {/* Liquid Wallets */}
         <div className="rounded-clay-sm bg-clay-bg/85 p-2.5 border border-clay-highlight/40 flex flex-col justify-between">
           <span className="text-[10px] text-clay-text-muted font-bold truncate">
-            {t("debts.totalWallets")}
+            {t("debts.liquidWallets")}
           </span>
           <span className="font-nunito font-extrabold text-[12px] sm:text-xs text-clay-text mt-1 truncate">
-            {formatCurrency(totalWallets, "VND")}
+            {formatCurrency(liquidWalletsTotal, "VND")}
+          </span>
+        </div>
+
+        {/* Term Deposits */}
+        <div className="rounded-clay-sm bg-teal-500/10 p-2.5 border border-teal-500/25 flex flex-col justify-between">
+          <span className="text-[10px] text-teal-700 font-bold truncate">
+            {t("debts.savingsDeposits")}
+          </span>
+          <span className="font-nunito font-extrabold text-[12px] sm:text-xs text-teal-700 mt-1 truncate">
+            {formatCurrency(savingsTotal, "VND")}
           </span>
         </div>
 

@@ -21,13 +21,16 @@ const WalletsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { openSnackbar } = useSnackbar();
-  const [search, setSearch] = useState("");
   const { intlLocale, t } = useI18n();
+
+  // Liquid Wallets State
+  const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim().toLocaleLowerCase(intlLocale));
   const [includeArchived, setIncludeArchived] = useState(false);
   const [sort, setSort] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+
   const sortOptions = useMemo(() => [
     { value: "createdAt:desc", label: t("wallet.sort.createdDesc") },
     { value: "updatedAt:desc", label: t("wallet.sort.updatedDesc") },
@@ -40,6 +43,7 @@ const WalletsPage: React.FC = () => {
   const [sortBy, order] = sort.split(":") as [WalletSortField, SortOrder];
   const query = useMemo<WalletQuery>(() => ({
     includeArchived,
+    type: "STANDARD",
     sortBy,
     order,
     page,
@@ -48,6 +52,7 @@ const WalletsPage: React.FC = () => {
 
   const summaryQuery = useMemo<WalletQuery>(() => ({
     includeArchived: false,
+    type: "STANDARD",
     sortBy: "createdAt",
     order: "desc",
     page: 1,
@@ -56,7 +61,7 @@ const WalletsPage: React.FC = () => {
 
   const paginatedWalletsQuery = useWallets(query);
   const searchedWalletsQuery = useWalletSearch(
-    { includeArchived, sortBy, order },
+    { includeArchived, sortBy, order, type: "STANDARD" },
     Boolean(deferredSearch),
   );
   const walletsQuery = deferredSearch ? searchedWalletsQuery : paginatedWalletsQuery;
@@ -117,10 +122,15 @@ const WalletsPage: React.FC = () => {
 
   return (
     <Page className="page">
-      <Header title={t("wallet.header")} showBackIcon onBackClick={() => isFromReports(location.state) ? navigate(-1) : navigate("/")} />
+      <Header
+        title={t("wallet.header")}
+        showBackIcon
+        onBackClick={() => isFromReports(location.state) ? navigate(-1) : navigate("/")}
+      />
       <IconGradients />
 
-      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-5 pb-12">
+      <main className="mx-auto mt-3 flex w-full max-w-lg flex-col gap-4 pb-12">
+        {/* Executive Summary Card */}
         <Card className="relative overflow-hidden !bg-clay-primary-dark p-5 !text-clay-on-primary">
           <div className="absolute -right-6 -top-7 h-28 w-28 rounded-full bg-clay-on-primary/10" />
           <div className="absolute -bottom-9 right-16 h-24 w-24 rounded-full bg-clay-primary-dark/25" />
@@ -146,6 +156,7 @@ const WalletsPage: React.FC = () => {
           </div>
         </Card>
 
+        {/* Action Header */}
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="clay-title-h2">{t("wallet.list")}</h1>
@@ -156,6 +167,7 @@ const WalletsPage: React.FC = () => {
           </Button>
         </div>
 
+        {/* Search & Sort Filters */}
         <Card className="flex flex-col gap-3 p-4">
           <div className="relative">
             <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-clay-text-muted">
@@ -178,12 +190,14 @@ const WalletsPage: React.FC = () => {
           </div>
         </Card>
 
+        {/* Loading State */}
         {walletsQuery.isLoading && (
           <div className="flex flex-col gap-4" aria-label={t("wallet.loadingList")}>
             {Array.from({ length: 3 }, (_, index) => <WalletSkeleton key={index} />)}
           </div>
         )}
 
+        {/* Error State */}
         {walletsQuery.isError && (
           <Card className="flex flex-col items-center gap-3 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-clay bg-clay-expense/15 text-clay-expense shadow-clay-pressed">!</div>
@@ -195,6 +209,7 @@ const WalletsPage: React.FC = () => {
           </Card>
         )}
 
+        {/* Empty State */}
         {!walletsQuery.isLoading && !walletsQuery.isError && visibleWallets.length === 0 && (
           <Card className="flex flex-col items-center gap-3 py-9 text-center">
             <div className="rounded-clay-lg bg-clay-info/15 p-4 shadow-clay-pressed"><WalletIcon size={42} /></div>
@@ -206,6 +221,7 @@ const WalletsPage: React.FC = () => {
           </Card>
         )}
 
+        {/* Wallets List */}
         {!walletsQuery.isLoading && !walletsQuery.isError && visibleWallets.length > 0 && (
           <div className={`flex flex-col gap-4 transition-opacity duration-200 ease-in-out ${walletsQuery.isFetching ? "opacity-65" : "opacity-100"}`}>
             {visibleWallets.map((wallet) => (
@@ -220,6 +236,7 @@ const WalletsPage: React.FC = () => {
           </div>
         )}
 
+        {/* Pagination */}
         {totalPages > 1 && (
           <nav className="flex items-center justify-between gap-3" aria-label={t("wallet.paginationLabel")}>
             <Button variant="secondary" className="px-4 text-sm" disabled={page <= 1 || walletsQuery.isFetching} onClick={() => setPage((current) => current - 1)}>{t("common.previous")}</Button>
@@ -229,6 +246,7 @@ const WalletsPage: React.FC = () => {
         )}
       </main>
 
+      {/* Modal tạo / sửa ví thường */}
       <WalletFormModal
         isOpen={isCreateOpen}
         isSubmitting={createMutation.isPending}
