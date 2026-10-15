@@ -3,27 +3,19 @@ image: node:20-alpine
 stages:
   - deploy
 
-# Tự động deploy Production khi push / merge vào nhánh master
+# Deploy Production lên Vercel khi merge/push vào master (sử dụng Cloud Build của Vercel)
 deploy_production:
   stage: deploy
   only:
     - master
-  before_script:
-    - npm install -g vercel
   script:
-    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
-    - vercel build --prod --token=$VERCEL_TOKEN
-    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+    - npx --yes vercel deploy --prod --token=$VERCEL_TOKEN --yes
 
-# Deploy Preview khi push vào nhánh develop hoặc tạo Merge Request
+# Deploy Preview lên Vercel khi push vào develop hoặc tạo Merge Request
 deploy_preview:
   stage: deploy
   only:
     - develop
     - merge_requests
-  before_script:
-    - npm install -g vercel
   script:
-    - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
-    - vercel build --token=$VERCEL_TOKEN
-    - vercel deploy --prebuilt --token=$VERCEL_TOKEN
+    - npx --yes vercel deploy --token=$VERCEL_TOKEN --yes
