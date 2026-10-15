@@ -1531,6 +1531,36 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       responseData = { success: true, data: GUEST_AI_CHAT };
     } else if (url.includes("/zalo-bot/link-status")) {
       responseData = { success: true, data: { linked: false, zaloBotChatId: null } };
+    } else if (url.includes("/preview-early-withdrawal")) {
+      const id = url.split("/savings/")[1]?.split("/preview-early-withdrawal")[0];
+      const deposit = GUEST_SAVINGS.find((s) => s.id === id) || GUEST_SAVINGS[0];
+      const principal = Number(deposit.principalAmount) || 50000000;
+      const termRate = Number(deposit.interestRate) || 4.8;
+      const nonTermRate = 0.2;
+      const sDate = new Date(deposit.startDate);
+      const nowTime = new Date();
+      const actualDays = Math.max(1, Math.round((nowTime.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24)));
+      const fullTermEst = Math.round((principal * (termRate / 100) * (deposit.termMonths * 30)) / 365);
+      const actualInterestReceived = Math.round((principal * (nonTermRate / 100) * actualDays) / 365);
+      const interestLost = Math.max(0, fullTermEst - actualInterestReceived);
+      responseData = {
+        success: true,
+        data: {
+          principalAmount: String(principal),
+          startDate: deposit.startDate,
+          withdrawalDate: todayStr,
+          actualDays,
+          nonTermRate: "0.20",
+          estimatedTermInterest: String(fullTermEst),
+          actualInterestReceived: String(actualInterestReceived),
+          interestLost: String(interestLost),
+          totalReceived: String(principal + actualInterestReceived),
+        },
+      };
+    } else if (url.match(/\/savings\/[^/?]+$/)) {
+      const id = url.split("/savings/")[1]?.split("?")[0];
+      const deposit = GUEST_SAVINGS.find((s) => s.id === id) || GUEST_SAVINGS[0];
+      responseData = { success: true, data: deposit };
     } else if (url.includes("/savings")) {
       responseData = {
         success: true,
@@ -1675,16 +1705,22 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       const principal = Number(body.principalAmount) || 50000000;
       const rate = Number(body.interestRate) || 4.8;
       const term = Number(body.termMonths) || 6;
-      const estInterest = Math.round((principal * (rate / 100) * term * 30) / 365);
+      const startDateStr = (body.startDate as string) || todayStr;
+      const sDate = new Date(startDateStr);
+      const mDate = new Date(sDate);
+      mDate.setMonth(mDate.getMonth() + term);
+      const actualDays = Math.max(1, Math.round((mDate.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24)));
+      const estInterest = Math.round((principal * (rate / 100) * actualDays) / 365);
+      const maturityDateStr = mDate.toISOString().slice(0, 10);
       responseData = {
         success: true,
         data: {
           principalAmount: String(principal),
           interestRate: String(rate),
           termMonths: term,
-          startDate: (body.startDate as string) || todayStr,
-          maturityDate: `${currentYear}-12-31`,
-          actualDays: term * 30,
+          startDate: startDateStr,
+          maturityDate: maturityDateStr,
+          actualDays,
           estimatedInterest: String(estInterest),
           totalAtMaturity: String(principal + estInterest),
         },

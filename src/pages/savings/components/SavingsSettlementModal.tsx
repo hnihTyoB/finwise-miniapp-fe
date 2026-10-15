@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSnackbar } from 'zmp-ui';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -8,7 +8,7 @@ import { BankIcon, PiggyBankIcon } from '@/components/ui/icons';
 import { useEarlyWithdrawalPreview, useSettleSaving } from '@/hooks/use-savings';
 import { useWallets } from '@/hooks/use-wallets';
 import { useI18n } from '@/i18n';
-import { TermDeposit } from '@/types/savings';
+import { EarlyWithdrawalCalculation, TermDeposit } from '@/types/savings';
 
 export interface SavingsSettlementModalProps {
   isOpen: boolean;
@@ -89,7 +89,42 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
     }
   };
 
-  const earlyCalc = earlyPreviewQuery.data;
+  const rawEarlyCalc = earlyPreviewQuery.data as any;
+  const apiEarlyCalc: EarlyWithdrawalCalculation | undefined = useMemo(() => {
+    if (!rawEarlyCalc) return undefined;
+    if (rawEarlyCalc.data && typeof rawEarlyCalc.data === 'object' && 'actualInterestReceived' in rawEarlyCalc.data) {
+      return rawEarlyCalc.data;
+    }
+    if ('actualInterestReceived' in rawEarlyCalc) {
+      return rawEarlyCalc;
+    }
+    return undefined;
+  }, [rawEarlyCalc]);
+
+  const fallbackEarlyCalc: EarlyWithdrawalCalculation | undefined = useMemo(() => {
+    if (!deposit) return undefined;
+    const principal = Number(deposit.principalAmount) || 0;
+    const nonTerm = Number(deposit.nonTermRate) || 0.2;
+    const sDate = new Date(deposit.startDate);
+    const nowTime = new Date();
+    const actualDays = Math.max(1, Math.round((nowTime.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24)));
+    const fullTermEst = Number(deposit.estimatedInterest) || 0;
+    const actualInterestReceived = Math.round((principal * (nonTerm / 100) * actualDays) / 365);
+    const interestLost = Math.max(0, fullTermEst - actualInterestReceived);
+    return {
+      principalAmount: deposit.principalAmount,
+      startDate: deposit.startDate,
+      withdrawalDate: todayStr,
+      actualDays,
+      nonTermRate: deposit.nonTermRate || '0.20',
+      estimatedTermInterest: deposit.estimatedInterest,
+      actualInterestReceived: String(actualInterestReceived),
+      interestLost: String(interestLost),
+      totalReceived: String(principal + actualInterestReceived),
+    };
+  }, [deposit, todayStr]);
+
+  const earlyCalc = apiEarlyCalc || fallbackEarlyCalc;
 
   return (
     <Modal
@@ -145,12 +180,12 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
               <div className="flex justify-between items-center text-rose-600">
                 <span>{t('savings.actualReceivedInterest')}:</span>
                 <span className="font-bold">
-                  +{formatCurrency(Number(earlyCalc?.actualInterestReceived || 0), 'VND')}
+                  +{formatCurrency(Number(earlyCalc?.actualInterestReceived) || 0, 'VND')}
                 </span>
               </div>
               <div className="flex justify-between items-center text-rose-500 pt-1 border-t border-rose-500/15 font-bold">
                 <span>{t('savings.interestPenaltyLoss')}:</span>
-                <span>-{formatCurrency(Number(earlyCalc?.interestLost || 0), 'VND')}</span>
+                <span>-{formatCurrency(Number(earlyCalc?.interestLost) || 0, 'VND')}</span>
               </div>
             </div>
 
@@ -158,7 +193,7 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
             <div className="flex justify-between items-center pt-1 font-baloo">
               <span className="text-xs font-bold text-clay-text">{t('savings.totalPayableToYou')}:</span>
               <span className="text-lg font-extrabold text-clay-primary">
-                {formatCurrency(Number(earlyCalc?.totalReceived || deposit.principalAmount), 'VND')}
+                {formatCurrency(Number(earlyCalc?.totalReceived) || Number(deposit.principalAmount) || 0, 'VND')}
               </span>
             </div>
           </div>

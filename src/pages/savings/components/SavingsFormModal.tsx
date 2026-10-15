@@ -14,7 +14,7 @@ import { useCreateSaving, useSavingsPreview, useUpdateSaving } from '@/hooks/use
 import { useWallets } from '@/hooks/use-wallets';
 import { TranslationFunction, useI18n } from '@/i18n';
 import { formatMoneyInput, parseMoneyInput } from '@/lib/money-input';
-import { TermDeposit, TermDepositRolloverMethod } from '@/types/savings';
+import { SavingsCalculationPreview, TermDeposit, TermDepositRolloverMethod } from '@/types/savings';
 
 export const BANK_PRESETS = [
   { name: 'Khác', color: '#6B7280' },
@@ -264,7 +264,41 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
     isOpen,
   );
 
-  const preview = previewQuery.data;
+  const rawPreview = previewQuery.data as any;
+  const apiPreview: SavingsCalculationPreview | undefined = useMemo(() => {
+    if (!rawPreview) return undefined;
+    if (rawPreview.data && typeof rawPreview.data === 'object' && 'estimatedInterest' in rawPreview.data) {
+      return rawPreview.data;
+    }
+    if ('estimatedInterest' in rawPreview) {
+      return rawPreview;
+    }
+    return undefined;
+  }, [rawPreview]);
+
+  // Client-side instant calculation fallback (Thông tư 14/2017/TT-NHNN)
+  const fallbackPreview: SavingsCalculationPreview = useMemo(() => {
+    const principal = Number(watchedPrincipal) || 0;
+    const rate = Number(watchedRate) || 0;
+    const months = Number(watchedMonths) || 1;
+    const start = watchedStartDate ? new Date(watchedStartDate) : new Date();
+    const maturity = new Date(start);
+    maturity.setMonth(maturity.getMonth() + months);
+    const actualDays = Math.max(1, Math.round((maturity.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+    const estimatedInterest = Math.round((principal * (rate / 100) * actualDays) / 365);
+    return {
+      principalAmount: String(principal),
+      interestRate: String(rate),
+      termMonths: months,
+      startDate: watchedStartDate || defaultStartDate,
+      maturityDate: maturity.toISOString().slice(0, 10),
+      actualDays,
+      estimatedInterest: String(estimatedInterest),
+      totalAtMaturity: String(principal + estimatedInterest),
+    };
+  }, [watchedPrincipal, watchedRate, watchedMonths, watchedStartDate, defaultStartDate]);
+
+  const preview = apiPreview || fallbackPreview;
 
   const handleBankDropdownChange = (selectedKey: string) => {
     setSelectedBankKey(selectedKey);
@@ -426,7 +460,7 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
                   {t('savings.interestExpected')}
                 </span>
                 <span className="font-baloo font-extrabold text-xs text-clay-income truncate block">
-                  +{formatCurrency(Number(preview.estimatedInterest), 'VND')}
+                  +{formatCurrency(Number(preview.estimatedInterest) || 0, 'VND')}
                 </span>
               </div>
             )}
@@ -606,7 +640,7 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
                     {t('savings.interestExpected')}
                   </span>
                   <span className="font-baloo font-extrabold text-xs text-clay-income truncate mt-0.5">
-                    +{formatCurrency(Number(preview.estimatedInterest), 'VND')}
+                    +{formatCurrency(Number(preview.estimatedInterest) || 0, 'VND')}
                   </span>
                 </div>
                 <div className="flex flex-col p-2 rounded-clay-sm bg-clay-bg/70 shadow-clay-pressed">
@@ -614,7 +648,7 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
                     {t('savings.totalReturn')}
                   </span>
                   <span className="font-baloo font-extrabold text-xs text-clay-primary truncate mt-0.5">
-                    {formatCurrency(Number(preview.totalAtMaturity), 'VND')}
+                    {formatCurrency(Number(preview.totalAtMaturity) || 0, 'VND')}
                   </span>
                 </div>
               </div>

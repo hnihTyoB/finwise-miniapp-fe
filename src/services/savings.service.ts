@@ -21,42 +21,62 @@ export const savingsService = {
     page?: number;
     limit?: number;
   }): Promise<TermDepositListResponse> {
-    const response = await apiClient.get<TermDepositListResponse>('/savings', {
+    const response = await apiClient.get<any>('/savings', {
       params,
     });
-    return response.data;
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && resData.summary) {
+      return resData as TermDepositListResponse;
+    }
+    return resData as TermDepositListResponse;
   },
 
   /**
    * Xem chi tiết một sổ tiết kiệm
    */
   async getSaving(id: string): Promise<TermDeposit> {
-    const response = await apiClient.get<TermDeposit>(`/savings/${id}`);
-    return response.data;
+    const response = await apiClient.get<any>(`/savings/${id}`);
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
+      return resData.data as TermDeposit;
+    }
+    return resData as TermDeposit;
   },
 
   /**
    * Mở sổ tiết kiệm mới
    */
   async createSaving(input: CreateTermDepositInput): Promise<TermDeposit> {
-    const response = await apiClient.post<TermDeposit>('/savings', input);
-    return response.data;
+    const response = await apiClient.post<any>('/savings', input);
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
+      return resData.data as TermDeposit;
+    }
+    return resData as TermDeposit;
   },
 
   /**
    * Cập nhật thông số sổ tiết kiệm
    */
   async updateSaving(id: string, input: UpdateTermDepositInput): Promise<TermDeposit> {
-    const response = await apiClient.put<TermDeposit>(`/savings/${id}`, input);
-    return response.data;
+    const response = await apiClient.put<any>(`/savings/${id}`, input);
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
+      return resData.data as TermDeposit;
+    }
+    return resData as TermDeposit;
   },
 
   /**
    * Tất toán hoặc rút trước hạn
    */
   async settleSaving(id: string, input: SettleTermDepositInput): Promise<TermDeposit> {
-    const response = await apiClient.post<TermDeposit>(`/savings/${id}/settle`, input);
-    return response.data;
+    const response = await apiClient.post<any>(`/savings/${id}/settle`, input);
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
+      return resData.data as TermDeposit;
+    }
+    return resData as TermDeposit;
   },
 
   /**
@@ -68,18 +88,26 @@ export const savingsService = {
     termMonths: number;
     startDate?: string;
   }): Promise<SavingsCalculationPreview> {
-    const response = await apiClient.post<SavingsCalculationPreview>('/savings/preview', input);
-    return response.data;
+    const response = await apiClient.post<any>('/savings/preview', input);
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'estimatedInterest' in resData.data) {
+      return resData.data as SavingsCalculationPreview;
+    }
+    return resData as SavingsCalculationPreview;
   },
 
   /**
    * Ước tính trước hậu quả rút trước hạn (lãi mất, lãi KKH nhận được)
    */
   async previewEarlyWithdrawal(id: string, date?: string): Promise<EarlyWithdrawalCalculation> {
-    const response = await apiClient.get<EarlyWithdrawalCalculation>(
+    const response = await apiClient.get<any>(
       `/savings/${id}/preview-early-withdrawal`,
       { params: { date } },
     );
-    return response.data;
+    const resData = response.data;
+    if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'actualInterestReceived' in resData.data) {
+      return resData.data as EarlyWithdrawalCalculation;
+    }
+    return resData as EarlyWithdrawalCalculation;
   },
 };
