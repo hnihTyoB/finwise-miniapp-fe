@@ -53,8 +53,8 @@ function sortTree(
     return (new Date(left[sortBy]).getTime() - new Date(right[sortBy]).getTime()) * direction;
   };
 
-  return nodes
-    .map((node) => ({ ...node, children: sortTree(node.children, sortBy, order, locale, t) }))
+  return (nodes || [])
+    .map((node) => ({ ...node, children: sortTree(node.children || [], sortBy, order, locale, t) }))
     .sort(compare);
 }
 
@@ -65,10 +65,10 @@ function filterTree(
   t: TranslationFunction,
 ): CategoryTreeNode[] {
   const normalizedSearch = normalizeCategorySearch(search, locale);
-  if (!normalizedSearch) return nodes;
+  if (!normalizedSearch) return nodes || [];
 
-  return nodes.reduce<CategoryTreeNode[]>((matches, node) => {
-    const children = filterTree(node.children, search, locale, t);
+  return (nodes || []).reduce<CategoryTreeNode[]>((matches, node) => {
+    const children = filterTree(node.children || [], search, locale, t);
     const localizedName = normalizeCategorySearch(getCategoryDisplayName(node, t), locale);
     const apiName = normalizeCategorySearch(node.name, locale);
 
@@ -81,7 +81,7 @@ function filterTree(
 }
 
 function flattenTree(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
-  return nodes.flatMap((node) => [node, ...flattenTree(node.children)]);
+  return (nodes || []).flatMap((node) => [node, ...flattenTree(node.children || [])]);
 }
 
 const CategoriesPage: React.FC = () => {

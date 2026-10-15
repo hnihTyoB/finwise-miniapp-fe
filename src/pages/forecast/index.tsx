@@ -49,7 +49,7 @@ const ForecastPage: React.FC = () => {
 
         {/* Error State */}
         {isError && !isLoading && (
-          <Card className="p-5 text-center space-y-3 border border-clay-expense/30 bg-clay-expense-soft">
+          <Card className="p-5 text-center space-y-3 border border-clay-expense/30 bg-clay-expense/10">
             <p className="text-clay-expense font-bold text-sm">{t("common.error")}</p>
             <p className="text-xs text-clay-text-muted">{t("forecast.fetchError")}</p>
             <Button

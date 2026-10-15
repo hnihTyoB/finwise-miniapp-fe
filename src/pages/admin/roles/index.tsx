@@ -41,6 +41,11 @@ const ACTION_COLORS: Record<string, string> = {
   TEMPLATE_READ: 'bg-blue-500/15 text-blue-600 border-blue-500/30',
   TEMPLATE_UPDATE: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30',
   RETRY: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
+  SETTLE: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
+  EXPORT: 'bg-cyan-500/15 text-cyan-600 border-cyan-500/30',
+  IMPORT: 'bg-fuchsia-500/15 text-fuchsia-600 border-fuchsia-500/30',
+  INITIATE: 'bg-sky-500/15 text-sky-600 border-sky-500/30',
+  CLAIM: 'bg-violet-500/15 text-violet-600 border-violet-500/30',
 };
 
 
@@ -272,7 +277,7 @@ const RolesPage: React.FC = () => {
       />
       <IconGradients />
 
-      <div className="flex flex-col gap-5 mt-4 pb-20">
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 pb-12">
         {/* Banner Header Card */}
         <Card className="flex items-center gap-4 py-4 bg-clay-surface border border-clay-highlight/60 shadow-clay-raised">
           <div className="p-3 bg-clay-primary/10 rounded-full text-clay-primary flex-none">
@@ -424,7 +429,7 @@ const RolesPage: React.FC = () => {
               </div>
             )}
         </div>
-      </div>
+      </main>
 
       {/* ======================================================== */}
       {/* MODAL: PERMISSION MATRIX EDITOR */}

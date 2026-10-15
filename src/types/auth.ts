@@ -44,6 +44,7 @@ export interface User {
   role: Role;
   permissions?: string[];
   isActive: boolean;
+  zaloLinked?: boolean;  // true nếu đã liên kết tài khoản Zalo
   createdAt: string;
   updatedAt: string;
 }

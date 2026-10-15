@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { PermissionGate } from '@/components/shared/PermissionGate';
+import { IconGradients } from '@/components/ui/icons';
 import { PERMISSIONS } from '@/common/constants';
 import {
-  useAdminAuditLogs,
   useAdminRoles,
   useAdminUser,
   useRestoreAdminUser,
@@ -18,7 +18,6 @@ import { usePermission } from '@/hooks/use-permission';
 import { useI18n } from '@/i18n';
 import { getErrorMessage } from '@/lib/error-message';
 import { AdminSkeleton } from '@/pages/admin/components/AdminSkeleton';
-import { AuditLogCard } from '@/pages/admin/components/AuditLogCard';
 import { useAuthStore } from '@/stores/auth-store';
 
 const AdminUserDetailPage: React.FC = () => {
@@ -28,10 +27,8 @@ const AdminUserDetailPage: React.FC = () => {
   const { t, formatDate } = useI18n();
   const currentUser = useAuthStore((state) => state.user);
   const { hasPermission } = usePermission();
-  const canReadAuditLogs = hasPermission(PERMISSIONS.AUDIT_LOG_READ);
   const userQuery = useAdminUser(id);
   const rolesQuery = useAdminRoles();
-  const auditQuery = useAdminAuditLogs({ targetId: id, limit: 20 }, canReadAuditLogs && Boolean(id));
   const updateMutation = useUpdateAdminUser();
   const restoreMutation = useRestoreAdminUser();
   const user = userQuery.data?.success ? userQuery.data.data : undefined;
@@ -66,9 +63,10 @@ const AdminUserDetailPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.userDetail.title')} showBackIcon onBackClick={() => navigate('/admin/users')} />
-      <main className="mx-auto w-full max-w-4xl space-y-5 px-4 pt-6">
+      <IconGradients />
+      <main className="mx-auto mt-4 flex w-full max-w-4xl flex-col gap-5 pb-12">
         {userQuery.isLoading ? (
           <AdminSkeleton rows={3} />
         ) : userQuery.isError || !user ? (
@@ -138,24 +136,6 @@ const AdminUserDetailPage: React.FC = () => {
                 </PermissionGate>
               )}
             </Card>
-
-            <PermissionGate permission={PERMISSIONS.AUDIT_LOG_READ}>
-              <section aria-labelledby="user-audit-heading">
-                <h2 id="user-audit-heading" className="clay-title-h3 mb-3">{t('admin.userDetail.history')}</h2>
-                {auditQuery.isLoading ? (
-                  <AdminSkeleton rows={2} />
-                ) : auditQuery.isError ? (
-                  <Card className="text-center">
-                    <p className="text-clay-expense">{t('admin.errors.auditLogs')}</p>
-                    <Button className="mt-4" onClick={() => auditQuery.refetch()}>{t('common.retry')}</Button>
-                  </Card>
-                ) : (auditQuery.data?.data.length ?? 0) === 0 ? (
-                  <Card className="text-center text-clay-text-muted">{t('admin.audit.empty')}</Card>
-                ) : (
-                  <div className="space-y-3">{auditQuery.data?.data.map((log) => <AuditLogCard key={log.id} log={log} />)}</div>
-                )}
-              </section>
-            </PermissionGate>
           </>
         )}
       </main>

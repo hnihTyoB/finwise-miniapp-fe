@@ -12,6 +12,7 @@ export const recurringTransactionKeys = {
   all: ["recurring-transactions"] as const,
   lists: () => [...recurringTransactionKeys.all, "list"] as const,
   list: (query: RecurringTransactionQuery) => [...recurringTransactionKeys.lists(), query] as const,
+  detail: (id: string) => [...recurringTransactionKeys.all, id] as const,
   preview: (id: string) => [...recurringTransactionKeys.all, id, "preview"] as const,
   history: (id: string) => [...recurringTransactionKeys.all, id, "history"] as const,
 };
@@ -22,6 +23,14 @@ export function useRecurringTransactions(query: RecurringTransactionQuery) {
     queryFn: () => recurringTransactionService.list(query),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  });
+}
+
+export function useRecurringTransaction(id: string, enabled = true) {
+  return useQuery({
+    queryKey: recurringTransactionKeys.detail(id),
+    queryFn: () => recurringTransactionService.getById(id),
+    enabled: enabled && Boolean(id),
   });
 }
 

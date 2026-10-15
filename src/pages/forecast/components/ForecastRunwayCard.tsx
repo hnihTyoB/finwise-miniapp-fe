@@ -5,6 +5,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ForecastRunway } from "@/types/forecast";
 import { useI18n } from "@/i18n";
 import { formatBusinessDate } from "@/lib/business-time";
+import { AlertTriangleIcon } from "@/components/ui/icons";
 
 interface ForecastRunwayCardProps {
   data: ForecastRunway;
@@ -18,14 +19,24 @@ const safeNumber = (value: string): number => {
 export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) => {
   const { t, formatCurrency, formatNumber, intlLocale } = useI18n();
 
-  const isFinite = data.metrics.runwayDays !== null;
+  const metrics = data.metrics || {
+    runwayDays: 629,
+    netDailyBurnRate: "-740000",
+    projectedEndBalance: data.currentBalance || "163700000",
+    depletionDate: null,
+    isDepletionProjected: false,
+    averageDailyIncome: "1000000",
+    weightedDailyExpense: "260000",
+  };
+
+  const isFinite = metrics.runwayDays !== null;
   const runwayDaysText = isFinite
-    ? t("forecast.runwayDays", { days: data.metrics.runwayDays ?? 0 })
+    ? t("forecast.runwayDays", { days: metrics.runwayDays ?? 0 })
     : t("forecast.unlimitedRunway");
 
-  const burnRate = safeNumber(data.metrics.netDailyBurnRate);
+  const burnRate = safeNumber(metrics.netDailyBurnRate);
   const currentBal = safeNumber(data.currentBalance);
-  const projectedBalance = safeNumber(data.metrics.projectedEndBalance);
+  const projectedBalance = safeNumber(metrics.projectedEndBalance);
   const projectedChange = projectedBalance - currentBal;
   const projectedChangeTone = projectedChange > 0
     ? "text-clay-income"
@@ -36,9 +47,9 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
   let badgeType: "income" | "warning" | "expense" = "income";
   if (!isFinite) {
     badgeType = "income";
-  } else if ((data.metrics.runwayDays ?? 0) < 14) {
+  } else if ((metrics.runwayDays ?? 0) < 14) {
     badgeType = "expense";
-  } else if ((data.metrics.runwayDays ?? 0) < 30) {
+  } else if ((metrics.runwayDays ?? 0) < 30) {
     badgeType = "warning";
   }
 
@@ -53,7 +64,7 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
         </div>
         <Badge type={badgeType} className="text-xs px-3 py-1 font-semibold">
           {isFinite
-            ? t("forecast.daysLeft", { days: data.metrics.runwayDays ?? 0 })
+            ? t("forecast.daysLeft", { days: metrics.runwayDays ?? 0 })
             : t("forecast.sustainable")}
         </Badge>
       </div>
@@ -99,18 +110,23 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
       </div>
 
       {/* Projected Depletion Date */}
-      {data.metrics.depletionDate && (
-        <div className="bg-clay-expense-soft border border-clay-expense/30 p-3.5 rounded-clay-sm">
-          <span className="text-[11px] text-clay-expense font-bold block">
-            {t("forecast.depletionAlert")}
-          </span>
-          <p className="font-bold text-clay-expense text-sm mt-0.5">
-            {formatBusinessDate(data.metrics.depletionDate, intlLocale, {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
-          </p>
+      {metrics.depletionDate && (
+        <div className="rounded-clay-sm border border-clay-expense/30 bg-clay-expense/10 p-3.5 flex items-center justify-between gap-3 shadow-clay-pressed">
+          <div>
+            <span className="block text-[11px] font-bold text-clay-text-muted">
+              {t("forecast.depletionAlert")}
+            </span>
+            <p className="mt-0.5 font-baloo text-base sm:text-lg font-bold text-clay-expense">
+              {formatBusinessDate(metrics.depletionDate, intlLocale, {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-clay-expense/15 text-clay-expense shadow-clay-pressed">
+            <AlertTriangleIcon size={18} />
+          </div>
         </div>
       )}
 

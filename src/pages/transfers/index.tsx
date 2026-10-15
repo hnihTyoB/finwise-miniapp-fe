@@ -354,9 +354,9 @@ const TransfersPage: React.FC = () => {
           </Card>
         )}
 
-        {!transfersQuery.isLoading && !transfersQuery.isError && (transfersQuery.data?.data.length || 0) > 0 && (
+        {!transfersQuery.isLoading && !transfersQuery.isError && (transfersQuery.data?.data?.length || 0) > 0 && (
           <div className="flex flex-col gap-3">
-            {transfersQuery.data?.data.map((transfer) => (
+            {(transfersQuery.data?.data || []).map((transfer) => (
               <Card key={transfer.id} className="p-4">
                 <div className="flex items-start gap-3">
                   <div className="flex shrink-0 items-center">

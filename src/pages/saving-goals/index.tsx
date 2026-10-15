@@ -78,8 +78,8 @@ const SavingGoalsPage: React.FC = () => {
   const goalsQuery = useSavingGoals(query);
   const createMutation = useCreateSavingGoal();
   const goals = goalsQuery.data?.data || [];
-  const totalItems = goalsQuery.data?.meta.total || 0;
-  const totalPages = goalsQuery.data?.meta.totalPages || 0;
+  const totalItems = goalsQuery.data?.meta?.total ?? goals.length;
+  const totalPages = goalsQuery.data?.meta?.totalPages ?? (goals.length > 0 ? 1 : 0);
   const completedOnPage = goals.filter((goal) => goal.status === "COMPLETED" && !goal.isArchived).length;
 
   useEffect(() => setPage(1), [deferredSearch, dueFilter, dueFrom, dueTo, includeArchived, sort, statusFilter]);

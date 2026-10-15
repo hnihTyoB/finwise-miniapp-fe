@@ -1,5 +1,5 @@
 import { TranslationFunction } from "@/i18n";
-import { formatBusinessDate } from "@/lib/business-time";
+import { addCalendarDays, formatBusinessDate, instantToBusinessDate } from "@/lib/business-time";
 import { NotificationItem, NotificationType } from "@/types/notification";
 
 interface NotificationFormatter {
@@ -44,6 +44,36 @@ function extractGeneratedSourceName(notification: NotificationItem): string | un
 
 function extractBusinessDate(message: string): string | undefined {
   return message.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+}
+
+export function extractNotificationDueDate(notification: NotificationItem): string | undefined {
+  // 1. Explicit dueDate in data
+  if (typeof notification.data?.dueDate === "string" && notification.data.dueDate.trim()) {
+    return notification.data.dueDate.trim();
+  }
+
+  // 2. dueDate query param in actionUrl
+  const urlDueDate = notification.actionUrl?.match(/[?&]dueDate=([^&#]+)/)?.[1];
+  if (urlDueDate) return urlDueDate;
+
+  // 3. Business date directly in message (e.g. "vào ngày YYYY-MM-DD")
+  const msgDate = extractBusinessDate(notification.message);
+  if (msgDate) return msgDate;
+
+  // 4. Compute from remindDaysBefore in actionUrl + notification trigger/creation time
+  const remindDaysMatch = notification.actionUrl?.match(/[?&]remindDaysBefore=(\d+)/);
+  if (remindDaysMatch && notification.type === "RECURRING_PAYMENT_DUE") {
+    const days = parseInt(remindDaysMatch[1], 10);
+    const baseDate = notification.data?.scheduledAt
+      ? String(notification.data.scheduledAt)
+      : notification.createdAt;
+    if (baseDate) {
+      const baseBusiness = instantToBusinessDate(baseDate);
+      return addCalendarDays(baseBusiness, days);
+    }
+  }
+
+  return undefined;
 }
 
 export function formatNotificationContent(
@@ -104,6 +134,25 @@ export function formatNotificationContent(
       title: formatter.t("notification.content.unusualTitle"),
       message: formatter.t("notification.content.unusualMessage"),
     };
+  }
+
+  if (notification.type === "RECURRING_PAYMENT_DUE") {
+    const dueDate = extractNotificationDueDate(notification);
+    if (dueDate) {
+      const formattedDueDate = formatBusinessDate(dueDate, formatter.intlLocale, {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+      const nameMatch = notification.title.match(/\((.+)\)/);
+      const recurringName = nameMatch ? nameMatch[1] : undefined;
+      return {
+        title: notification.title,
+        message: recurringName
+          ? formatter.t("notification.content.recurringDueMessageWithName", { name: recurringName, date: formattedDueDate })
+          : formatter.t("notification.content.recurringDueMessage", { date: formattedDueDate }),
+      };
+    }
   }
 
   if (

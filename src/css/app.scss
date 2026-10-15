@@ -298,14 +298,14 @@ body {
     var(--zaui-safe-area-inset-top, env(safe-area-inset-top, 0px)) + 8px
   );
   right: calc(
-    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 96px
+    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 108px
   );
 }
 
 /* Reserve space for native right-buttons (96px), three controls, and gaps. */
 .zaui-header {
   padding-right: calc(
-    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 236px
+    var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 248px
   );
 }
 
@@ -313,12 +313,12 @@ body {
   .finwise-header-controls {
     gap: 4px;
     right: calc(
-      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 88px
+      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 104px
     );
   }
   .zaui-header {
     padding-right: calc(
-      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 192px
+      var(--zaui-safe-area-inset-right, env(safe-area-inset-right, 0px)) + 224px
     );
   }
 }

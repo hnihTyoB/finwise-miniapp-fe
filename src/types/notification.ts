@@ -9,11 +9,12 @@ export type NotificationType =
   | "RECURRING_PAYMENT_DUE"
   | "UNUSUAL_TRANSACTION"
   | "USER_REMINDER"
+  | "DEBT_PAYMENT_DUE"
   | "SYSTEM";
 
 export type NotificationPriority = "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
 export type NotificationChannel = "IN_APP" | "EMAIL" | "ZALO" | "PUSH";
-export type NotificationSourceType = "BUDGET" | "SAVING_GOAL" | "TRANSACTION" | "REMINDER" | "SYSTEM";
+export type NotificationSourceType = "BUDGET" | "SAVING_GOAL" | "TRANSACTION" | "REMINDER" | "DEBT" | "SYSTEM";
 export type NotificationDeliveryStatus = "PENDING" | "PROCESSING" | "SENT" | "FAILED" | "SKIPPED";
 
 export interface NotificationDelivery {

@@ -37,41 +37,45 @@ interface PreviewItem {
 }
 
 function getPreviewItems(insights: AIInsightsData): PreviewItem[] {
+  const anomalies = Array.isArray(insights?.anomalies) ? insights.anomalies : [];
+  const trends = Array.isArray(insights?.trends) ? insights.trends : [];
+  const recommendations = Array.isArray(insights?.recommendations) ? insights.recommendations : [];
+
   const primaryItems: PreviewItem[] = [
-    insights.anomalies[0] && {
+    anomalies[0] && {
       key: "anomaly-0",
       kind: "anomaly",
-      title: insights.anomalies[0].title,
-      description: insights.anomalies[0].description,
+      title: anomalies[0].title,
+      description: anomalies[0].description,
     },
-    insights.trends[0] && {
+    trends[0] && {
       key: "trend-0",
       kind: "trend",
-      title: insights.trends[0].title,
-      description: insights.trends[0].description,
+      title: trends[0].title,
+      description: trends[0].description,
     },
-    insights.recommendations[0] && {
+    recommendations[0] && {
       key: "recommendation-0",
       kind: "recommendation",
-      title: insights.recommendations[0].title,
-      description: insights.recommendations[0].description,
+      title: recommendations[0].title,
+      description: recommendations[0].description,
     },
   ].filter((item): item is PreviewItem => Boolean(item));
 
   const remainingItems: PreviewItem[] = [
-    ...insights.anomalies.slice(1).map((item, index) => ({
+    ...anomalies.slice(1).map((item, index) => ({
       key: `anomaly-${index + 1}`,
       kind: "anomaly" as const,
       title: item.title,
       description: item.description,
     })),
-    ...insights.trends.slice(1).map((item, index) => ({
+    ...trends.slice(1).map((item, index) => ({
       key: `trend-${index + 1}`,
       kind: "trend" as const,
       title: item.title,
       description: item.description,
     })),
-    ...insights.recommendations.slice(1).map((item, index) => ({
+    ...recommendations.slice(1).map((item, index) => ({
       key: `recommendation-${index + 1}`,
       kind: "recommendation" as const,
       title: item.title,
@@ -211,8 +215,11 @@ export const AIInsightsPreview: React.FC<AIInsightsPreviewProps> = ({ context })
             )}
 
             <div className="border-t border-clay-text/10 pt-1">
-              <p className="mb-3 text-center font-nunito text-[11px] font-semibold text-clay-text-muted">
+              <p className="mb-1 text-center font-nunito text-[11px] font-semibold text-clay-text-muted">
                 {t("ai.preview.scopeHint")}
+              </p>
+              <p className="mb-3 text-center font-nunito text-[10px] text-clay-text-muted/80">
+                {t("ai.preview.disclaimer")}
               </p>
               <Button
                 fullWidth

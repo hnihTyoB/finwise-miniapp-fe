@@ -9,7 +9,7 @@ import {
 } from "zmp-ui";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore, GUEST_STORAGE_KEY } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { safeStorage } from "@/lib/storage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
@@ -58,6 +58,12 @@ const AdminSettingsPage = React.lazy(() => import("@/pages/admin/settings/index"
 const AdminNotificationsPage = React.lazy(() => import("@/pages/admin/notifications/index"));
 const AdminAiPage = React.lazy(() => import("@/pages/admin/ai/index"));
 const IntegrationsPage = React.lazy(() => import("@/pages/integrations/index"));
+const StatementsPage = React.lazy(() => import("@/pages/statements/index"));
+const DataManagementPage = React.lazy(() => import("@/pages/data-management/index"));
+const AccountHandoverPage = React.lazy(() => import("@/pages/account-handover/index"));
+const DebtsPage = React.lazy(() => import("@/pages/debts/index"));
+const DebtDetailPage = React.lazy(() => import("@/pages/debts/detail"));
+const SavingsPage = React.lazy(() => import("@/pages/savings/index"));
 const NotFoundPage = React.lazy(() => import("@/pages/not-found/index"));
 
 import { PermissionGate } from "@/components/shared/PermissionGate";
@@ -84,8 +90,14 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
   useEffect(() => {
     const initAuth = async () => {
       try {
+        const isGuest = safeStorage.getItem(GUEST_STORAGE_KEY) === "true";
         const storedAccessToken = safeStorage.getItem("accessToken");
         const storedRefreshToken = safeStorage.getItem("refreshToken");
+
+        // If in guest mode and no real token, maintain guest state and finish initializing
+        if (isGuest && !storedAccessToken) {
+          return;
+        }
 
         // If no tokens exist in storage, user is not logged in
         if (!storedAccessToken && !storedRefreshToken) {
@@ -180,12 +192,17 @@ export const Layout = () => {
                       <Route path="/transfers" element={<AuthGuard><PermissionGate permission={PERMISSIONS.TRANSFER_READ} fallback={<AccessDenied />}><TransfersPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/budgets" element={<AuthGuard><PermissionGate permission={PERMISSIONS.BUDGET_READ} fallback={<AccessDenied />}><BudgetsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/budgets/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.BUDGET_READ} fallback={<AccessDenied />}><BudgetDetailPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/savings" element={<AuthGuard><SavingsPage /></AuthGuard>}></Route>
                       <Route path="/saving-goals" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ} fallback={<AccessDenied />}><SavingGoalsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/saving-goals/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ} fallback={<AccessDenied />}><SavingGoalDetailPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/reports" element={<AuthGuard><PermissionGate permission={PERMISSIONS.REPORT_READ} fallback={<AccessDenied />}><ReportsPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/statements" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/statements/jobs/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/forecast" element={<AuthGuard><PermissionGate permission={PERMISSIONS.FORECAST_READ} fallback={<AccessDenied />}><ForecastPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/simulations" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SIMULATION_READ} fallback={<AccessDenied />}><SimulationsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/anomalies" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ANOMALY_READ} fallback={<AccessDenied />}><AnomaliesPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/debts" element={<AuthGuard><DebtsPage /></AuthGuard>}></Route>
+                      <Route path="/debts/:id" element={<AuthGuard><DebtDetailPage /></AuthGuard>}></Route>
                       <Route path="/subscriptions" element={<SubscriptionsRedirect />}></Route>
                       <Route path="/recurring-transactions" element={<AuthGuard><PermissionGate permission={PERMISSIONS.RECURRING_TRANSACTION_READ} fallback={<AccessDenied />}><RecurringTransactionsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/query" element={<AuthGuard><PermissionGate permission={PERMISSIONS.QUERY_EXECUTE} fallback={<AccessDenied />}><QueryPage /></PermissionGate></AuthGuard>}></Route>
@@ -203,6 +220,8 @@ export const Layout = () => {
                       <Route path="/admin/roles" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ROLE_READ} fallback={<AccessDenied />}><RolesPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/ai-assistant" element={<AuthGuard><PermissionGate permission={PERMISSIONS.AI_ASSISTANT_USE} fallback={<AccessDenied />}><AIAssistantPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/style-guide" element={<AuthGuard><StyleGuidePage /></AuthGuard>}></Route>
+                      <Route path="/data-management" element={<AuthGuard><DataManagementPage /></AuthGuard>}></Route>
+                      <Route path="/account-handover" element={<AuthGuard><AccountHandoverPage /></AuthGuard>}></Route>
                       {/* 404 Catch-All Route */}
                       <Route path="*" element={<NotFoundPage />}></Route>
                     </AnimationRoutes>

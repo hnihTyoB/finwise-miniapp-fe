@@ -39,10 +39,10 @@ const AdminDashboardPage: React.FC = () => {
   ] : [];
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.dashboard.title')} showBackIcon onBackClick={() => navigate('/')} />
       <IconGradients />
-      <main className="mx-auto w-full max-w-5xl space-y-6 px-4 pt-6">
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-6 pb-12">
         <Card className="overflow-hidden bg-clay-primary/10">
           <div className="flex items-center gap-4">
             <div className="rounded-clay bg-clay-primary p-3 text-clay-on-primary shadow-clay-raised">

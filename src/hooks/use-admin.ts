@@ -102,3 +102,11 @@ export function useRestoreAdminUser() {
     onSuccess: (_response, id) => invalidateAdminData(id),
   });
 }
+
+export function useArchiveCleanupAuditLogs() {
+  const invalidateAdminData = useInvalidateAdminData();
+  return useMutation({
+    mutationFn: (retentionDays?: number) => rbacService.archiveAndCleanupAuditLogs(retentionDays),
+    onSuccess: () => invalidateAdminData(),
+  });
+}

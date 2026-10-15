@@ -42,10 +42,11 @@ function activeAtForFilter(timeFilter: TimeFilter, date: string): string | undef
   return date || undefined;
 }
 
-function flattenExpenseCategories(nodes: CategoryTreeNode[], depth = 0): Array<{ category: CategoryTreeNode; depth: number }> {
+function flattenExpenseCategories(nodes: CategoryTreeNode[] = [], depth = 0): Array<{ category: CategoryTreeNode; depth: number }> {
+  if (!Array.isArray(nodes)) return [];
   return nodes.flatMap((node) => [
-    ...(node.type === "EXPENSE" && !node.isArchived ? [{ category: node, depth }] : []),
-    ...flattenExpenseCategories(node.children, depth + 1),
+    ...(node?.type === "EXPENSE" && !node?.isArchived ? [{ category: node, depth }] : []),
+    ...flattenExpenseCategories(node?.children || [], depth + 1),
   ]);
 }
 
@@ -85,9 +86,9 @@ const BudgetsPage: React.FC = () => {
   const categoriesQuery = useCategoryTree({ type: "EXPENSE", source: "ALL", includeArchived: false });
   const createMutation = useCreateBudget();
   const budgets = budgetsQuery.data?.data || [];
-  const totalItems = budgetsQuery.data?.meta.total || 0;
-  const totalPages = budgetsQuery.data?.meta.totalPages || 0;
-  const alertCount = budgets.filter((budget) => !budget.isArchived && budget.usage.status !== "ON_TRACK").length;
+  const totalItems = budgetsQuery.data?.meta?.total ?? budgets.length;
+  const totalPages = budgetsQuery.data?.meta?.totalPages ?? (budgets.length > 0 ? 1 : 0);
+  const alertCount = budgets.filter((budget) => !budget.isArchived && budget.usage?.status !== "ON_TRACK").length;
 
   useEffect(() => {
     setPage(1);

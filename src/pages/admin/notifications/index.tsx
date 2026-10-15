@@ -175,11 +175,11 @@ export const AdminNotificationsPage: React.FC = () => {
   };
 
   return (
-    <Page className="page min-h-screen bg-clay-bg pb-12">
+    <Page className="page">
       <Header title={t('admin.notifications.header')} showBackIcon onBackClick={() => navigate('/admin')} />
       <IconGradients />
 
-      <main className="mx-auto w-full max-w-5xl space-y-6 px-4 pt-6">
+      <main className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-6 pb-12">
         {/* Banner */}
         <Card className="overflow-hidden bg-clay-primary/10">
           <div className="flex items-center gap-4">
