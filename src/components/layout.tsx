@@ -10,6 +10,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { useAuthStore, GUEST_STORAGE_KEY } from "@/stores/auth-store";
+import { useAccountStore } from "@/stores/account-store";
 import { authService } from "@/services/auth.service";
 import { safeStorage } from "@/lib/storage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
@@ -20,6 +21,7 @@ import { I18nProvider } from "@/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitcher";
 import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
 import { NotificationRealtimeListener } from "@/components/shared/NotificationRealtimeListener";
+import { AccountTransitionOverlay } from "@/components/auth/AccountTransitionOverlay";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -110,6 +112,9 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
           const response = await authService.getMe();
           if (response.success && response.data) {
             setUser(response.data);
+            if (storedRefreshToken) {
+              useAccountStore.getState().addOrUpdateAccount(response.data, storedRefreshToken);
+            }
             return;
           }
         } catch {
@@ -119,15 +124,18 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
               const refreshResponse = await authService.refresh({ refreshToken: storedRefreshToken });
               if (refreshResponse.success && refreshResponse.data) {
                 const { accessToken: newAccess, refreshToken: newRefresh, user } = refreshResponse.data;
-                setAuth(user || undefined, newAccess, newRefresh || storedRefreshToken);
+                const effectiveRefresh = newRefresh || storedRefreshToken;
+                setAuth(user || undefined, newAccess, effectiveRefresh);
 
                 if (!user) {
                   const meResponse = await authService.getMe();
                   if (meResponse.success && meResponse.data) {
                     setUser(meResponse.data);
+                    useAccountStore.getState().addOrUpdateAccount(meResponse.data, effectiveRefresh);
                     return;
                   }
                 } else {
+                  useAccountStore.getState().addOrUpdateAccount(user, effectiveRefresh);
                   return;
                 }
               }
@@ -174,6 +182,7 @@ export const Layout = () => {
                 </div>
                 <AuthInitializer>
                   <NotificationRealtimeListener />
+                  <AccountTransitionOverlay />
                   <React.Suspense fallback={<PageLoadingFallback />}>
                     <AnimationRoutes>
                       {/* Public Auth Routes */}

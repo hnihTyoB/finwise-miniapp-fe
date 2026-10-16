@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth-store";
+import { useAccountStore } from "@/stores/account-store";
 import { safeStorage } from "@/lib/storage";
 
 export const API_BASE_URL =
@@ -38,7 +39,8 @@ apiClient.interceptors.request.use(
       config.url?.includes("/auth/register") ||
       config.url?.includes("/auth/zalo-login") ||
       config.url?.includes("/auth/forgot-password") ||
-      config.url?.includes("/auth/reset-password");
+      config.url?.includes("/auth/reset-password") ||
+      config.url?.includes("/auth/switch");
 
     if (isGuest && !isAuthEndpoint) {
       config.adapter = async () => handleGuestRequest(config);
@@ -90,6 +92,7 @@ apiClient.interceptors.response.use(
       originalRequest.url?.includes('/auth/forgot-password') ||
       originalRequest.url?.includes('/auth/reset-password') ||
       originalRequest.url?.includes('/auth/zalo-login') ||
+      originalRequest.url?.includes('/auth/switch') ||
       originalRequest.url?.includes('/auth/logout');
 
     // Check if the error is 401, not an auth endpoint, and the request hasn't been retried yet
@@ -134,6 +137,9 @@ apiClient.interceptors.response.use(
               tokenStr,
               newData.refreshToken || ""
             );
+            if (newData.refreshToken) {
+              useAccountStore.getState().updateActiveRefreshToken(newData.refreshToken);
+            }
             originalRequest.headers.Authorization = `Bearer ${tokenStr}`;
           }
 

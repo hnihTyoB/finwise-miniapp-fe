@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { useAuthStore } from "@/stores/auth-store";
+import { useAccountStore } from "@/stores/account-store";
+import { SavedAccountsCard } from "@/components/auth/SavedAccountsCard";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, IconGradients, SendIcon } from "@/components/ui/icons";
@@ -318,16 +320,26 @@ const ProfilePage: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await authService.logout();
+      const switchedToNext = await useAccountStore.getState().logoutCurrentAccount();
+      if (switchedToNext) {
+        openSnackbar({
+          type: "success",
+          text:
+            t("auth.switcher.logoutAndSwitched") !== "auth.switcher.logoutAndSwitched"
+              ? t("auth.switcher.logoutAndSwitched")
+              : "Đã đăng xuất tài khoản này và chuyển sang tài khoản tiếp theo.",
+        });
+        navigate("/", { replace: true });
+        return;
+      }
       openSnackbar({
         type: "success",
         text: t("profile.logoutSuccess"),
       });
-    } catch (err) {
-      // Still clear local auth state if logout call fails (e.g. server down)
+    } catch {
+      clearAuth();
     } finally {
       queryClient.clear();
-      clearAuth();
       navigate("/login", { replace: true });
     }
   };
@@ -421,7 +433,7 @@ const ProfilePage: React.FC = () => {
       <Header title={t("profile.header")} showBackIcon={true} onBackClick={() => navigate("/")} />
       <IconGradients />
 
-      <div className="flex flex-col gap-6 mt-4 pb-20">
+      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-6 pb-20">
         {/* User Card Header */}
         <Card className="p-4 sm:p-5 bg-clay-surface border border-clay-highlight/50">
           <div className="flex items-center gap-3.5">
@@ -496,6 +508,8 @@ const ProfilePage: React.FC = () => {
           </div>
         </Card>
 
+        {/* Multi-Account Switcher & Saved Accounts */}
+        <SavedAccountsCard />
 
         {/* Navigation Tabs */}
         <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -692,12 +706,12 @@ const ProfilePage: React.FC = () => {
 
 
         {/* Global Logout Button */}
-        <div className="px-4 pb-6">
+        <div className="pb-6">
           <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
             {t("profile.logout")}
           </Button>
         </div>
-      </div>
+      </main>
 
       <AvatarEditorModal
         isOpen={isAvatarEditorOpen}

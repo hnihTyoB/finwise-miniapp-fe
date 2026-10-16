@@ -3,6 +3,7 @@ import { Page, Header, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/stores/auth-store";
+import { useAccountStore } from "@/stores/account-store";
 import {
   AIAssistantIcon,
   AlertTriangleIcon,
@@ -28,6 +29,7 @@ import { GuestModeBanner } from "@/components/shared/GuestModeBanner";
 function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const savedAccounts = useAccountStore((state) => state.savedAccounts);
   const { t } = useI18n();
   const showStyleGuide = user?.role.name !== SYSTEM_ROLES.USER;
 
@@ -130,8 +132,29 @@ function HomePage() {
         <div className="text-center space-y-1 max-w-sm mx-auto">
           <h1 className="clay-title-h1 text-clay-primary text-xl sm:text-2xl">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
           <h2 className="font-baloo font-bold text-clay-text text-[12.5px] min-[390px]:text-sm sm:text-base tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">{t("home.subtitle")}</h2>
-          <p className="clay-caption max-w-xs mx-auto text-xs sm:text-sm">
-            {t("home.account")} <span className="font-semibold text-clay-primary">{user?.email}</span>
+          <p className="clay-caption max-w-xs mx-auto text-xs sm:text-sm flex items-center justify-center gap-1 flex-wrap">
+            <span>{t("home.account")}</span>
+            <span className="font-semibold text-clay-primary">{user?.email}</span>
+            {savedAccounts.length > 1 && (
+              <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-clay-primary/15 text-clay-primary text-[10px] font-bold hover:bg-clay-primary/25 transition-colors cursor-pointer select-none"
+                title={
+                  t("auth.switcher.cardTitle") !== "auth.switcher.cardTitle"
+                    ? t("auth.switcher.cardTitle")
+                    : "Tài khoản trên thiết bị"
+                }
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <span>{savedAccounts.length}</span>
+              </button>
+            )}
           </p>
         </div>
       </div>
