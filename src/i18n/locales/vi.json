@@ -202,7 +202,31 @@
       "contextExpand": "Chi tiết",
       "guestExplore": "Dùng thử",
       "guestExploreSubtext": "Từ chối đăng nhập và truy cập ứng dụng để trải nghiệm với dữ liệu mẫu",
-      "orEmail": "Hoặc đăng nhập bằng tài khoản Email"
+      "orEmail": "Hoặc đăng nhập bằng tài khoản Email",
+      "chooseAccount": "Chọn tài khoản",
+      "chooseAccountTitle": "Chọn tài khoản để tiếp tục",
+      "chooseAccountSubtitle": "Chạm để đăng nhập ngay mà không cần mật khẩu",
+      "useAnotherAccount": "Đăng nhập bằng tài khoản khác",
+      "backToSavedAccounts": "Chọn từ tài khoản đã lưu"
+    },
+    "switcher": {
+      "cardTitle": "Tài khoản trên thiết bị này",
+      "accountCount": "tài khoản đã lưu",
+      "addAccount": "Thêm",
+      "activeBadge": "Đang dùng",
+      "expiredBadge": "Hết hạn",
+      "switchBadge": "Chạm để chuyển",
+      "fastLogin": "Đăng nhập",
+      "removeTitle": "Xóa khỏi máy",
+      "removeConfirmPrompt": "Bạn có chắc chắn muốn xóa tài khoản này khỏi thiết bị? Bạn sẽ cần nhập lại mật khẩu nếu muốn đăng nhập lại.",
+      "removedSuccess": "Đã xóa tài khoản khỏi thiết bị.",
+      "noSavedAccounts": "Chưa có tài khoản nào được lưu trên thiết bị này.",
+      "switchSuccess": "Đã chuyển đổi tài khoản thành công!",
+      "switchFailed": "Không thể chuyển tài khoản, vui lòng thử lại.",
+      "switchingMessage": "Đang chuyển đổi tài khoản...",
+      "expiredPrompt": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "alreadyActive": "Bạn hiện đang đăng nhập bằng tài khoản này.",
+      "logoutAndSwitched": "Đã đăng xuất tài khoản này và chuyển sang tài khoản tiếp theo."
     },
     "guest": {
       "badge": "Chế độ Dùng thử",

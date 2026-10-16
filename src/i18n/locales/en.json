@@ -202,7 +202,31 @@
       "contextExpand": "Details",
       "guestExplore": "Try Demo",
       "guestExploreSubtext": "Decline login and access the app to experience features with sample data",
-      "orEmail": "Or sign in with Email"
+      "orEmail": "Or sign in with Email",
+      "chooseAccount": "Choose Account",
+      "chooseAccountTitle": "Choose an account to continue",
+      "chooseAccountSubtitle": "Tap to sign in instantly without password",
+      "useAnotherAccount": "Use another account",
+      "backToSavedAccounts": "Back to saved accounts"
+    },
+    "switcher": {
+      "cardTitle": "Accounts on this device",
+      "accountCount": "saved accounts",
+      "addAccount": "Add",
+      "activeBadge": "Active",
+      "expiredBadge": "Expired",
+      "switchBadge": "Tap to switch",
+      "fastLogin": "Sign in",
+      "removeTitle": "Remove from device",
+      "removeConfirmPrompt": "Are you sure you want to remove this account from this device? You will need to re-enter password to sign in again.",
+      "removedSuccess": "Account removed from this device.",
+      "noSavedAccounts": "No accounts currently saved on this device.",
+      "switchSuccess": "Switched account successfully!",
+      "switchFailed": "Could not switch account, please try again.",
+      "switchingMessage": "Switching account...",
+      "expiredPrompt": "Session has expired. Please sign in again.",
+      "alreadyActive": "You are currently signed in with this account.",
+      "logoutAndSwitched": "Signed out of this account and switched to next saved account."
     },
     "guest": {
       "badge": "Demo Mode",
