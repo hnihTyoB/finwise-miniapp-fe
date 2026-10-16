@@ -127,6 +127,7 @@ const TransactionsPage: React.FC = () => {
   const [type, setType] = useState<TransactionType | "">(initialTransactionType || "");
   const [dateFrom, setDateFrom] = useState(initialDateFrom || "");
   const [dateTo, setDateTo] = useState(initialDateTo || "");
+  const [spendingScope, setSpendingScope] = useState<"ALL" | "PERSONAL" | "SHARED">("ALL");
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
   const [sort, setSort] = useState("date:desc");
@@ -209,6 +210,7 @@ const TransactionsPage: React.FC = () => {
     if (walletId) q.walletId = walletId;
     if (categoryId) q.categoryId = categoryId;
     if (type) q.type = type;
+    if (spendingScope && spendingScope !== "ALL") q.spendingScope = spendingScope;
 
     if (dateFrom) {
       q.dateFrom = dateFrom;
@@ -221,7 +223,7 @@ const TransactionsPage: React.FC = () => {
     if (maxAmount) q.maxAmount = maxAmount;
 
     return q;
-  }, [deferredSearch, walletId, categoryId, type, dateFrom, dateTo, minAmount, maxAmount, sortBy, order, page]);
+  }, [deferredSearch, walletId, categoryId, type, spendingScope, dateFrom, dateTo, minAmount, maxAmount, sortBy, order, page]);
 
   // Main Transactions Query
   const transactionsQuery = useTransactions(query);
@@ -617,6 +619,33 @@ const TransactionsPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Scope Tabs */}
+        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-clay bg-clay-surface border border-clay-border/80 shadow-clay-pressed">
+          {(
+            [
+              { key: "ALL", label: t("sharedWallet.scope.allTransactions") },
+              { key: "PERSONAL", label: t("sharedWallet.scope.personal") },
+              { key: "SHARED", label: t("sharedWallet.scope.shared") },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setSpendingScope(tab.key);
+                setPage(1);
+              }}
+              className={`py-2 text-xs font-nunito font-bold rounded-clay-sm transition-all duration-200 ${
+                spendingScope === tab.key
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-raised"
+                  : "text-clay-text-muted hover:text-clay-text"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* Search and Filters panel */}
         <Card className="flex flex-col gap-3 p-4">
           <div className="relative">
@@ -844,8 +873,16 @@ const TransactionsPage: React.FC = () => {
                             <h3 className="font-nunito text-sm font-bold text-clay-text truncate">
                               {item.description || getCategoryDisplayName(item.category, t)}
                             </h3>
-                            <p className="clay-caption truncate mt-0.5">
-                              {item.wallet.name}
+                            <p className="clay-caption truncate mt-0.5 flex items-center gap-1.5 flex-wrap">
+                              {item.isSharedWallet && (
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded-full bg-clay-badge-info-bg text-clay-badge-info-text text-[10px] font-bold">
+                                  {t("sharedWallet.card.sharedTag")}
+                                </span>
+                              )}
+                              <span>{item.wallet.name}</span>
+                              {item.createdBy?.fullName && item.isSharedWallet && (
+                                <span className="text-clay-primary font-semibold">· {t("sharedWallet.card.paidBy", { name: item.createdBy.fullName })}</span>
+                              )}
                               {item.location && ` · ${item.location}`}
                             </p>
                           </div>

@@ -494,6 +494,132 @@
       "balanceAsc": "Số dư thấp nhất"
     }
   },
+  "sharedWallet": {
+    "badge": {
+      "owner": "Chủ ví",
+      "member": "Thành viên",
+      "viewer": "Chỉ xem"
+    },
+    "scope": {
+      "all": "Tất cả ví",
+      "allTransactions": "Tất cả",
+      "allReports": "Tất cả",
+      "personal": "Cá nhân",
+      "shared": "Dùng chung",
+      "familyFund": "Quỹ dùng chung"
+    },
+    "card": {
+      "shareQr": "Chia sẻ / Mã QR",
+      "memberCount": "{{count}} thành viên",
+      "moreMembers": "+{{count}} thành viên khác",
+      "sharedTag": "Ví chung",
+      "paidBy": "Chi bởi {{name}}"
+    },
+    "tabs": {
+      "info": "Thông tin",
+      "members": "Thành viên",
+      "analytics": "Báo cáo quỹ"
+    },
+    "promo": {
+      "title": "Chia sẻ ví cho gia đình / người yêu",
+      "subtitle": "Cùng quản lý chi tiêu và minh bạch ngân sách",
+      "createQrBtn": "Tạo mã QR & Mời"
+    },
+    "type": {
+      "label": "Loại ví",
+      "shared": "Ví dùng chung",
+      "personal": "Ví cá nhân"
+    },
+    "inviteModal": {
+      "title": "Mời thành viên vào \"{{name}}\"",
+      "description": "Tạo mã mời hoặc mã QR để chia sẻ quyền truy cập ví chung cho người thân, người yêu hoặc bạn cùng phòng.",
+      "roleLabel": "Vai trò của thành viên",
+      "roleMember": "Thành viên",
+      "roleMemberDesc": "Được xem và ghi chép chi tiêu",
+      "roleViewer": "Chỉ xem",
+      "roleViewerDesc": "Chỉ theo dõi số dư & giao dịch",
+      "expiryLabel": "Thời hạn mã mời",
+      "expiry1Day": "24 giờ",
+      "expiry7Days": "7 ngày",
+      "expiry30Days": "30 ngày",
+      "createBtn": "Tạo mã mời & QR",
+      "creating": "Đang tạo mã...",
+      "qrAlt": "QR Code mời tham gia ví",
+      "inviteCodeLabel": "Mã mời tham gia ví",
+      "copied": "Đã sao chép",
+      "copy": "Sao chép",
+      "guideTitle": "Hướng dẫn:",
+      "guideDesc": "Người được mời chỉ cần mở FinWise, vào mục Ví → bấm nút \"Tham gia ví\" và quét QR hoặc nhập mã trên.",
+      "done": "Hoàn tất"
+    },
+    "joinModal": {
+      "title": "Tham gia Ví dùng chung",
+      "button": "Tham gia ví",
+      "scanCamera": "Quét mã QR bằng Camera Zalo",
+      "openingCamera": "Đang mở Camera...",
+      "orManual": "Hoặc nhập mã mời thủ công",
+      "codeLabel": "Mã mời (6-8 ký tự)",
+      "codePlaceholder": "Ví dụ: FW-A1B2C3",
+      "checking": "Đang kiểm tra mã mời...",
+      "invitedTo": "Bạn được mời vào:",
+      "inviter": "Người mời:",
+      "memberCount": "{{count}} thành viên",
+      "invalidOrExpired": "Mã mời không tồn tại hoặc đã hết hạn",
+      "nicknameLabel": "Biệt danh của bạn trong ví này (Tùy chọn)",
+      "nicknamePlaceholder": "Ví dụ: Vợ yêu, Chồng, Nam...",
+      "joinBtn": "Tham gia ngay",
+      "joining": "Đang tham gia...",
+      "cameraError": "Không thể mở camera quét QR trên trình duyệt hoặc bạn đã hủy quét. Vui lòng nhập mã bên dưới.",
+      "noQrContent": "Không nhận diện được nội dung từ mã QR.",
+      "invalidQrFormat": "Mã QR không đúng định dạng lời mời ví FinWise.",
+      "joinFailed": "Không thể tham gia ví. Vui lòng kiểm tra lại mã mời."
+    },
+    "membersTab": {
+      "title": "Thành viên ({{count}})",
+      "subtitle": "Quản lý vai trò và hạn mức chi tiêu trong quỹ chung",
+      "createInviteBtn": "Tạo mã mời & QR",
+      "monthlyLimitLabel": "Hạn mức tháng",
+      "unlimited": "Không giới hạn",
+      "spent": "Đã chi",
+      "remaining": "Còn lại",
+      "overLimit": "Vượt hạn mức",
+      "pendingInvites": "Mã mời đang chờ chấp nhận ({{count}})",
+      "inviteExpires": "Hết hạn: {{date}}",
+      "cancelInvite": "Hủy",
+      "leaveWallet": "Rời ví dùng chung",
+      "editMemberTitle": "Chỉnh sửa thành viên: {{name}}",
+      "nickname": "Biệt danh trong ví",
+      "nicknamePlaceholder": "Ví dụ: Vợ yêu, Em gái, Nam...",
+      "role": "Vai trò",
+      "monthlySpendingLimit": "Hạn mức chi tiêu tháng (VND)",
+      "monthlySpendingLimitPlaceholder": "Bỏ trống nếu không giới hạn",
+      "monthlySpendingLimitHint": "Thành viên sẽ không thể tạo giao dịch nếu chi tiêu vượt quá số tiền này trong tháng.",
+      "removeMember": "Xóa khỏi ví",
+      "confirmRemovePrompt": "Bạn có chắc chắn muốn xóa thành viên này khỏi ví?",
+      "saveChanges": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "confirmLeaveTitle": "Xác nhận rời khỏi ví",
+      "confirmLeaveMessage": "Bạn có chắc chắn muốn rời khỏi ví dùng chung \"{{name}}\"? Bạn sẽ không còn quyền xem hay thêm giao dịch vào ví này trừ khi được mời lại.",
+      "cancel": "Hủy",
+      "confirmLeave": "Rời ví",
+      "leaving": "Đang rời ví...",
+      "updateSuccess": "Đã cập nhật thông tin thành viên thành công.",
+      "removeSuccess": "Đã xóa thành viên khỏi ví.",
+      "cancelInviteSuccess": "Đã hủy mã mời.",
+      "leaveSuccess": "Đã rời ví dùng chung."
+    },
+    "analytics": {
+      "totalSpent": "Tổng chi quỹ",
+      "totalInjected": "Đã nạp vào",
+      "breakdownTitle": "Tỷ lệ chi tiêu theo thành viên",
+      "memberCount": "{{count}} thành viên",
+      "defaultMemberName": "Thành viên",
+      "settlementTitle": "Bảng đóng góp & Quyết toán",
+      "settlementSubtitle": "Theo dõi khoản nạp vào so với khoản đã chi của từng người",
+      "injectedVsSpent": "Nạp / Chi",
+      "netDifference": "Chênh lệch"
+    }
+  },
   "category": {
     "header": "Quản lý danh mục",
     "overview": "Tổng quan danh mục",

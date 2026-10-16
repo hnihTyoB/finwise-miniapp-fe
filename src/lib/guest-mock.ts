@@ -50,7 +50,150 @@ const GUEST_WALLETS = [
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
+  {
+    id: "wallet-guest-shared",
+    name: "Quỹ Chung Gia Đình",
+    balance: "18500000",
+    currency: "VND",
+    icon: "family",
+    color: "#F59E0B",
+    description: "Quỹ chi tiêu chung của gia đình",
+    isDefault: false,
+    isArchived: false,
+    isShared: true,
+    myRole: "OWNER" as const,
+    membersSummary: {
+      totalActiveMembers: 2,
+      members: [
+        {
+          id: "member-guest-1",
+          userId: GUEST_USER.id,
+          role: "OWNER" as const,
+          nickname: "Chồng",
+          user: {
+            id: GUEST_USER.id,
+            fullName: GUEST_USER.fullName,
+            avatarUrl: GUEST_USER.avatarUrl,
+          },
+        },
+        {
+          id: "member-guest-2",
+          userId: "guest-partner-id",
+          role: "MEMBER" as const,
+          nickname: "Vợ yêu",
+          user: {
+            id: "guest-partner-id",
+            fullName: "Nguyễn Thị Hoa",
+            avatarUrl: null,
+          },
+        },
+      ],
+    },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
 ];
+
+const GUEST_MEMBERS = [
+  {
+    id: "member-guest-1",
+    walletId: "wallet-guest-shared",
+    userId: GUEST_USER.id,
+    role: "OWNER" as const,
+    nickname: "Chồng",
+    status: "ACTIVE" as const,
+    monthlySpendingLimit: null,
+    currentMonthSpent: "3500000.00",
+    remainingLimit: null,
+    joinedAt: new Date().toISOString(),
+    user: {
+      id: GUEST_USER.id,
+      fullName: GUEST_USER.fullName,
+      avatarUrl: GUEST_USER.avatarUrl,
+      email: GUEST_USER.email,
+      phoneNumber: GUEST_USER.phoneNumber,
+    },
+  },
+  {
+    id: "member-guest-2",
+    walletId: "wallet-guest-shared",
+    userId: "guest-partner-id",
+    role: "MEMBER" as const,
+    nickname: "Vợ yêu",
+    status: "ACTIVE" as const,
+    monthlySpendingLimit: "5000000.00",
+    currentMonthSpent: "2450000.00",
+    remainingLimit: "2550000.00",
+    joinedAt: new Date().toISOString(),
+    user: {
+      id: "guest-partner-id",
+      fullName: "Nguyễn Thị Hoa",
+      avatarUrl: null,
+      email: "hoa.nguyen@example.com",
+      phoneNumber: "0987654321",
+    },
+  },
+];
+
+const GUEST_SHARED_ANALYTICS = {
+  walletId: "wallet-guest-shared",
+  walletName: "Quỹ Chung Gia Đình",
+  currency: "VND",
+  period: {
+    from: startOfMonthStr,
+    to: todayStr,
+  },
+  totalIncome: "25000000.00",
+  totalExpense: "5950000.00",
+  totalSpent: "5950000.00",
+  currentBalance: "18500000.00",
+  memberBreakdown: [
+    {
+      userId: GUEST_USER.id,
+      fullName: GUEST_USER.fullName,
+      avatarUrl: GUEST_USER.avatarUrl,
+      nickname: "Chồng",
+      role: "OWNER" as const,
+      spentAmount: "3500000.00",
+      totalSpent: "3500000.00",
+      percentage: 58.8,
+      spendingPercentage: "58.8",
+      transactionCount: 8,
+      monthlyLimit: null,
+      limitUsagePercentage: null,
+    },
+    {
+      userId: "guest-partner-id",
+      fullName: "Nguyễn Thị Hoa",
+      avatarUrl: null,
+      nickname: "Vợ yêu",
+      role: "MEMBER" as const,
+      spentAmount: "2450000.00",
+      totalSpent: "2450000.00",
+      percentage: 41.2,
+      spendingPercentage: "41.2",
+      transactionCount: 6,
+      monthlyLimit: "5000000.00",
+      limitUsagePercentage: 49.0,
+    },
+  ],
+  settlementSummary: [
+    {
+      userId: GUEST_USER.id,
+      fullName: "Chồng",
+      totalInjected: "15000000.00",
+      totalSpent: "3500000.00",
+      netBalance: "11500000.00",
+    },
+    {
+      userId: "guest-partner-id",
+      fullName: "Vợ yêu",
+      totalInjected: "10000000.00",
+      totalSpent: "2450000.00",
+      netBalance: "7550000.00",
+    },
+  ],
+};
 
 const GUEST_CATEGORIES = [
   {
@@ -1290,12 +1433,35 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
   if (method === "get") {
     if (url.includes("/auth/me")) {
       responseData = { success: true, data: GUEST_USER };
-    } else if (url.includes("/wallets") && !url.match(/\/wallets\/[^/?]+$/)) {
+    } else if (url.includes("/wallets/invitations/preview/")) {
       responseData = {
         success: true,
-        data: GUEST_WALLETS,
-        items: GUEST_WALLETS,
-        meta: makeMeta(GUEST_WALLETS.length, 1, 100),
+        data: {
+          walletId: "wallet-guest-shared",
+          walletName: "Quỹ Chung Gia Đình",
+          inviterName: GUEST_USER.fullName,
+          inviterAvatar: GUEST_USER.avatarUrl,
+          role: "MEMBER",
+          activeMemberCount: 2,
+          expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+        },
+      };
+    } else if (url.includes("/analytics")) {
+      responseData = { success: true, data: GUEST_SHARED_ANALYTICS };
+    } else if (url.includes("/members")) {
+      responseData = { success: true, data: GUEST_MEMBERS };
+    } else if (url.includes("/invitations")) {
+      responseData = { success: true, data: [] };
+    } else if (url.includes("/wallets") && !url.match(/\/wallets\/[^/?]+$/)) {
+      const scope = config.params?.spendingScope;
+      let filtered = GUEST_WALLETS;
+      if (scope === "PERSONAL") filtered = GUEST_WALLETS.filter((w) => !w.isShared);
+      else if (scope === "SHARED") filtered = GUEST_WALLETS.filter((w) => w.isShared);
+      responseData = {
+        success: true,
+        data: filtered,
+        items: filtered,
+        meta: makeMeta(filtered.length, 1, 100),
       };
     } else if (url.match(/\/wallets\/[^/?]+$/)) {
       const id = url.split("/wallets/")[1]?.split("?")[0];
@@ -1724,6 +1890,39 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
           estimatedInterest: String(estInterest),
           totalAtMaturity: String(principal + estInterest),
         },
+      };
+    } else if (url.includes("/invitations/accept")) {
+      responseData = {
+        success: true,
+        data: GUEST_MEMBERS[1],
+        message: "Đã tham gia ví dùng chung thành công trong chế độ dùng thử",
+      };
+    } else if (url.includes("/invitations")) {
+      responseData = {
+        success: true,
+        data: {
+          id: "inv-mock-" + Date.now(),
+          walletId: "wallet-guest-shared",
+          inviterId: GUEST_USER.id,
+          role: "MEMBER",
+          inviteCode: "FW-GUEST7",
+          qrCodeDataUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='white'/><rect x='10' y='10' width='30' height='30' fill='black'/><rect x='60' y='10' width='30' height='30' fill='black'/><rect x='10' y='60' width='30' height='30' fill='black'/></svg>",
+          status: "PENDING",
+          expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+      };
+    } else if (url.includes("/members/leave") || url.includes("/leave")) {
+      responseData = {
+        success: true,
+        data: { id: "wallet-guest-shared" },
+        message: "Đã rời ví dùng chung trong chế độ dùng thử",
+      };
+    } else if (url.includes("/members")) {
+      responseData = {
+        success: true,
+        data: GUEST_MEMBERS[1],
+        message: "Đã cập nhật thành viên trong chế độ dùng thử",
       };
     } else if (url.includes("/savings")) {
       responseData = {

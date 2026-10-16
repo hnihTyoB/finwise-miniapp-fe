@@ -51,6 +51,7 @@ const ReportsPage: React.FC = () => {
   const [dateFrom, setDateFrom] = useState(initialDates.from);
   const [dateTo, setDateTo] = useState(initialDates.to);
   const [walletId, setWalletId] = useState("");
+  const [spendingScope, setSpendingScope] = useState<"ALL" | "PERSONAL" | "SHARED">("ALL");
   const [activeCurrency, setActiveCurrency] = useState("");
 
   const walletsQuery = useWalletSearch({ includeArchived: false, sortBy: "name", order: "asc" }, true);
@@ -70,8 +71,9 @@ const ReportsPage: React.FC = () => {
       dateTo: toInclusiveBoundary(dateTo, true),
     } : {}),
     ...(walletId ? { walletId } : {}),
+    spendingScope: spendingScope === "ALL" ? undefined : spendingScope,
     granularity: "AUTO",
-  }), [customDateOrderValid, dateFrom, dateTo, period, walletId]);
+  }), [customDateOrderValid, dateFrom, dateTo, period, walletId, spendingScope]);
 
   const overviewQuery = useReportOverview(reportQuery, queryEnabled);
   const cashFlowQuery = useCashFlowReport(reportQuery, queryEnabled);
@@ -176,6 +178,30 @@ const ReportsPage: React.FC = () => {
             {isRefreshing && <span className="shrink-0 animate-pulse rounded-full bg-clay-on-primary/10 px-3 py-1 text-xs font-bold text-clay-on-primary">{t("report.syncing")}</span>}
           </div>
         </Card>
+
+        {/* Scope Tabs */}
+        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-clay bg-clay-surface border border-clay-border/80 shadow-clay-pressed">
+          {(
+            [
+              { key: "ALL", label: t("sharedWallet.scope.allReports") },
+              { key: "PERSONAL", label: t("sharedWallet.scope.personal") },
+              { key: "SHARED", label: t("sharedWallet.scope.familyFund") },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setSpendingScope(tab.key)}
+              className={`py-2 text-xs font-nunito font-bold rounded-clay-sm transition-all duration-200 ${
+                spendingScope === tab.key
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-raised"
+                  : "text-clay-text-muted hover:text-clay-text"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         <ReportFilters
           period={period}

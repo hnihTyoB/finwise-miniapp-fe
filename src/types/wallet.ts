@@ -15,6 +15,22 @@ export interface Wallet {
   description: string | null;
   isDefault: boolean;
   isArchived: boolean;
+  isShared?: boolean;
+  myRole?: "OWNER" | "MEMBER" | "VIEWER";
+  membersSummary?: {
+    totalActiveMembers: number;
+    members: Array<{
+      id: string;
+      userId: string;
+      role: "OWNER" | "MEMBER" | "VIEWER";
+      nickname: string | null;
+      user: {
+        id: string;
+        fullName: string | null;
+        avatarUrl: string | null;
+      };
+    }>;
+  };
   termDepositId?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -23,6 +39,7 @@ export interface Wallet {
 export interface WalletQuery {
   includeArchived: boolean;
   type?: WalletType;
+  spendingScope?: "ALL" | "PERSONAL" | "SHARED";
   sortBy: WalletSortField;
   order: SortOrder;
   page: number;
