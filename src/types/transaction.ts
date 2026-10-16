@@ -38,6 +38,12 @@ export interface Transaction {
   updatedAt: string;
   wallet: TransactionWallet;
   category: TransactionCategory;
+  createdBy?: {
+    id: string;
+    fullName: string | null;
+    avatarUrl: string | null;
+  } | null;
+  isSharedWallet?: boolean;
 }
 
 export interface TransactionQuery {
@@ -45,6 +51,7 @@ export interface TransactionQuery {
   walletId?: string;
   categoryId?: string;
   type?: TransactionType;
+  spendingScope?: "ALL" | "PERSONAL" | "SHARED";
   dateFrom?: string;
   dateTo?: string;
   minAmount?: string;

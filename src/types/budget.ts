@@ -50,6 +50,7 @@ export interface Budget {
   type: BudgetType;
   period: BudgetPeriod;
   categoryId: string | null;
+  walletId?: string | null;
   startDate: string;
   endDate: string;
   alertThreshold: string;
@@ -74,6 +75,7 @@ export interface BudgetQuery {
   period?: BudgetPeriod;
   currency?: string;
   categoryId?: string;
+  walletId?: string;
   activeAt?: string;
   includeArchived: boolean;
   isRecurring?: boolean;
@@ -90,6 +92,7 @@ export interface CreateBudgetInput {
   type: BudgetType;
   period: BudgetPeriod;
   categoryId?: string | null;
+  walletId?: string | null;
   startDate: string;
   endDate?: string;
   alertThreshold: string;

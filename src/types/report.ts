@@ -12,6 +12,7 @@ export interface ReportQuery {
   dateTo?: string;
   walletId?: string;
   currency?: string;
+  spendingScope?: "ALL" | "PERSONAL" | "SHARED";
   granularity: ReportGranularity;
 }
 

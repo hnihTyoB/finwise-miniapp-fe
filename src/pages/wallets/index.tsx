@@ -14,6 +14,9 @@ import { SortOrder, WalletInput, WalletQuery, WalletSortField } from "@/types/wa
 import { WalletFormModal } from "./components/WalletFormModal";
 import { WalletSkeleton } from "./components/WalletSkeleton";
 import { useI18n } from "@/i18n";
+import { JoinWalletModal } from "@/components/shared-wallets/JoinWalletModal";
+import { InviteMemberModal } from "@/components/shared-wallets/InviteMemberModal";
+import { UsersIcon } from "@/components/ui/icons";
 
 const PAGE_SIZE = 6;
 
@@ -27,9 +30,13 @@ const WalletsPage: React.FC = () => {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search.trim().toLocaleLowerCase(intlLocale));
   const [includeArchived, setIncludeArchived] = useState(false);
+  const [spendingScope, setSpendingScope] = useState<"ALL" | "PERSONAL" | "SHARED">("ALL");
   const [sort, setSort] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isJoinOpen, setIsJoinOpen] = useState(false);
+  const [joinCode, setJoinCode] = useState("");
+  const [sharingWallet, setSharingWallet] = useState<{ id: string; name: string } | null>(null);
 
   const sortOptions = useMemo(() => [
     { value: "createdAt:desc", label: t("wallet.sort.createdDesc") },
@@ -44,11 +51,12 @@ const WalletsPage: React.FC = () => {
   const query = useMemo<WalletQuery>(() => ({
     includeArchived,
     type: "STANDARD",
+    spendingScope: spendingScope === "ALL" ? undefined : spendingScope,
     sortBy,
     order,
     page,
     limit: PAGE_SIZE,
-  }), [includeArchived, order, page, sortBy]);
+  }), [includeArchived, order, page, sortBy, spendingScope]);
 
   const summaryQuery = useMemo<WalletQuery>(() => ({
     includeArchived: false,
@@ -71,7 +79,7 @@ const WalletsPage: React.FC = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [deferredSearch, includeArchived, sort]);
+  }, [deferredSearch, includeArchived, sort, spendingScope]);
 
   const filteredWallets = useMemo(() => {
     const wallets = walletsQuery.data?.data || [];
@@ -157,14 +165,51 @@ const WalletsPage: React.FC = () => {
         </Card>
 
         {/* Action Header */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h1 className="clay-title-h2">{t("wallet.list")}</h1>
             <p className="clay-caption">{walletsQuery.isFetching ? t("wallet.syncing") : t("common.results", { count: totalItems })}</p>
           </div>
-          <Button shape="pill" className="gap-2 px-4 text-sm" onClick={() => setIsCreateOpen(true)}>
-            <PlusIcon size={18} /> {t("wallet.create")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              shape="pill"
+              className="gap-1.5 px-3.5 py-2 text-sm"
+              onClick={() => {
+                setJoinCode("");
+                setIsJoinOpen(true);
+              }}
+            >
+              <UsersIcon size={16} /> {t("sharedWallet.joinModal.button")}
+            </Button>
+            <Button shape="pill" className="gap-2 px-4 py-2 text-sm" onClick={() => setIsCreateOpen(true)}>
+              <PlusIcon size={18} /> {t("wallet.create")}
+            </Button>
+          </div>
+        </div>
+
+        {/* Scope Tabs */}
+        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-clay bg-clay-surface border border-clay-border/80 shadow-clay-pressed">
+          {(
+            [
+              { key: "ALL", label: t("sharedWallet.scope.all") },
+              { key: "PERSONAL", label: t("sharedWallet.scope.personal") },
+              { key: "SHARED", label: t("sharedWallet.scope.shared") },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setSpendingScope(tab.key)}
+              className={`py-2 text-xs font-nunito font-bold rounded-clay-sm transition-all duration-200 ${
+                spendingScope === tab.key
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-raised"
+                  : "text-clay-text-muted hover:text-clay-text"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* Search & Sort Filters */}
@@ -231,6 +276,7 @@ const WalletsPage: React.FC = () => {
                 onClick={() => navigate(`/wallets/${wallet.id}`)}
                 onSetDefault={() => handleSetDefault(wallet.id)}
                 isSettingDefault={setDefaultMutation.isPending && setDefaultMutation.variables === wallet.id}
+                onShare={(w) => setSharingWallet({ id: w.id, name: w.name })}
               />
             ))}
           </div>
@@ -252,6 +298,27 @@ const WalletsPage: React.FC = () => {
         isSubmitting={createMutation.isPending}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreate}
+      />
+
+      {/* Modal mời thành viên & tạo QR */}
+      {sharingWallet && (
+        <InviteMemberModal
+          isOpen={Boolean(sharingWallet)}
+          onClose={() => setSharingWallet(null)}
+          walletId={sharingWallet.id}
+          walletName={sharingWallet.name}
+        />
+      )}
+
+      {/* Modal tham gia ví dùng chung */}
+      <JoinWalletModal
+        isOpen={isJoinOpen}
+        initialCode={joinCode}
+        onClose={() => {
+          setIsJoinOpen(false);
+          setJoinCode("");
+        }}
+        onSuccess={(id) => navigate(`/wallets/${id}`)}
       />
     </Page>
   );

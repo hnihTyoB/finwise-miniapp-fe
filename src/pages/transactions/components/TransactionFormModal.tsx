@@ -247,7 +247,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
   // Active wallets list
   const walletOptions = useMemo(() => {
     const list = walletsQuery.data?.data || [];
-    const filtered = list.filter((w) => !w.isArchived);
+    const filtered = list.filter((w) => !w.isArchived && w.myRole !== "VIEWER");
 
     // If editing and the wallet is archived, temporarily append it
     if (transaction && transaction.wallet) {
@@ -271,7 +271,7 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
       { value: "", label: t("transaction.selectWallet") },
       ...filtered.map((w) => ({
         value: w.id,
-        label: `${w.name} (${w.currency})${w.isArchived ? ` (${t("common.archived")})` : ""}`,
+        label: `${w.name} (${w.currency})${w.isShared ? ` [${t("sharedWallet.card.sharedTag")}]` : ""}${w.isArchived ? ` (${t("common.archived")})` : ""}`,
       })),
     ];
   }, [walletsQuery.data?.data, transaction, t]);
