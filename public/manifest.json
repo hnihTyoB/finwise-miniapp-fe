@@ -1,0 +1,27 @@
+{
+  "name": "FinWise - Sổ tay Chi tiêu & Báo cáo Tài chính",
+  "short_name": "FinWise",
+  "description": "Ứng dụng Quản lý Chi tiêu, Lập Kế hoạch Tài chính & Trợ lý Thông minh trên nền tảng Zalo Mini App.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F0FA",
+  "theme_color": "#F3F0FA",
+  "lang": "vi",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
+

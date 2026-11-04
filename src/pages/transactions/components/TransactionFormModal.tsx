@@ -411,6 +411,27 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
           </div>
         </div>
 
+        {/* Quick Amount Chips (CRO: One-tap amount selection) */}
+        {isVnd && (
+          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 px-0.5 -mt-1">
+            <span className="text-[11px] font-semibold text-clay-text-muted shrink-0">Cộng nhanh:</span>
+            {[20000, 50000, 100000, 200000, 500000].map((quickAmount) => (
+              <button
+                key={quickAmount}
+                type="button"
+                onClick={() => {
+                  const currentVal = Number(watch("amount") || 0);
+                  const newVal = currentVal > 0 ? (currentVal + quickAmount).toString() : quickAmount.toString();
+                  setValue("amount", newVal, { shouldValidate: true, shouldDirty: true });
+                }}
+                className="px-2 py-0.5 rounded-full bg-clay-surface border border-clay-highlight/60 text-clay-text text-[11px] font-bold shadow-clay-raised hover:bg-clay-primary/10 active:scale-95 transition-all touch-manipulation whitespace-nowrap cursor-pointer shrink-0"
+              >
+                +{quickAmount >= 1000000 ? `${quickAmount / 1000000}M` : `${quickAmount / 1000}k`}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-3">
           <Select
             label={t("transaction.wallet")}

@@ -6,7 +6,7 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 // Helper gradient definitions for Claymorphic 3D styling
 export const IconGradients: React.FC = () => (
-  <svg className="absolute w-0 h-0" width="0" height="0">
+  <svg className="absolute w-0 h-0" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="clay-grad-primary" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="rgb(var(--color-clay-primary-soft))" />
