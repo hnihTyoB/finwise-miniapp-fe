@@ -52,6 +52,7 @@ import { ReceiptScannerView } from "../ai-assistant/components/ReceiptScannerVie
 import { transactionService } from "@/services/transaction.service";
 import { addCalendarDays, instantToBusinessDate, todayInBusinessTime } from "@/lib/business-time";
 import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
+import { analytics, formatAmountBracket } from "@/lib/analytics";
 
 const PAGE_SIZE = 10;
 
@@ -180,6 +181,20 @@ const TransactionsPage: React.FC = () => {
     setPrefilledFile(prefillState.receiptFile || null);
     setIsCreateOpen(true);
     navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
+
+  // Handle Quick Action Hub navigation from Home page
+  useEffect(() => {
+    if (!location.state || typeof location.state !== "object") return;
+    const s = location.state as { action?: string; type?: TransactionType };
+    if (s.action === "create") {
+      setPrefilledData(s.type ? { type: s.type } : undefined);
+      setIsCreateOpen(true);
+      navigate(location.pathname, { replace: true, state: null });
+    } else if (s.action === "scan") {
+      setIsReceiptScannerOpen(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
   }, [location.pathname, location.state, navigate]);
 
   // Options for filter selects
@@ -423,6 +438,23 @@ const TransactionsPage: React.FC = () => {
     try {
       const response = await createMutation.mutateAsync(input as CreateTransactionInput);
       const newTx = response.data;
+
+      // Telemetry: confirmed transaction conversion
+      analytics.trackTransactionCreated({
+        type: newTx.type,
+        currency: newTx.wallet?.currency || "VND",
+        has_receipt: Boolean(receiptFile),
+        amount_bracket: formatAmountBracket(Number(newTx.amount)),
+      });
+
+      if (totalItems === 0) {
+        // Telemetry: Primary North Star Activation Conversion
+        analytics.trackFirstTransaction({
+          type: newTx.type,
+          entry_method: receiptFile ? "ocr" : "manual",
+        });
+      }
+
       if (receiptFile) {
         try {
           await transactionService.uploadReceipt(newTx.id, receiptFile);
@@ -823,9 +855,19 @@ const TransactionsPage: React.FC = () => {
               <h2 className="clay-title-h3">{t("transaction.empty")}</h2>
               <p className="clay-caption mt-1">{t("transaction.emptyHint")}</p>
             </div>
-            {activeFiltersCount > 0 && (
+            {activeFiltersCount > 0 ? (
               <Button variant="secondary" className="text-sm" onClick={resetFilters}>
                 ✕ {t("transaction.clearFilters")}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                shape="pill"
+                className="text-sm gap-2 mt-1 px-5 shadow-clay-hover"
+                onClick={() => setIsCreateOpen(true)}
+              >
+                <PlusIcon size={18} aria-hidden="true" />
+                <span>{t("transaction.createFirst") !== "transaction.createFirst" ? t("transaction.createFirst") : "Ghi chép giao dịch đầu tiên"}</span>
               </Button>
             )}
           </Card>
@@ -954,6 +996,7 @@ const TransactionsPage: React.FC = () => {
       >
         <ReceiptScannerView
           onTransactionPrefill={(prefill, receiptFile) => {
+            analytics.trackReceiptScan("completed", { has_file: Boolean(receiptFile) });
             setIsReceiptScannerOpen(false);
             setPrefilledData(prefill);
             setPrefilledFile(receiptFile);
@@ -1000,6 +1043,18 @@ const TransactionsPage: React.FC = () => {
         }}
         onSubmit={handleEdit}
       />
+
+      {/* Sticky Floating Action Button (CRO: Mobile Thumb-Zone CTA) */}
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+24px)] right-4 sm:right-6 z-30 flex flex-col items-end gap-2.5">
+        <button
+          type="button"
+          onClick={() => setIsCreateOpen(true)}
+          aria-label={t("transaction.create")}
+          className="flex h-13 w-13 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-clay-primary text-clay-on-primary shadow-clay-modal hover:scale-105 active:scale-95 active:shadow-clay-pressed transition-[transform,box-shadow] duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-clay-primary/50 touch-manipulation cursor-pointer border-2 border-clay-highlight/60"
+        >
+          <PlusIcon size={26} aria-hidden="true" />
+        </button>
+      </div>
     </Page>
   );
 };

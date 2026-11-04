@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitche
 import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
 import { NotificationRealtimeListener } from "@/components/shared/NotificationRealtimeListener";
 import { AccountTransitionOverlay } from "@/components/auth/AccountTransitionOverlay";
+import { analytics } from "@/lib/analytics";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -166,6 +167,10 @@ export const Layout = () => {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    analytics.track("app_opened");
+  }, []);
 
   return (
     <ErrorBoundary>

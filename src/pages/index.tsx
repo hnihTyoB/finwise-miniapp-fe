@@ -7,6 +7,7 @@ import { useAccountStore } from "@/stores/account-store";
 import {
   AIAssistantIcon,
   AlertTriangleIcon,
+  CameraIcon,
   ChevronRightIcon,
   ClockIcon,
   IconGradients,
@@ -124,14 +125,14 @@ function HomePage() {
             className="border-clay-primary shadow-clay-hover !w-16 !h-16 sm:!w-20 sm:!h-20"
           />
           <div className="absolute -bottom-1 -right-1 bg-clay-primary text-clay-on-primary p-1.5 rounded-full shadow-clay-raised border border-clay-highlight">
-            <AIAssistantIcon size={18} />
+            <AIAssistantIcon size={18} aria-hidden="true" />
           </div>
         </div>
 
         {/* Text Area */}
         <div className="text-center space-y-1 max-w-sm mx-auto">
           <h1 className="clay-title-h1 text-clay-primary text-xl sm:text-2xl">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
-          <h2 className="font-baloo font-bold text-clay-text text-[12.5px] min-[390px]:text-sm sm:text-base tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">{t("home.subtitle")}</h2>
+          <h2 className="font-baloo font-bold text-clay-text text-[12.5px] min-[390px]:text-sm sm:text-base tracking-tight text-balance">{t("home.subtitle")}</h2>
           <p className="clay-caption max-w-xs mx-auto text-xs sm:text-sm flex items-center justify-center gap-1 flex-wrap">
             <span>{t("home.account")}</span>
             <span className="font-semibold text-clay-primary">{user?.email}</span>
@@ -139,23 +140,84 @@ function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate("/profile")}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-clay-primary/15 text-clay-primary text-[10px] font-bold hover:bg-clay-primary/25 transition-colors cursor-pointer select-none"
+                aria-label={
+                  t("auth.switcher.cardTitle") !== "auth.switcher.cardTitle"
+                    ? t("auth.switcher.cardTitle")
+                    : "Tài khoản trên thiết bị"
+                }
+                className="inline-flex items-center gap-1 min-h-[32px] px-2 py-0.5 rounded-full bg-clay-primary/15 text-clay-primary text-xs font-bold hover:bg-clay-primary/25 transition-[background-color] cursor-pointer touch-manipulation focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/50 select-none"
                 title={
                   t("auth.switcher.cardTitle") !== "auth.switcher.cardTitle"
                     ? t("auth.switcher.cardTitle")
                     : "Tài khoản trên thiết bị"
                 }
               >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
                   <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
                   <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
-                <span>{savedAccounts.length}</span>
+                <span className="tabular-nums">{savedAccounts.length}</span>
               </button>
             )}
           </p>
+        </div>
+      </div>
+
+      {/* Quick Action Hub (CRO: Primary Above-The-Fold CTAs) */}
+      <div className="w-full max-w-sm mx-auto mb-4 p-3 rounded-clay-lg bg-clay-surface/90 border border-clay-highlight/60 shadow-clay-raised">
+        <div className="flex items-center justify-between mb-2.5 px-1">
+          <span className="font-baloo font-bold text-xs text-clay-text-muted uppercase tracking-wider">
+            {t("home.quickActions") !== "home.quickActions" ? t("home.quickActions") : "Ghi chép nhanh"}
+          </span>
+          <span className="text-[11px] font-semibold text-clay-primary">3 giây 1-chạm</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {/* Quick Expense */}
+          <button
+            type="button"
+            onClick={() => navigate("/transactions", { state: { action: "create", type: "EXPENSE" } })}
+            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-expense/15 border border-clay-expense/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-expense/60 cursor-pointer"
+          >
+            <span className="w-8 h-8 rounded-full bg-clay-expense text-white flex items-center justify-center font-baloo text-lg font-bold shadow-sm">
+              -
+            </span>
+            <span className="font-baloo font-bold text-xs text-clay-expense">
+              {t("transaction.expense") !== "transaction.expense" ? t("transaction.expense") : "Chi tiêu"}
+            </span>
+          </button>
+
+          {/* Quick Income */}
+          <button
+            type="button"
+            onClick={() => navigate("/transactions", { state: { action: "create", type: "INCOME" } })}
+            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-income/15 border border-clay-income/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-income/60 cursor-pointer"
+          >
+            <span className="w-8 h-8 rounded-full bg-clay-income text-white flex items-center justify-center font-baloo text-lg font-bold shadow-sm">
+              +
+            </span>
+            <span className="font-baloo font-bold text-xs text-clay-income">
+              {t("transaction.income") !== "transaction.income" ? t("transaction.income") : "Thu nhập"}
+            </span>
+          </button>
+
+          {/* Quick OCR Scan */}
+          <button
+            type="button"
+            onClick={() => navigate("/transactions", { state: { action: "scan" } })}
+            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-primary/15 border border-clay-primary/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/60 cursor-pointer relative"
+          >
+            <span className="w-8 h-8 rounded-full bg-clay-primary text-clay-on-primary flex items-center justify-center shadow-sm">
+              <CameraIcon size={18} aria-hidden="true" />
+            </span>
+            <span className="font-baloo font-bold text-xs text-clay-primary">
+              {t("transaction.scanReceipt") !== "transaction.scanReceipt" ? t("transaction.scanReceipt") : "Quét bill"}
+            </span>
+            <span className="absolute -top-1.5 -right-1 px-1.5 py-0.2 rounded-full bg-clay-primary text-[9px] font-extrabold text-white shadow-sm">
+              AI
+            </span>
+          </button>
         </div>
       </div>
 
@@ -165,18 +227,18 @@ function HomePage() {
           <button
             type="button"
             onClick={() => navigate('/admin')}
-            className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-primary/10 p-4 text-left shadow-clay-raised transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed"
+            className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-primary/10 p-4 text-left shadow-clay-raised transition-[transform,box-shadow] duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/50 touch-manipulation"
           >
             <span className="flex items-center gap-3">
               <span className="rounded-clay-sm bg-clay-primary p-2 text-clay-on-primary">
-                <ShieldIcon size={24} />
+                <ShieldIcon size={24} aria-hidden="true" />
               </span>
               <span>
                 <span className="block font-baloo font-bold text-clay-text">{t('admin.controlCenter')}</span>
                 <span className="block text-xs text-clay-text-muted">{t('admin.manageUsersAndRoles')}</span>
               </span>
             </span>
-            <ChevronRightIcon />
+            <ChevronRightIcon aria-hidden="true" />
           </button>
         </PermissionGate>
 
@@ -203,9 +265,9 @@ function HomePage() {
           mode="any"
         >
           <div className="pt-2 pb-1">
-            <span className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
+            <h3 className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
               {t("home.advancedFeatures")}
-            </span>
+            </h3>
             <div className="grid grid-cols-3 gap-2">
               <PermissionGate permission={PERMISSIONS.FORECAST_READ}>
                 <Button variant="secondary" onClick={() => navigate("/forecast")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
@@ -228,9 +290,9 @@ function HomePage() {
 
         {/* Core Financial Modules */}
         <div className="pt-1 pb-1">
-          <span className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
+          <h3 className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
             {t("home.coreModules")}
-          </span>
+          </h3>
           <div className="flex flex-col gap-2">
             <PermissionGate permission={PERMISSIONS.REPORT_READ}>
               <Button variant="secondary" fullWidth onClick={() => navigate("/reports")}>
@@ -257,9 +319,9 @@ function HomePage() {
                 <span>{t("home.recurringTransactions")}</span>
                 {recurringAlertCount > 0 && (
                   <span
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised ${
+                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised ${
                       hasDueTodayOrOverdue
-                        ? "bg-clay-expense text-white animate-pulse"
+                        ? "bg-clay-expense text-white animate-pulse motion-reduce:animate-none"
                         : "bg-clay-warning text-clay-text"
                     }`}
                   >
@@ -283,9 +345,9 @@ function HomePage() {
                 <span>{t("home.budgets")}</span>
                 {budgetAlertCount > 0 && (
                   <span
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised ${
+                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised ${
                       hasExceededBudget
-                        ? "bg-clay-expense text-white animate-pulse"
+                        ? "bg-clay-expense text-white animate-pulse motion-reduce:animate-none"
                         : "bg-clay-warning text-clay-text"
                     }`}
                   >
@@ -303,7 +365,7 @@ function HomePage() {
               <span>{t("home.savings")}</span>
               {savingsDueSoonCount > 0 && (
                 <span
-                  className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold shadow-clay-raised bg-amber-500 text-white animate-pulse"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised bg-clay-warning text-clay-text animate-pulse motion-reduce:animate-none"
                 >
                   {savingsDueSoonCount > 99 ? "99+" : savingsDueSoonCount}
                 </span>
@@ -338,7 +400,7 @@ function HomePage() {
               >
                 <span>{t("home.notifications")}</span>
                 {unreadCount > 0 && (
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-clay-primary px-1.5 font-nunito text-xs font-extrabold text-clay-on-primary shadow-clay-raised">
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-clay-primary px-1.5 font-nunito text-xs font-extrabold tabular-nums text-clay-on-primary shadow-clay-raised">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
