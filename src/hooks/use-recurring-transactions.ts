@@ -17,10 +17,11 @@ export const recurringTransactionKeys = {
   history: (id: string) => [...recurringTransactionKeys.all, id, "history"] as const,
 };
 
-export function useRecurringTransactions(query: RecurringTransactionQuery) {
+export function useRecurringTransactions(query: RecurringTransactionQuery, enabled = true) {
   return useQuery({
     queryKey: recurringTransactionKeys.list(query),
     queryFn: () => recurringTransactionService.list(query),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

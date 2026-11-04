@@ -1,425 +1,382 @@
-import React, { useMemo } from "react";
-import { Page, Header, useNavigate } from "zmp-ui";
+import React, { useEffect, useMemo, useState } from "react";
+import { Header, Page, useNavigate } from "zmp-ui";
 import { Button } from "@/components/ui/Button";
-import { Avatar } from "@/components/ui/Avatar";
-import { useAuthStore } from "@/stores/auth-store";
-import { useAccountStore } from "@/stores/account-store";
+import { Card } from "@/components/ui/Card";
 import {
-  AIAssistantIcon,
-  AlertTriangleIcon,
-  CameraIcon,
-  ChevronRightIcon,
-  ClockIcon,
   IconGradients,
-  LightbulbIcon,
   ReportIcon,
-  ShieldIcon,
 } from "@/components/ui/icons";
-import { PermissionGate } from "@/components/shared/PermissionGate";
-import { PERMISSIONS } from "@/common/constants";
-import { SYSTEM_ROLES } from "@/common/constants/system-role.constant";
-import { useI18n } from "@/i18n";
-import { useBudgets } from "@/hooks/use-budgets";
-import { useRecurringTransactions } from "@/hooks/use-recurring-transactions";
-import { useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
-import { useUnreadNotificationCount } from "@/hooks/use-notifications";
-import { useSavings } from "@/hooks/use-savings";
-import { todayInBusinessTime, addCalendarDays } from "@/lib/business-time";
 import { GuestModeBanner } from "@/components/shared/GuestModeBanner";
+import { PERMISSIONS } from "@/common/constants";
+import { useI18n } from "@/i18n";
+import {
+  useBudgetPerformanceReport,
+  useCashFlowReport,
+  useReportOverview,
+  useSpendingReport,
+} from "@/hooks/use-reports";
+import { useWalletSearch } from "@/hooks/use-wallets";
+import { usePermission } from "@/hooks/use-permission";
+import {
+  addCalendarDays,
+  businessDateStartIso,
+  instantToBusinessDate,
+  todayInBusinessTime,
+} from "@/lib/business-time";
+import { ReportPeriodPreset, ReportQuery } from "@/types/report";
+import { TransactionType } from "@/types/category";
+import { AIInsightsPreview } from "@/pages/reports/components/AIInsightsPreview";
+import { BudgetAnalytics } from "@/pages/reports/components/BudgetAnalytics";
+import { CashFlowChart } from "@/pages/reports/components/CashFlowChart";
+import { CategoryDistribution } from "@/pages/reports/components/CategoryDistribution";
+import { OverviewMetrics } from "@/pages/reports/components/OverviewMetrics";
+import { ReportFilters } from "@/pages/reports/components/ReportFilters";
+import { ReportEmptyState, ReportErrorState, ReportSectionSkeleton } from "@/pages/reports/components/ReportState";
+import { SavingGoalsAnalytics } from "@/pages/reports/components/SavingGoalsAnalytics";
+import { RadialFloatingButton } from "@/components/shared/RadialFloatingButton";
+
+function initialCustomDates(): { from: string; to: string } {
+  const today = todayInBusinessTime();
+  return {
+    from: `${today.slice(0, 7)}-01`,
+    to: today,
+  };
+}
+
+function toInclusiveBoundary(value: string, endBoundary: boolean): string {
+  return businessDateStartIso(endBoundary ? addCalendarDays(value, 1) : value);
+}
 
 function HomePage() {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
-  const savedAccounts = useAccountStore((state) => state.savedAccounts);
-  const { t } = useI18n();
-  const showStyleGuide = user?.role.name !== SYSTEM_ROLES.USER;
+  const { t, formatDate } = useI18n();
+  const { hasPermission } = usePermission();
 
-  const today = todayInBusinessTime();
+  const canReadWallets = hasPermission(PERMISSIONS.WALLET_READ);
+  const canReadTransactions = hasPermission(PERMISSIONS.TRANSACTION_READ);
+  const canReadBudgets = hasPermission(PERMISSIONS.BUDGET_READ);
+  const canReadSavingGoals = hasPermission(PERMISSIONS.SAVING_GOAL_READ);
 
-  // Budgets alert count: unarchived budgets with EXCEEDED or NEAR_LIMIT status (usage >= 80%)
-  const budgetsQuery = useBudgets({
-    includeArchived: false,
-    sortBy: "startDate",
-    order: "desc",
-    page: 1,
-    limit: 25,
-  });
+  // Overview / Reports State
+  const initialDates = useMemo(initialCustomDates, []);
+  const [period, setPeriod] = useState<ReportPeriodPreset>("MONTH");
+  const [dateFrom, setDateFrom] = useState(initialDates.from);
+  const [dateTo, setDateTo] = useState(initialDates.to);
+  const [walletId, setWalletId] = useState("");
+  const [spendingScope, setSpendingScope] = useState<"ALL" | "PERSONAL" | "SHARED">("ALL");
+  const [activeCurrency, setActiveCurrency] = useState("");
 
-  const { budgetAlertCount, hasExceededBudget } = useMemo(() => {
-    const list = budgetsQuery.data?.data || [];
-    let count = 0;
-    let exceeded = false;
-    for (const b of list) {
-      if (!b.isArchived) {
-        const usagePct = parseFloat(b.usage?.usagePercentage || "0");
-        const isExceeded = b.usage?.status === "EXCEEDED" || usagePct >= 100;
-        const isNearLimit = b.usage?.status === "NEAR_LIMIT" || (usagePct >= 80 && !isExceeded);
-        if (isExceeded) {
-          count += 1;
-          exceeded = true;
-        } else if (isNearLimit) {
-          count += 1;
-        }
-      }
+  // Overview Report Queries
+  const walletsQuery = useWalletSearch({ includeArchived: false, sortBy: "name", order: "asc" }, true);
+  const wallets = walletsQuery.data?.data || [];
+  const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
+  const customDatesComplete = Boolean(dateFrom && dateTo);
+  const customDateOrderValid = customDatesComplete && dateFrom <= dateTo;
+  const queryEnabled = period !== "CUSTOM" || customDateOrderValid;
+  const dateError = period === "CUSTOM" && (!customDatesComplete || !customDateOrderValid)
+    ? t(customDatesComplete ? "report.filters.invalidRange" : "report.filters.requiredRange")
+    : undefined;
+
+  const reportQuery = useMemo<ReportQuery>(() => ({
+    period,
+    ...(period === "CUSTOM" && customDateOrderValid ? {
+      dateFrom: toInclusiveBoundary(dateFrom, false),
+      dateTo: toInclusiveBoundary(dateTo, true),
+    } : {}),
+    ...(walletId ? { walletId } : {}),
+    spendingScope: spendingScope === "ALL" ? undefined : spendingScope,
+    granularity: "AUTO",
+  }), [customDateOrderValid, dateFrom, dateTo, period, walletId, spendingScope]);
+
+  const overviewQuery = useReportOverview(reportQuery, queryEnabled);
+  const cashFlowQuery = useCashFlowReport(reportQuery, queryEnabled);
+  const spendingQuery = useSpendingReport(reportQuery, queryEnabled);
+  const budgetQuery = useBudgetPerformanceReport(reportQuery, queryEnabled);
+  const overview = overviewQuery.data?.data;
+
+  const availableCurrencies = useMemo(() => {
+    if (!overview) return [];
+    return Array.from(new Set([
+      ...(overview.metricsByCurrency || []).map((item) => item.currency),
+      ...(overview.budgets?.byType || []).map((item) => item.currency),
+      ...(overview.savingGoals?.byCurrency || []).map((item) => item.currency),
+    ])).sort();
+  }, [overview]);
+
+  useEffect(() => {
+    if (selectedWallet && availableCurrencies.includes(selectedWallet.currency)) {
+      setActiveCurrency(selectedWallet.currency);
+      return;
     }
-    return { budgetAlertCount: count, hasExceededBudget: exceeded };
-  }, [budgetsQuery.data?.data]);
+    if (activeCurrency && availableCurrencies.includes(activeCurrency)) return;
+    const defaultCurrency = wallets.find((wallet) => wallet.isDefault)?.currency;
+    setActiveCurrency((defaultCurrency && availableCurrencies.includes(defaultCurrency)) ? defaultCurrency : (availableCurrencies[0] || ""));
+  }, [activeCurrency, availableCurrencies, selectedWallet, wallets]);
 
-  // Recurring transactions alert count: schedules due soon / today + new discovered subscriptions
-  const recurringQuery = useRecurringTransactions({
-    isActive: true,
-    page: 1,
-    limit: 25,
-  });
-  const discoveryQuery = useDiscoveredSubscriptions();
+  const metric = overview?.metricsByCurrency?.find((item) => item.currency === activeCurrency);
+  const currencyWallets = overview?.wallets?.items?.filter((wallet) => wallet.currency === activeCurrency) || [];
+  const cashFlow = cashFlowQuery.data?.data;
+  const cashFlowTotal = cashFlow?.totalsByCurrency?.find((item) => item.currency === activeCurrency);
+  const categoryData = spendingQuery.data?.data?.currencies?.find((item) => item.currency === activeCurrency);
+  const currencyBudgets = budgetQuery.data?.data?.budgets?.filter((item) => item.currency === activeCurrency) || [];
+  const isRefreshing = [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].some((query) => query.isFetching && !query.isLoading);
 
-  const { recurringAlertCount, hasDueTodayOrOverdue } = useMemo(() => {
-    const schedules = recurringQuery.data?.data || [];
-    let count = 0;
-    let urgent = false;
-
-    for (const s of schedules) {
-      if (s.isActive && s.nextRunAt) {
-        const alertUntil = addCalendarDays(today, s.remindDaysBefore ?? 2);
-        if (s.nextRunAt <= alertUntil) {
-          count += 1;
-          if (s.nextRunAt <= today) {
-            urgent = true;
-          }
-        }
-      }
+  const handleWalletChange = (value: string) => {
+    setWalletId(value);
+    const wallet = wallets.find((item) => item.id === value);
+    if (wallet) {
+      setActiveCurrency(wallet.currency);
     }
+  };
 
-    const discoveredItems = discoveryQuery.data?.data?.items || [];
-    const unlinkedCount = discoveredItems.filter(
-      (item) => !item.isLinkedToSchedule && !schedules.some((s) => s.description?.toLowerCase() === item.merchantName.toLowerCase()),
-    ).length;
+  const resetFilters = () => {
+    setPeriod("MONTH");
+    setDateFrom(initialDates.from);
+    setDateTo(initialDates.to);
+    setWalletId("");
+  };
 
-    count += unlinkedCount;
+  const retryAll = () => {
+    void overviewQuery.refetch();
+    void cashFlowQuery.refetch();
+    void spendingQuery.refetch();
+    void budgetQuery.refetch();
+  };
 
-    return { recurringAlertCount: count, hasDueTodayOrOverdue: urgent };
-  }, [recurringQuery.data?.data, discoveryQuery.data?.data?.items, today]);
+  const openFromReports = (path: string) => {
+    navigate(path, { state: { fromReports: true } });
+  };
 
-  // Unread notifications count
-  const unreadNotificationsQuery = useUnreadNotificationCount();
-  const unreadCount = unreadNotificationsQuery.data?.data?.count || 0;
+  const openTransactionsFromReports = (transactionTypeFilter?: TransactionType, categoryIdFilter?: string) => {
+    const fromDate = overview?.period.from ? instantToBusinessDate(overview.period.from) : undefined;
+    const toDate = overview?.period.to
+      ? instantToBusinessDate(new Date(new Date(overview.period.to).getTime() - 1))
+      : undefined;
 
-  // Savings due soon alert count
-  const savingsQuery = useSavings({ page: 1, limit: 1 });
-  const savingsDueSoonCount = savingsQuery.data?.summary?.dueSoonCount || 0;
+    navigate("/transactions", {
+      state: {
+        fromReports: true,
+        transactionTypeFilter,
+        categoryIdFilter,
+        walletIdFilter: walletId || undefined,
+        dateFromFilter: fromDate,
+        dateToFilter: toDate,
+      },
+    });
+  };
+
+  const periodLabel = overview
+    ? `${formatDate(overview.period.from, { day: "2-digit", month: "short", year: "numeric" })} – ${formatDate(new Date(new Date(overview.period.to).getTime() - 1), { day: "2-digit", month: "short", year: "numeric" })}`
+    : t(`report.period.${period.toLowerCase()}`);
 
   return (
     <Page className="page flex flex-col justify-start overflow-y-auto">
-      <Header title={t("home.header")} showBackIcon={false} />
+      {/* Header bar: The Hamburger Menu (☰) is placed globally in GlobalAppNavigation, replacing the back icon */}
+      <Header
+        title={t("home.overview") || t("report.header") || "Tổng quan"}
+        showBackIcon
+      />
+
       <IconGradients />
       <GuestModeBanner />
 
-      <div className="flex flex-col items-center justify-start gap-3.5 pt-2 pb-5">
-        {/* Logo/Avatar Area */}
-        <div className="relative">
-          <Avatar
-            size="md"
-            src={user?.avatarUrl || ""}
-            positionX={user?.avatarPositionX}
-            positionY={user?.avatarPositionY}
-            className="border-clay-primary shadow-clay-hover !w-16 !h-16 sm:!w-20 sm:!h-20"
-          />
-          <div className="absolute -bottom-1 -right-1 bg-clay-primary text-clay-on-primary p-1.5 rounded-full shadow-clay-raised border border-clay-highlight">
-            <AIAssistantIcon size={18} aria-hidden="true" />
-          </div>
-        </div>
-
-        {/* Text Area */}
-        <div className="text-center space-y-1 max-w-sm mx-auto">
-          <h1 className="clay-title-h1 text-clay-primary text-xl sm:text-2xl">{t("home.greeting", { name: user?.fullName || t("common.user") })}</h1>
-          <h2 className="font-baloo font-bold text-clay-text text-[12.5px] min-[390px]:text-sm sm:text-base tracking-tight text-balance">{t("home.subtitle")}</h2>
-          <p className="clay-caption max-w-xs mx-auto text-xs sm:text-sm flex items-center justify-center gap-1 flex-wrap">
-            <span>{t("home.account")}</span>
-            <span className="font-semibold text-clay-primary">{user?.email}</span>
-            {savedAccounts.length > 1 && (
-              <button
-                type="button"
-                onClick={() => navigate("/profile")}
-                aria-label={
-                  t("auth.switcher.cardTitle") !== "auth.switcher.cardTitle"
-                    ? t("auth.switcher.cardTitle")
-                    : "Tài khoản trên thiết bị"
-                }
-                className="inline-flex items-center gap-1 min-h-[32px] px-2 py-0.5 rounded-full bg-clay-primary/15 text-clay-primary text-xs font-bold hover:bg-clay-primary/25 transition-[background-color] cursor-pointer touch-manipulation focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/50 select-none"
-                title={
-                  t("auth.switcher.cardTitle") !== "auth.switcher.cardTitle"
-                    ? t("auth.switcher.cardTitle")
-                    : "Tài khoản trên thiết bị"
-                }
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                <span className="tabular-nums">{savedAccounts.length}</span>
-              </button>
+      {/* Main Content: Overview Dashboard (Brought directly from reports) */}
+      <main className="mx-auto mt-2 flex w-full max-w-5xl flex-col gap-5 pb-[calc(var(--zaui-safe-area-inset-bottom,env(safe-area-inset-bottom,0px))+96px)]">
+        {/* Hero Card */}
+        <Card className="relative overflow-hidden !bg-clay-primary-dark p-5 !text-clay-on-primary">
+          <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-clay-info/25" />
+          <div className="absolute -bottom-16 left-1/3 h-36 w-36 rounded-full bg-clay-warning/15" />
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-clay bg-clay-info shadow-clay-raised">
+                <ReportIcon size={29} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-nunito text-sm font-bold text-clay-on-primary/80">{t("report.hero.eyebrow")}</p>
+                <h1 className="font-baloo text-2xl font-bold leading-tight text-clay-on-primary sm:text-3xl">{t("report.hero.title")}</h1>
+                <p className="mt-1 font-nunito text-xs font-semibold text-clay-on-primary/80">{periodLabel}</p>
+              </div>
+            </div>
+            {isRefreshing && (
+              <span className="shrink-0 animate-pulse rounded-full bg-clay-on-primary/10 px-3 py-1 text-xs font-bold text-clay-on-primary">
+                {t("report.syncing")}
+              </span>
             )}
-          </p>
-        </div>
-      </div>
+          </div>
+        </Card>
 
-      {/* Quick Action Hub (CRO: Primary Above-The-Fold CTAs) */}
-      <div className="w-full max-w-sm mx-auto mb-4 p-3 rounded-clay-lg bg-clay-surface/90 border border-clay-highlight/60 shadow-clay-raised">
-        <div className="flex items-center justify-between mb-2.5 px-1">
-          <span className="font-baloo font-bold text-xs text-clay-text-muted uppercase tracking-wider">
-            {t("home.quickActions") !== "home.quickActions" ? t("home.quickActions") : "Ghi chép nhanh"}
-          </span>
-          <span className="text-[11px] font-semibold text-clay-primary">3 giây 1-chạm</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {/* Quick Expense */}
-          <button
-            type="button"
-            onClick={() => navigate("/transactions", { state: { action: "create", type: "EXPENSE" } })}
-            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-expense/15 border border-clay-expense/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-expense/60 cursor-pointer"
-          >
-            <span className="w-8 h-8 rounded-full bg-clay-expense text-white flex items-center justify-center font-baloo text-lg font-bold shadow-sm">
-              -
-            </span>
-            <span className="font-baloo font-bold text-xs text-clay-expense">
-              {t("transaction.expense") !== "transaction.expense" ? t("transaction.expense") : "Chi tiêu"}
-            </span>
-          </button>
-
-          {/* Quick Income */}
-          <button
-            type="button"
-            onClick={() => navigate("/transactions", { state: { action: "create", type: "INCOME" } })}
-            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-income/15 border border-clay-income/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-income/60 cursor-pointer"
-          >
-            <span className="w-8 h-8 rounded-full bg-clay-income text-white flex items-center justify-center font-baloo text-lg font-bold shadow-sm">
-              +
-            </span>
-            <span className="font-baloo font-bold text-xs text-clay-income">
-              {t("transaction.income") !== "transaction.income" ? t("transaction.income") : "Thu nhập"}
-            </span>
-          </button>
-
-          {/* Quick OCR Scan */}
-          <button
-            type="button"
-            onClick={() => navigate("/transactions", { state: { action: "scan" } })}
-            className="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-clay-sm bg-clay-primary/15 border border-clay-primary/30 shadow-clay-raised hover:-translate-y-0.5 active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow] touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/60 cursor-pointer relative"
-          >
-            <span className="w-8 h-8 rounded-full bg-clay-primary text-clay-on-primary flex items-center justify-center shadow-sm">
-              <CameraIcon size={18} aria-hidden="true" />
-            </span>
-            <span className="font-baloo font-bold text-xs text-clay-primary">
-              {t("transaction.scanReceipt") !== "transaction.scanReceipt" ? t("transaction.scanReceipt") : "Quét bill"}
-            </span>
-            <span className="absolute -top-1.5 -right-1 px-1.5 py-0.2 rounded-full bg-clay-primary text-[9px] font-extrabold text-white shadow-sm">
-              AI
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Navigation CTA */}
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-3 pb-12">
-        <PermissionGate permission={PERMISSIONS.USER_READ}>
-          <button
-            type="button"
-            onClick={() => navigate('/admin')}
-            className="flex w-full items-center justify-between rounded-clay-lg border border-clay-highlight/40 bg-clay-primary/10 p-4 text-left shadow-clay-raised transition-[transform,box-shadow] duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/50 touch-manipulation"
-          >
-            <span className="flex items-center gap-3">
-              <span className="rounded-clay-sm bg-clay-primary p-2 text-clay-on-primary">
-                <ShieldIcon size={24} aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block font-baloo font-bold text-clay-text">{t('admin.controlCenter')}</span>
-                <span className="block text-xs text-clay-text-muted">{t('admin.manageUsersAndRoles')}</span>
-              </span>
-            </span>
-            <ChevronRightIcon aria-hidden="true" />
-          </button>
-        </PermissionGate>
-
-        {/* Core AI & Query */}
-        <PermissionGate permission={PERMISSIONS.AI_ASSISTANT_USE}>
-          <Button variant="primary" fullWidth onClick={() => navigate("/ai-assistant")} className="gap-2">
-            {t("home.aiAssistant")}
-          </Button>
-        </PermissionGate>
-
-        <PermissionGate permission={PERMISSIONS.QUERY_EXECUTE}>
-          <Button variant="secondary" fullWidth onClick={() => navigate("/query")} className="gap-2 bg-clay-info-soft">
-            {t("home.smartQuery")}
-          </Button>
-        </PermissionGate>
-
-        {/* Upgraded Advanced Intelligence Suite */}
-        <PermissionGate
-          permissions={[
-            PERMISSIONS.FORECAST_READ,
-            PERMISSIONS.SIMULATION_READ,
-            PERMISSIONS.ANOMALY_READ,
-          ]}
-          mode="any"
+        {/* Scope Tabs */}
+        <div
+          role="tablist"
+          aria-label={t("sharedWallet.scope.allReports") || "Phạm vi dữ liệu"}
+          className="grid grid-cols-3 gap-2 p-1.5 rounded-clay bg-clay-surface border border-clay-border/80 shadow-clay-pressed"
         >
-          <div className="pt-2 pb-1">
-            <h3 className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
-              {t("home.advancedFeatures")}
-            </h3>
-            <div className="grid grid-cols-3 gap-2">
-              <PermissionGate permission={PERMISSIONS.FORECAST_READ}>
-                <Button variant="secondary" onClick={() => navigate("/forecast")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
-                  <span>{t("home.forecast")}</span>
-                </Button>
-              </PermissionGate>
-              <PermissionGate permission={PERMISSIONS.SIMULATION_READ}>
-                <Button variant="secondary" onClick={() => navigate("/simulations")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
-                  <span>{t("home.simulations")}</span>
-                </Button>
-              </PermissionGate>
-              <PermissionGate permission={PERMISSIONS.ANOMALY_READ}>
-                <Button variant="secondary" onClick={() => navigate("/anomalies")} className="text-xs py-2 px-1.5 flex flex-col items-center justify-center gap-1 h-auto text-center">
-                  <span>{t("home.anomalies")}</span>
-                </Button>
-              </PermissionGate>
+          {(
+            [
+              { key: "ALL", label: t("sharedWallet.scope.allReports") },
+              { key: "PERSONAL", label: t("sharedWallet.scope.personal") },
+              { key: "SHARED", label: t("sharedWallet.scope.familyFund") },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={spendingScope === tab.key}
+              onClick={() => setSpendingScope(tab.key)}
+              className={`py-2 text-xs font-nunito font-bold rounded-clay-sm transition-[background-color,color,box-shadow] duration-200 cursor-pointer touch-manipulation ${
+                spendingScope === tab.key
+                  ? "bg-clay-primary text-clay-on-primary shadow-clay-raised"
+                  : "text-clay-text-muted hover:text-clay-text"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Report Filters */}
+        <ReportFilters
+          period={period}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          walletId={walletId}
+          wallets={wallets}
+          isLoadingWallets={walletsQuery.isLoading}
+          dateError={dateError}
+          onPeriodChange={setPeriod}
+          onDateFromChange={setDateFrom}
+          onDateToChange={setDateTo}
+          onWalletChange={handleWalletChange}
+          onReset={resetFilters}
+        />
+
+        {/* Currency Tabs */}
+        {availableCurrencies.length > 1 && !walletId && (
+          <div className="flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label={t("report.currencyTabs")}>
+            {availableCurrencies.map((code) => (
+              <Button
+                key={code}
+                role="tab"
+                aria-selected={activeCurrency === code}
+                variant={activeCurrency === code ? "primary" : "secondary"}
+                shape="pill"
+                className="shrink-0 px-5 py-2 text-sm"
+                onClick={() => setActiveCurrency(code)}
+              >
+                {code}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {!queryEnabled && (
+          <Card className="py-8 text-center">
+            <h2 className="clay-title-h3">{t("report.filters.waitingTitle")}</h2>
+            <p className="clay-caption mt-1">{t("report.filters.waitingHint")}</p>
+          </Card>
+        )}
+
+        {/* Overview Metrics Cards */}
+        {queryEnabled && overviewQuery.isLoading && <ReportSectionSkeleton rows={4} />}
+        {queryEnabled && overviewQuery.isError && <ReportErrorState onRetry={() => void overviewQuery.refetch()} />}
+        {queryEnabled && overview && metric && (
+          <OverviewMetrics
+            metric={metric}
+            wallets={currencyWallets}
+            onOpenBalance={canReadWallets ? () => openFromReports("/wallets") : undefined}
+            onOpenTransactions={canReadTransactions ? openTransactionsFromReports : undefined}
+            onOpenWallet={canReadWallets ? (id) => openFromReports(`/wallets/${id}`) : undefined}
+          />
+        )}
+        {queryEnabled && overview && !metric && <ReportEmptyState />}
+
+        {/* Cash Flow Chart & Category Distribution */}
+        {queryEnabled && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <div>
+              {cashFlowQuery.isLoading && <ReportSectionSkeleton />}
+              {cashFlowQuery.isError && <ReportErrorState onRetry={() => void cashFlowQuery.refetch()} />}
+              {cashFlow && activeCurrency && cashFlowTotal && cashFlowTotal.transactionCount > 0 && (
+                <CashFlowChart
+                  report={cashFlow}
+                  currency={activeCurrency}
+                  onOpenTransactions={canReadTransactions ? () => openTransactionsFromReports() : undefined}
+                />
+              )}
+              {cashFlow && (!cashFlowTotal || cashFlowTotal.transactionCount === 0) && (
+                <ReportEmptyState title={t("report.cashFlow.empty")} hint={t("report.cashFlow.emptyHint")} />
+              )}
+            </div>
+            <div>
+              {spendingQuery.isLoading && <ReportSectionSkeleton />}
+              {spendingQuery.isError && <ReportErrorState onRetry={() => void spendingQuery.refetch()} />}
+              {categoryData && categoryData.categories.length > 0 && (
+                <CategoryDistribution
+                  data={categoryData}
+                  onOpenTransactions={canReadTransactions ? (categoryId) => openTransactionsFromReports("EXPENSE", categoryId) : undefined}
+                />
+              )}
+              {spendingQuery.data && (!categoryData || categoryData.categories.length === 0) && (
+                <ReportEmptyState title={t("report.categories.empty")} hint={t("report.categories.emptyHint")} />
+              )}
             </div>
           </div>
-        </PermissionGate>
+        )}
 
-        {/* Core Financial Modules */}
-        <div className="pt-1 pb-1">
-          <h3 className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider block px-1 mb-2">
-            {t("home.coreModules")}
-          </h3>
-          <div className="flex flex-col gap-2">
-            <PermissionGate permission={PERMISSIONS.REPORT_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/reports")}>
-                {t("home.reports")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.WALLET_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/wallets")} className="gap-2">
-                {t("home.wallets")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.TRANSACTION_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/transactions")}>
-                {t("home.transactions")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.RECURRING_TRANSACTION_READ}>
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => navigate("/recurring-transactions")}
-                className="relative gap-2"
-              >
-                <span>{t("home.recurringTransactions")}</span>
-                {recurringAlertCount > 0 && (
-                  <span
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised ${
-                      hasDueTodayOrOverdue
-                        ? "bg-clay-expense text-white animate-pulse motion-reduce:animate-none"
-                        : "bg-clay-warning text-clay-text"
-                    }`}
-                  >
-                    {recurringAlertCount > 99 ? "99+" : recurringAlertCount}
-                  </span>
-                )}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.TRANSFER_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/transfers")}>
-                {t("home.transfers")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.BUDGET_READ}>
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => navigate("/budgets")}
-                className="relative gap-2"
-              >
-                <span>{t("home.budgets")}</span>
-                {budgetAlertCount > 0 && (
-                  <span
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised ${
-                      hasExceededBudget
-                        ? "bg-clay-expense text-white animate-pulse motion-reduce:animate-none"
-                        : "bg-clay-warning text-clay-text"
-                    }`}
-                  >
-                    {budgetAlertCount > 99 ? "99+" : budgetAlertCount}
-                  </span>
-                )}
-              </Button>
-            </PermissionGate>
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={() => navigate("/savings")}
-              className="relative gap-2"
-            >
-              <span>{t("home.savings")}</span>
-              {savingsDueSoonCount > 0 && (
-                <span
-                  className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-nunito text-xs font-extrabold tabular-nums shadow-clay-raised bg-clay-warning text-clay-text animate-pulse motion-reduce:animate-none"
-                >
-                  {savingsDueSoonCount > 99 ? "99+" : savingsDueSoonCount}
-                </span>
+        {/* Budget Performance & Saving Goals Analytics */}
+        {queryEnabled && (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div>
+              {budgetQuery.isLoading && <ReportSectionSkeleton />}
+              {budgetQuery.isError && <ReportErrorState onRetry={() => void budgetQuery.refetch()} />}
+              {budgetQuery.data && currencyBudgets.length > 0 && (
+                <BudgetAnalytics
+                  budgets={currencyBudgets}
+                  currency={activeCurrency}
+                  onOpenBudget={canReadBudgets ? (id) => openFromReports(`/budgets/${id}`) : undefined}
+                />
               )}
-            </Button>
-            <PermissionGate permission={PERMISSIONS.SAVING_GOAL_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/saving-goals")}>
-                {t("home.savingGoals")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.DEBT_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/debts")} className="gap-2">
-                {t("home.debts")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.CATEGORY_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/categories")}>
-                {t("home.categories")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.STATEMENT_READ}>
-              <Button variant="secondary" fullWidth onClick={() => navigate("/statements")}>
-                {t("home.statements")}
-              </Button>
-            </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.NOTIFICATION_READ}>
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => navigate("/notifications")}
-                className="relative gap-2"
-              >
-                <span>{t("home.notifications")}</span>
-                {unreadCount > 0 && (
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-clay-primary px-1.5 font-nunito text-xs font-extrabold tabular-nums text-clay-on-primary shadow-clay-raised">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </PermissionGate>
-            <Button variant="secondary" fullWidth onClick={() => navigate("/data-management")}>
-              {t("dataManagement.header")}
-            </Button>
-            <Button variant="secondary" fullWidth onClick={() => navigate("/profile")}>
-              {t("home.profile")}
-            </Button>
-            {showStyleGuide && (
-              <Button variant="secondary" fullWidth onClick={() => navigate("/style-guide")}>
-                {t("home.styleGuide")}
-              </Button>
-            )}
+              {budgetQuery.data && currencyBudgets.length === 0 && (
+                <ReportEmptyState title={t("report.budgets.empty")} hint={t("report.budgets.emptyHint")} />
+              )}
+            </div>
+            <div>
+              {overviewQuery.isLoading && <ReportSectionSkeleton />}
+              {overview && overview.savingGoals.totalGoals > 0 && (
+                <SavingGoalsAnalytics
+                  summary={overview.savingGoals}
+                  currency={activeCurrency}
+                  onOpenGoals={canReadSavingGoals ? () => openFromReports("/saving-goals") : undefined}
+                />
+              )}
+              {overview && overview.savingGoals.totalGoals === 0 && (
+                <ReportEmptyState title={t("report.goals.empty")} hint={t("report.goals.emptyHint")} />
+              )}
+            </div>
           </div>
-        </div>
-      </div>
+        )}
+
+        {/* AI Insights Preview */}
+        {queryEnabled && activeCurrency && overview && (
+          <AIInsightsPreview
+            context={{
+              period,
+              dateFrom: overview.period.from,
+              dateTo: overview.period.to,
+              currency: activeCurrency,
+              ...(walletId ? { walletId } : {}),
+            }}
+          />
+        )}
+
+        {queryEnabled && [overviewQuery, cashFlowQuery, spendingQuery, budgetQuery].every((query) => query.isError) && (
+          <Button variant="secondary" fullWidth onClick={retryAll}>{t("report.retryAll")}</Button>
+        )}
+      </main>
+
+      {/* Radial Floating Action Button (Speed Dial: Chi tiêu, Quét bill, Thu nhập) */}
+      <RadialFloatingButton />
     </Page>
   );
 }

@@ -8,10 +8,11 @@ export const SUBSCRIPTION_QUERY_KEYS = {
   discover: ["subscriptions", "discover"] as const,
 };
 
-export function useDiscoveredSubscriptions() {
+export function useDiscoveredSubscriptions(enabled = true) {
   return useQuery({
     queryKey: SUBSCRIPTION_QUERY_KEYS.discover,
     queryFn: () => subscriptionService.discover(),
+    enabled,
     staleTime: 60 * 1000,
   });
 }
