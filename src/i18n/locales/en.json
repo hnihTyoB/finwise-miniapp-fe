@@ -328,7 +328,20 @@
     "notifications": "Notifications",
     "rolesManagement": "Roles & RBAC",
     "profile": "Profile",
-    "styleGuide": "Style Guide"
+    "styleGuide": "Style Guide",
+    "menu": "Feature Menu",
+    "openMenu": "Open feature menu",
+    "closeMenu": "Close feature menu",
+    "cashFlowOverview": "Cash Flow Overview",
+    "viewFullReports": "View Detailed Reports",
+    "systemUtilities": "System & Utilities",
+    "overview": "Overview",
+    "quickActions": "Quick Actions",
+    "quickExpense": "Expense",
+    "quickScan": "Scan Bill",
+    "quickIncome": "Income",
+    "openFloatingMenu": "Open quick actions",
+    "closeFloatingMenu": "Close quick actions"
   },
   "profile": {
     "header": "Account",

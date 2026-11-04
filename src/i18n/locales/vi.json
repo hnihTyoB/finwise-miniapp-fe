@@ -328,7 +328,20 @@
     "notifications": "Thông báo",
     "rolesManagement": "Phân quyền & Vai trò",
     "profile": "Cá nhân",
-    "styleGuide": "Hướng dẫn Giao diện"
+    "styleGuide": "Hướng dẫn Giao diện",
+    "menu": "Danh mục tính năng",
+    "openMenu": "Mở danh mục tính năng",
+    "closeMenu": "Đóng danh mục tính năng",
+    "cashFlowOverview": "Dòng tiền tổng quan",
+    "viewFullReports": "Xem báo cáo chi tiết",
+    "systemUtilities": "Hệ thống & Tiện ích",
+    "overview": "Tổng quan",
+    "quickActions": "Ghi chép nhanh",
+    "quickExpense": "Chi tiêu",
+    "quickScan": "Quét bill",
+    "quickIncome": "Thu nhập",
+    "openFloatingMenu": "Mở ghi chép nhanh",
+    "closeFloatingMenu": "Đóng ghi chép nhanh"
   },
   "profile": {
     "header": "Tài Khoản",

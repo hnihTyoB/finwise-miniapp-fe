@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitche
 import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
 import { NotificationRealtimeListener } from "@/components/shared/NotificationRealtimeListener";
 import { AccountTransitionOverlay } from "@/components/auth/AccountTransitionOverlay";
+import { GlobalAppNavigation } from "@/components/navigation/GlobalAppNavigation";
 import { analytics } from "@/lib/analytics";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -180,6 +181,7 @@ export const Layout = () => {
             <SnackbarProvider>
               <ZMPRouter>
                 <DocumentTitle />
+                <GlobalAppNavigation />
                 <div className="finwise-header-controls fixed z-[1001] flex items-center gap-2">
                   <NotificationShortcut />
                   <ThemeControl />

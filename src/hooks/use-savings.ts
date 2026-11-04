@@ -17,17 +17,21 @@ export const savingsKeys = {
   earlyWithdrawal: (id: string, date?: string) => [...savingsKeys.all, "earlyWithdrawal", id, date] as const,
 };
 
-export function useSavings(params?: {
-  status?: string;
-  search?: string;
-  sortBy?: string;
-  order?: string;
-  page?: number;
-  limit?: number;
-}) {
+export function useSavings(
+  params?: {
+    status?: string;
+    search?: string;
+    sortBy?: string;
+    order?: string;
+    page?: number;
+    limit?: number;
+  },
+  enabled = true
+) {
   return useQuery({
     queryKey: savingsKeys.list(params),
     queryFn: () => savingsService.getSavings(params),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
