@@ -450,24 +450,23 @@ export const TransactionFormModal: React.FC<TransactionFormModalProps> = ({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <LocalizedDateInput
-            label={t("transaction.date")}
-            type="date"
-            value={selectedDate}
-            error={errors.date?.message}
-            disabled={isSubmitting}
-            {...register("date")}
-          />
+        <LocalizedDateInput
+          label={t("transaction.date")}
+          type="date"
+          showDayStepper
+          value={selectedDate}
+          error={errors.date?.message}
+          disabled={isSubmitting}
+          {...register("date")}
+        />
 
-          <Input
-            label={t("transaction.location")}
-            placeholder={t("transaction.locationPlaceholder")}
-            error={errors.location?.message}
-            disabled={isSubmitting}
-            {...register("location")}
-          />
-        </div>
+        <Input
+          label={t("transaction.location")}
+          placeholder={t("transaction.locationPlaceholder")}
+          error={errors.location?.message}
+          disabled={isSubmitting}
+          {...register("location")}
+        />
 
         <Input
           label={t("transaction.description")}

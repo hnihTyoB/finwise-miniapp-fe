@@ -600,6 +600,7 @@ const DebtDetailPage: React.FC = () => {
             <LocalizedDateInput
               label={t("debts.detail.paymentDate")}
               type="date"
+              showDayStepper
               value={payDate}
               onChange={(e) => setPayDate(e.target.value)}
             />
@@ -690,6 +691,7 @@ const DebtDetailPage: React.FC = () => {
           <LocalizedDateInput
             label={t("debts.detail.settleDate")}
             type="date"
+            showDayStepper
             value={settleDate}
             onChange={(e) => setSettleDate(e.target.value)}
           />
