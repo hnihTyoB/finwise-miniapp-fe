@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "zmp-ui";
 import { Avatar } from "@/components/ui/Avatar";
 import {
   AIAssistantIcon,
-  AlertTriangleIcon,
   BudgetIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -26,7 +25,6 @@ import {
   UserIcon,
   UsersIcon,
   WalletIcon,
-  ZapIcon,
 } from "@/components/ui/icons";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/common/constants";
@@ -449,40 +447,17 @@ export const GlobalAppNavigation: React.FC = () => {
           </div>
 
           {/* Advanced Features */}
-          <PermissionGate
-            permissions={[
-              PERMISSIONS.FORECAST_READ,
-              PERMISSIONS.SIMULATION_READ,
-              PERMISSIONS.ANOMALY_READ,
-            ]}
-            mode="any"
-          >
+          <PermissionGate permission={PERMISSIONS.FORECAST_READ}>
             <div>
               <h3 className="text-[11px] font-bold text-clay-text-muted uppercase tracking-wider px-1 mb-2">
                 {t("home.advancedFeatures")}
               </h3>
               <div className="flex flex-col gap-1.5">
-                <PermissionGate permission={PERMISSIONS.FORECAST_READ}>
-                  <DrawerItem
-                    icon={TrendingUpIcon}
-                    label={t("home.forecast")}
-                    onClick={() => handleNavigate("/forecast")}
-                  />
-                </PermissionGate>
-                <PermissionGate permission={PERMISSIONS.SIMULATION_READ}>
-                  <DrawerItem
-                    icon={ZapIcon}
-                    label={t("home.simulations")}
-                    onClick={() => handleNavigate("/simulations")}
-                  />
-                </PermissionGate>
-                <PermissionGate permission={PERMISSIONS.ANOMALY_READ}>
-                  <DrawerItem
-                    icon={AlertTriangleIcon}
-                    label={t("home.anomalies")}
-                    onClick={() => handleNavigate("/anomalies")}
-                  />
-                </PermissionGate>
+                <DrawerItem
+                  icon={TrendingUpIcon}
+                  label={t("home.forecast")}
+                  onClick={() => handleNavigate("/forecast")}
+                />
               </div>
             </div>
           </PermissionGate>

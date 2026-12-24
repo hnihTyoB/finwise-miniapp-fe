@@ -1553,6 +1553,53 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       responseData = { success: true, data: { items: [], total: 0 } };
     } else if (url.includes("/reminders/daily-transaction")) {
       responseData = { success: true, data: { enabled: false } };
+    } else if (url.includes("/forecast/simulations/presets")) {
+      responseData = {
+        success: true,
+        data: [
+          {
+            id: "installment-loan",
+            title: "Mua hàng trả góp",
+            description: "Mô phỏng khoản thanh toán trả góp hàng tháng (VD: mua điện thoại, xe máy)",
+            perturbations: [
+              {
+                type: "RECURRING_EXPENSE",
+                name: "Khoản trả góp",
+                amount: "3000000.00",
+                startMonth: 1,
+                durationMonths: 6,
+              },
+            ],
+          },
+          {
+            id: "salary-increase",
+            title: "Tăng thu nhập định kỳ",
+            description: "Mô phỏng khi được tăng lương hoặc có thêm nguồn thu nhập phụ",
+            perturbations: [
+              {
+                type: "RECURRING_INCOME",
+                name: "Tăng lương",
+                amount: "5000000.00",
+                startMonth: 1,
+                durationMonths: 12,
+              },
+            ],
+          },
+          {
+            id: "one-time-purchase",
+            title: "Khoản chi lớn đột xuất",
+            description: "Mô phỏng khoản chi tiêu một lần trong các tháng tới (VD: du lịch, đóng học phí)",
+            perturbations: [
+              {
+                type: "ONE_OFF_EXPENSE",
+                name: "Chi phí lớn",
+                amount: "15000000.00",
+                targetMonth: 3,
+              },
+            ],
+          },
+        ],
+      };
     } else if (url.includes("/forecast/budget-depletion")) {
       responseData = {
         success: true,
@@ -1606,13 +1653,15 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
         },
       };
     } else if (url.includes("/forecast/runway") || url.includes("/forecast")) {
+      const requestedHorizonDays = Number(config.params?.horizonDays) || 30;
+      const projectedEnd = 163700000 + requestedHorizonDays * 740000;
       responseData = {
         success: true,
         data: {
           currency: "VND",
           walletId: null,
           currentBalance: "163700000",
-          horizonDays: 30,
+          horizonDays: requestedHorizonDays,
           dataSufficiency: "ROBUST",
           historicalDaysAnalyzed: 90,
           historicalTransactionCount: 8,
@@ -1620,7 +1669,7 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
             averageDailyIncome: "1000000",
             weightedDailyExpense: "260000",
             netDailyBurnRate: "-740000",
-            projectedEndBalance: "185900000",
+            projectedEndBalance: String(projectedEnd),
             runwayDays: 629,
             depletionDate: null,
             isDepletionProjected: false,
@@ -1753,7 +1802,101 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
     }
   } else {
     // POST, PUT, DELETE for guest
-    if (url.includes("/ai-assistant/insights")) {
+    if (url.includes("/forecast/simulations/run")) {
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = typeof config.data === "string" ? JSON.parse(config.data || "{}") : (config.data || {});
+      } catch {
+        payload = {};
+      }
+      const horizonMonths = Number(payload.horizonMonths) || 12;
+      const perturbations = Array.isArray(payload.perturbations)
+        ? (payload.perturbations as Array<{
+            type?: string;
+            amount?: string;
+            startMonth?: number;
+            durationMonths?: number;
+            targetMonth?: number;
+          }>)
+        : [];
+      const startingBalance = 163700000;
+      const baseNetFlow = 22500000;
+      let baseBalance = startingBalance;
+      let simBalance = startingBalance;
+      let minSimBalance = startingBalance;
+      let minSimMonth = 1;
+      const monthlyComparison: Array<{
+        monthIndex: number;
+        monthDate: string;
+        baselineBalance: string;
+        simulatedBalance: string;
+        monthlyDelta: string;
+        baselineNetFlow: string;
+        simulatedNetFlow: string;
+      }> = [];
+      for (let m = 1; m <= horizonMonths; m++) {
+        const dt = new Date(Number(currentYear), Number(currentMonth) - 1 + m, 1);
+        const monthDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        baseBalance += baseNetFlow;
+        let delta = 0;
+        for (const p of perturbations) {
+          const amt = Number(p.amount) || 0;
+          if (p.type === "RECURRING_EXPENSE") {
+            const start = p.startMonth ?? 1;
+            const dur = p.durationMonths ?? horizonMonths;
+            if (m >= start && m < start + dur) delta -= amt;
+          } else if (p.type === "RECURRING_INCOME") {
+            const start = p.startMonth ?? 1;
+            const dur = p.durationMonths ?? horizonMonths;
+            if (m >= start && m < start + dur) delta += amt;
+          } else if (p.type === "ONE_OFF_EXPENSE" && m === (p.targetMonth ?? 1)) {
+            delta -= amt;
+          } else if (p.type === "ONE_OFF_INCOME" && m === (p.targetMonth ?? 1)) {
+            delta += amt;
+          }
+        }
+        const simNetFlow = baseNetFlow + delta;
+        simBalance += simNetFlow;
+        if (simBalance < minSimBalance) {
+          minSimBalance = simBalance;
+          minSimMonth = m;
+        }
+        monthlyComparison.push({
+          monthIndex: m,
+          monthDate,
+          baselineBalance: baseBalance.toFixed(2),
+          simulatedBalance: simBalance.toFixed(2),
+          monthlyDelta: (simBalance - baseBalance).toFixed(2),
+          baselineNetFlow: baseNetFlow.toFixed(2),
+          simulatedNetFlow: simNetFlow.toFixed(2),
+        });
+      }
+      const netDelta = simBalance - baseBalance;
+      const isDeficitProjected = minSimBalance < 0;
+      responseData = {
+        success: true,
+        data: {
+          currency: "VND",
+          horizonMonths,
+          startingBalance: startingBalance.toFixed(2),
+          summary: {
+            baselineEndBalance: baseBalance.toFixed(2),
+            simulatedEndBalance: simBalance.toFixed(2),
+            netDelta: netDelta.toFixed(2),
+            minimumSimulatedBalance: minSimBalance.toFixed(2),
+            minimumBalanceMonth: minSimMonth,
+            isDeficitProjected,
+            riskAssessment: isDeficitProjected
+              ? "HIGH_DEFICIT_RISK"
+              : netDelta < -0.15 * startingBalance
+                ? "MODERATE_IMPACT"
+                : "LOW_IMPACT",
+          },
+          monthlyComparison,
+          goalImpacts: [],
+        },
+      };
+    } else if (url.includes("/ai-assistant/insights")) {
       responseData = { success: true, data: GUEST_AI_INSIGHTS };
     } else if (url.includes("/ai-assistant/recommendations")) {
       responseData = { success: true, data: GUEST_AI_RECOMMENDATIONS };

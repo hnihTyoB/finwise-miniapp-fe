@@ -34,7 +34,6 @@ export interface PublicSystemConfig {
   features: {
     aiAssistant: boolean;
     cashflowForecasting: boolean;
-    anomalyDetection: boolean;
     queryEngine: boolean;
   };
   general: {

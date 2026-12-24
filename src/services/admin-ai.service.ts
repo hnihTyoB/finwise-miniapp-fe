@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api-client';
 import { ApiResponse } from '@/types/auth';
 
-export type AiFeatureKey = 'assistant' | 'forecasting' | 'anomalies' | 'query';
+export type AiFeatureKey = 'assistant' | 'forecasting' | 'query';
 export type AiFeatureStatus = 'ENABLED' | 'DISABLED' | 'DEGRADED';
 export type AiRequestStatus = 'SUCCESS' | 'FAILED' | 'RATE_LIMITED';
 

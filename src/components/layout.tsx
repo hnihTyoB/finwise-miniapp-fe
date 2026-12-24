@@ -49,8 +49,6 @@ import RecurringTransactionsPage from "@/pages/recurring-transactions/index";
 // Lazy-loaded routes for code splitting
 const AIAssistantPage = React.lazy(() => import("@/pages/ai-assistant/index"));
 const ForecastPage = React.lazy(() => import("@/pages/forecast/index"));
-const SimulationsPage = React.lazy(() => import("@/pages/simulations/index"));
-const AnomaliesPage = React.lazy(() => import("@/pages/anomalies/index"));
 const QueryPage = React.lazy(() => import("@/pages/query/index"));
 const StyleGuidePage = React.lazy(() => import("@/pages/style-guide"));
 const RolesPage = React.lazy(() => import("@/pages/admin/roles/index"));
@@ -84,6 +82,14 @@ const SubscriptionsRedirect: React.FC = () => {
   const navigate = useNavigate();
   useEffect(() => {
     navigate("/recurring-transactions", { replace: true });
+  }, [navigate]);
+  return null;
+};
+
+const SimulationsRedirect: React.FC = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate("/forecast?tab=simulation", { replace: true });
   }, [navigate]);
   return null;
 };
@@ -215,8 +221,7 @@ export const Layout = () => {
                       <Route path="/statements" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/statements/jobs/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/forecast" element={<AuthGuard><PermissionGate permission={PERMISSIONS.FORECAST_READ} fallback={<AccessDenied />}><ForecastPage /></PermissionGate></AuthGuard>}></Route>
-                      <Route path="/simulations" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SIMULATION_READ} fallback={<AccessDenied />}><SimulationsPage /></PermissionGate></AuthGuard>}></Route>
-                      <Route path="/anomalies" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ANOMALY_READ} fallback={<AccessDenied />}><AnomaliesPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/simulations" element={<SimulationsRedirect />}></Route>
                       <Route path="/debts" element={<AuthGuard><DebtsPage /></AuthGuard>}></Route>
                       <Route path="/debts/:id" element={<AuthGuard><DebtDetailPage /></AuthGuard>}></Route>
                       <Route path="/subscriptions" element={<SubscriptionsRedirect />}></Route>
