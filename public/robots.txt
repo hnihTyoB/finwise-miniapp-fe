@@ -1,0 +1,21 @@
+# Robots.txt for FinWise (https://finwise.vn)
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Explicitly Allow Search & Grounding Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Sitemap location
+Sitemap: https://finwise.vn/sitemap.xml

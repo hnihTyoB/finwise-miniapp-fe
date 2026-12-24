@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLogout } from "@/hooks/use-logout";
+import { SavedAccountsCard } from "@/components/auth/SavedAccountsCard";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, IconGradients, SendIcon } from "@/components/ui/icons";
@@ -55,7 +57,8 @@ const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
-  const { user, setUser, clearAuth } = useAuthStore();
+  const { user, setUser } = useAuthStore();
+  const { logout: handleLogout, isLoggingOut } = useLogout();
   const { formatDate, t } = useI18n();
   const profileSchema = useMemo(() => createProfileSchema(t), [t]);
   const passwordSchema = useMemo(() => createPasswordSchema(t), [t]);
@@ -316,22 +319,6 @@ const ProfilePage: React.FC = () => {
     },
   });
 
-  const handleLogout = async () => {
-    try {
-      await authService.logout();
-      openSnackbar({
-        type: "success",
-        text: t("profile.logoutSuccess"),
-      });
-    } catch (err) {
-      // Still clear local auth state if logout call fails (e.g. server down)
-    } finally {
-      queryClient.clear();
-      clearAuth();
-      navigate("/login", { replace: true });
-    }
-  };
-
   const onProfileSubmit = (values: ProfileFormValues) => {
     if (!isProfileChanged) return;
     updateProfileMutation.mutate(values);
@@ -421,7 +408,7 @@ const ProfilePage: React.FC = () => {
       <Header title={t("profile.header")} showBackIcon={true} onBackClick={() => navigate("/")} />
       <IconGradients />
 
-      <div className="flex flex-col gap-6 mt-4 pb-20">
+      <main className="mx-auto mt-4 flex w-full max-w-lg flex-col gap-6 pb-20">
         {/* User Card Header */}
         <Card className="p-4 sm:p-5 bg-clay-surface border border-clay-highlight/50">
           <div className="flex items-center gap-3.5">
@@ -496,6 +483,8 @@ const ProfilePage: React.FC = () => {
           </div>
         </Card>
 
+        {/* Multi-Account Switcher & Saved Accounts */}
+        <SavedAccountsCard />
 
         {/* Navigation Tabs */}
         <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -692,12 +681,18 @@ const ProfilePage: React.FC = () => {
 
 
         {/* Global Logout Button */}
-        <div className="px-4 pb-6">
-          <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
+        <div className="pb-6">
+          <Button
+            variant="secondary"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            fullWidth
+            className="text-clay-expense"
+          >
             {t("profile.logout")}
           </Button>
         </div>
-      </div>
+      </main>
 
       <AvatarEditorModal
         isOpen={isAvatarEditorOpen}

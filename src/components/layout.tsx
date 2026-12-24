@@ -10,6 +10,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { useAuthStore, GUEST_STORAGE_KEY } from "@/stores/auth-store";
+import { useAccountStore } from "@/stores/account-store";
 import { authService } from "@/services/auth.service";
 import { safeStorage } from "@/lib/storage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
@@ -20,6 +21,9 @@ import { I18nProvider } from "@/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher/LanguageSwitcher";
 import { NotificationShortcut } from "@/components/shared/NotificationShortcut";
 import { NotificationRealtimeListener } from "@/components/shared/NotificationRealtimeListener";
+import { AccountTransitionOverlay } from "@/components/auth/AccountTransitionOverlay";
+import { GlobalAppNavigation } from "@/components/navigation/GlobalAppNavigation";
+import { analytics } from "@/lib/analytics";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -45,8 +49,6 @@ import RecurringTransactionsPage from "@/pages/recurring-transactions/index";
 // Lazy-loaded routes for code splitting
 const AIAssistantPage = React.lazy(() => import("@/pages/ai-assistant/index"));
 const ForecastPage = React.lazy(() => import("@/pages/forecast/index"));
-const SimulationsPage = React.lazy(() => import("@/pages/simulations/index"));
-const AnomaliesPage = React.lazy(() => import("@/pages/anomalies/index"));
 const QueryPage = React.lazy(() => import("@/pages/query/index"));
 const StyleGuidePage = React.lazy(() => import("@/pages/style-guide"));
 const RolesPage = React.lazy(() => import("@/pages/admin/roles/index"));
@@ -84,6 +86,14 @@ const SubscriptionsRedirect: React.FC = () => {
   return null;
 };
 
+const SimulationsRedirect: React.FC = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate("/forecast?tab=simulation", { replace: true });
+  }, [navigate]);
+  return null;
+};
+
 const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setAuth, setUser, clearAuth, setInitialized } = useAuthStore();
 
@@ -110,6 +120,9 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
           const response = await authService.getMe();
           if (response.success && response.data) {
             setUser(response.data);
+            if (storedRefreshToken) {
+              useAccountStore.getState().addOrUpdateAccount(response.data, storedRefreshToken);
+            }
             return;
           }
         } catch {
@@ -119,15 +132,18 @@ const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) 
               const refreshResponse = await authService.refresh({ refreshToken: storedRefreshToken });
               if (refreshResponse.success && refreshResponse.data) {
                 const { accessToken: newAccess, refreshToken: newRefresh, user } = refreshResponse.data;
-                setAuth(user || undefined, newAccess, newRefresh || storedRefreshToken);
+                const effectiveRefresh = newRefresh || storedRefreshToken;
+                setAuth(user || undefined, newAccess, effectiveRefresh);
 
                 if (!user) {
                   const meResponse = await authService.getMe();
                   if (meResponse.success && meResponse.data) {
                     setUser(meResponse.data);
+                    useAccountStore.getState().addOrUpdateAccount(meResponse.data, effectiveRefresh);
                     return;
                   }
                 } else {
+                  useAccountStore.getState().addOrUpdateAccount(user, effectiveRefresh);
                   return;
                 }
               }
@@ -159,6 +175,10 @@ export const Layout = () => {
     applyTheme(theme);
   }, [theme]);
 
+  useEffect(() => {
+    analytics.track("app_opened");
+  }, []);
+
   return (
     <ErrorBoundary>
       <I18nProvider>
@@ -167,6 +187,7 @@ export const Layout = () => {
             <SnackbarProvider>
               <ZMPRouter>
                 <DocumentTitle />
+                <GlobalAppNavigation />
                 <div className="finwise-header-controls fixed z-[1001] flex items-center gap-2">
                   <NotificationShortcut />
                   <ThemeControl />
@@ -174,6 +195,7 @@ export const Layout = () => {
                 </div>
                 <AuthInitializer>
                   <NotificationRealtimeListener />
+                  <AccountTransitionOverlay />
                   <React.Suspense fallback={<PageLoadingFallback />}>
                     <AnimationRoutes>
                       {/* Public Auth Routes */}
@@ -199,8 +221,7 @@ export const Layout = () => {
                       <Route path="/statements" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/statements/jobs/:id" element={<AuthGuard><PermissionGate permission={PERMISSIONS.STATEMENT_READ} fallback={<AccessDenied />}><StatementsPage /></PermissionGate></AuthGuard>}></Route>
                       <Route path="/forecast" element={<AuthGuard><PermissionGate permission={PERMISSIONS.FORECAST_READ} fallback={<AccessDenied />}><ForecastPage /></PermissionGate></AuthGuard>}></Route>
-                      <Route path="/simulations" element={<AuthGuard><PermissionGate permission={PERMISSIONS.SIMULATION_READ} fallback={<AccessDenied />}><SimulationsPage /></PermissionGate></AuthGuard>}></Route>
-                      <Route path="/anomalies" element={<AuthGuard><PermissionGate permission={PERMISSIONS.ANOMALY_READ} fallback={<AccessDenied />}><AnomaliesPage /></PermissionGate></AuthGuard>}></Route>
+                      <Route path="/simulations" element={<SimulationsRedirect />}></Route>
                       <Route path="/debts" element={<AuthGuard><DebtsPage /></AuthGuard>}></Route>
                       <Route path="/debts/:id" element={<AuthGuard><DebtDetailPage /></AuthGuard>}></Route>
                       <Route path="/subscriptions" element={<SubscriptionsRedirect />}></Route>

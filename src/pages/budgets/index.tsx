@@ -26,6 +26,7 @@ import { BudgetCard } from "./components/BudgetCard";
 import { BudgetFormModal } from "./components/BudgetFormModal";
 import { BudgetSkeleton } from "./components/BudgetSkeleton";
 import { todayInBusinessTime } from "@/lib/business-time";
+import { analytics } from "@/lib/analytics";
 
 const PAGE_SIZE = 6;
 type TypeFilter = "ALL" | BudgetType;
@@ -135,6 +136,10 @@ const BudgetsPage: React.FC = () => {
   const handleCreate = (input: CreateBudgetInput) => {
     createMutation.mutate(input, {
       onSuccess: (response) => {
+        analytics.trackBudgetCreated({
+          period: response.data.period,
+          has_alert_threshold: Boolean(response.data.alertThreshold),
+        });
         setIsCreateOpen(false);
         openSnackbar({ type: "success", text: t("budget.createSuccess") });
         navigate(`/budgets/${response.data.id}`);

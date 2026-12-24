@@ -16,7 +16,7 @@ function ensureSuccess<T>(response: SimulationResponse<T>): SimulationResponse<T
 export const simulationService = {
   async runSimulation(input: RunSimulationInput): Promise<SimulationResponse<SimulationResult>> {
     const response = await apiClient.post<SimulationResponse<SimulationResult>>(
-      "/simulations/run",
+      "/forecast/simulations/run",
       input,
     );
     return ensureSuccess(response.data);
@@ -24,7 +24,7 @@ export const simulationService = {
 
   async getPresets(): Promise<SimulationResponse<SimulationPreset[]>> {
     const response = await apiClient.get<SimulationResponse<SimulationPreset[]>>(
-      "/simulations/presets",
+      "/forecast/simulations/presets",
     );
     return ensureSuccess(response.data);
   },

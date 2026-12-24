@@ -6,7 +6,7 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 // Helper gradient definitions for Claymorphic 3D styling
 export const IconGradients: React.FC = () => (
-  <svg className="absolute w-0 h-0" width="0" height="0">
+  <svg className="absolute w-0 h-0" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="clay-grad-primary" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="rgb(var(--color-clay-primary-soft))" />
@@ -147,6 +147,15 @@ export const CloseIcon: React.FC<IconProps> = ({ size = 20, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}>
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+// Menu / Hamburger
+export const MenuIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="18" x2="21" y2="18" />
   </svg>
 );
 

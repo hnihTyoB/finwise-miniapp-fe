@@ -11,10 +11,11 @@ export const budgetKeys = {
   series: (id: string) => [...budgetKeys.all, "series", id] as const,
 };
 
-export function useBudgets(query: BudgetQuery) {
+export function useBudgets(query: BudgetQuery, enabled = true) {
   return useQuery({
     queryKey: budgetKeys.list(query),
     queryFn: () => budgetService.getBudgets(query),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
     refetchOnMount: "always",
