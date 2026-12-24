@@ -607,6 +607,7 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
             control={control}
             render={({ field }) => (
               <LocalizedDateInput
+                showDayStepper
                 label={t('savings.startDate')}
                 error={errors.startDate?.message}
                 disabled={isSubmitting || Boolean(deposit)}

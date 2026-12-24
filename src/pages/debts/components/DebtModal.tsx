@@ -350,41 +350,40 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             </div>
 
             {/* Term Months & Start Date */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Controller
-                name="termMonths"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    label={t("debts.modal.termMonths")}
-                    type="number"
-                    min="1"
-                    max="360"
-                    value={field.value ?? ""}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                    error={errors.termMonths?.message}
-                    endAdornment={
-                      <span className="text-xs font-bold text-clay-text-muted">
-                        {t("debts.modal.termUnit")}
-                      </span>
-                    }
-                  />
-                )}
-              />
-              <Controller
-                name="startDate"
-                control={control}
-                render={({ field }) => (
-                  <LocalizedDateInput
-                    label={t("debts.modal.startDate")}
-                    type="date"
-                    value={field.value}
-                    onChange={(e) => field.onChange(e.target.value)}
-                    error={errors.startDate?.message}
-                  />
-                )}
-              />
-            </div>
+            <Controller
+              name="termMonths"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  label={t("debts.modal.termMonths")}
+                  type="number"
+                  min="1"
+                  max="360"
+                  value={field.value ?? ""}
+                  onChange={(e) => field.onChange(Number(e.target.value))}
+                  error={errors.termMonths?.message}
+                  endAdornment={
+                    <span className="text-xs font-bold text-clay-text-muted">
+                      {t("debts.modal.termUnit")}
+                    </span>
+                  }
+                />
+              )}
+            />
+            <Controller
+              name="startDate"
+              control={control}
+              render={({ field }) => (
+                <LocalizedDateInput
+                  label={t("debts.modal.startDate")}
+                  type="date"
+                  showDayStepper
+                  value={field.value}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  error={errors.startDate?.message}
+                />
+              )}
+            />
 
             {/* Amortization Method Selector */}
             <Controller

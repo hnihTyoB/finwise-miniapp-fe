@@ -14,6 +14,8 @@
     "updating": "Updating...",
     "previous": "Previous",
     "next": "Next",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
     "user": "User",
     "active": "Active",
     "archived": "Archived",
