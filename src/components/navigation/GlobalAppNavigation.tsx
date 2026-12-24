@@ -10,6 +10,7 @@ import {
   DebtIcon,
   DocumentIcon,
   FoodIcon,
+  LeaveIcon,
   LightbulbIcon,
   MenuIcon,
   NotificationIcon,
@@ -18,7 +19,6 @@ import {
   SavingGoalIcon,
   ServerIcon,
   ShieldIcon,
-  SparklesIcon,
   TransactionIcon,
   TransferIcon,
   TrendingUpIcon,
@@ -28,12 +28,12 @@ import {
 } from "@/components/ui/icons";
 import { PermissionGate } from "@/components/shared/PermissionGate";
 import { PERMISSIONS } from "@/common/constants";
-import { SYSTEM_ROLES } from "@/common/constants/system-role.constant";
 import { useI18n } from "@/i18n";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAccountStore } from "@/stores/account-store";
 import { useSidebarStore } from "@/stores/sidebar-store";
 import { useBudgets } from "@/hooks/use-budgets";
+import { useLogout } from "@/hooks/use-logout";
 import { useRecurringTransactions } from "@/hooks/use-recurring-transactions";
 import { useDiscoveredSubscriptions } from "@/hooks/use-subscriptions";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
@@ -46,7 +46,9 @@ interface DrawerItemProps {
   label: string;
   onClick: () => void;
   badge?: React.ReactNode;
-  tone?: "default" | "primary" | "info";
+  tone?: "default" | "primary" | "info" | "danger";
+  disabled?: boolean;
+  hideChevron?: boolean;
 }
 
 const DrawerItem: React.FC<DrawerItemProps> = ({
@@ -55,19 +57,31 @@ const DrawerItem: React.FC<DrawerItemProps> = ({
   onClick,
   badge,
   tone = "default",
+  disabled = false,
+  hideChevron = false,
 }) => {
   const iconTone =
     tone === "primary"
       ? "bg-clay-primary text-white"
       : tone === "info"
         ? "bg-clay-info text-white"
-        : "bg-clay-surface text-clay-primary";
+        : tone === "danger"
+          ? "bg-clay-expense/15 text-clay-expense"
+          : "bg-clay-surface text-clay-primary";
+
+  const itemTone =
+    tone === "danger"
+      ? "border-clay-expense/25 hover:bg-clay-expense/5 focus-visible:ring-clay-expense/50"
+      : "border-clay-highlight/40 focus-visible:ring-clay-primary/50";
+
+  const labelTone = tone === "danger" ? "text-clay-expense" : "text-clay-text";
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-between rounded-clay-sm p-2.5 bg-clay-surface/70 border border-clay-highlight/40 shadow-clay-raised hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow,background-color] duration-200 text-left touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-primary/50 group cursor-pointer"
+      disabled={disabled}
+      className={`flex w-full items-center justify-between rounded-clay-sm p-2.5 bg-clay-surface/70 border shadow-clay-raised hover:-translate-y-0.5 hover:shadow-clay-hover active:translate-y-0 active:shadow-clay-pressed transition-[transform,box-shadow,background-color] duration-200 text-left touch-manipulation focus:outline-none focus-visible:ring-2 group cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${itemTone}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <span
@@ -75,18 +89,22 @@ const DrawerItem: React.FC<DrawerItemProps> = ({
         >
           <IconComponent size={18} aria-hidden="true" />
         </span>
-        <span className="font-baloo font-bold text-xs text-clay-text truncate">
+        <span className={`font-baloo font-bold text-xs truncate ${labelTone}`}>
           {label}
         </span>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        {badge}
-        <ChevronRightIcon
-          size={14}
-          className="text-clay-text-muted transition-transform duration-200 group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </div>
+      {(badge || !hideChevron) && (
+        <div className="flex items-center gap-2 shrink-0">
+          {badge}
+          {!hideChevron && (
+            <ChevronRightIcon
+              size={14}
+              className="text-clay-text-muted transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      )}
     </button>
   );
 };
@@ -97,6 +115,7 @@ export const GlobalAppNavigation: React.FC = () => {
   const { user, isAuthenticated, isGuest } = useAuthStore();
   const savedAccounts = useAccountStore((state) => state.savedAccounts);
   const { isOpen, close, toggle } = useSidebarStore();
+  const { logout, isLoggingOut } = useLogout();
   const { t } = useI18n();
 
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
@@ -106,8 +125,6 @@ export const GlobalAppNavigation: React.FC = () => {
     location.pathname
   );
   const showAppNav = (isAuthenticated || isGuest) && !isAuthRoute;
-
-  const showStyleGuide = user?.role.name !== SYSTEM_ROLES.USER;
   const today = todayInBusinessTime();
 
   // Focus management: when drawer opens, move focus to close button
@@ -268,6 +285,11 @@ export const GlobalAppNavigation: React.FC = () => {
   const handleNavigate = (path: string, state?: Record<string, unknown>) => {
     close();
     navigate(path, state ? { state } : undefined);
+  };
+
+  const handleLogout = async () => {
+    close();
+    await logout();
   };
 
   if (!showAppNav) {
@@ -602,13 +624,14 @@ export const GlobalAppNavigation: React.FC = () => {
                 label={t("home.profile")}
                 onClick={() => handleNavigate("/profile")}
               />
-              {showStyleGuide && (
-                <DrawerItem
-                  icon={SparklesIcon}
-                  label={t("home.styleGuide")}
-                  onClick={() => handleNavigate("/style-guide")}
-                />
-              )}
+              <DrawerItem
+                icon={LeaveIcon}
+                label={t("home.logout")}
+                onClick={handleLogout}
+                tone="danger"
+                disabled={isLoggingOut}
+                hideChevron
+              />
             </div>
           </div>
         </div>

@@ -12,7 +12,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Tabs } from "@/components/ui/Tabs";
 import { Badge } from "@/components/ui/Badge";
 import { useAuthStore } from "@/stores/auth-store";
-import { useAccountStore } from "@/stores/account-store";
+import { useLogout } from "@/hooks/use-logout";
 import { SavedAccountsCard } from "@/components/auth/SavedAccountsCard";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
@@ -57,7 +57,8 @@ const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
-  const { user, setUser, clearAuth } = useAuthStore();
+  const { user, setUser } = useAuthStore();
+  const { logout: handleLogout, isLoggingOut } = useLogout();
   const { formatDate, t } = useI18n();
   const profileSchema = useMemo(() => createProfileSchema(t), [t]);
   const passwordSchema = useMemo(() => createPasswordSchema(t), [t]);
@@ -317,32 +318,6 @@ const ProfilePage: React.FC = () => {
       });
     },
   });
-
-  const handleLogout = async () => {
-    try {
-      const switchedToNext = await useAccountStore.getState().logoutCurrentAccount();
-      if (switchedToNext) {
-        openSnackbar({
-          type: "success",
-          text:
-            t("auth.switcher.logoutAndSwitched") !== "auth.switcher.logoutAndSwitched"
-              ? t("auth.switcher.logoutAndSwitched")
-              : "Đã đăng xuất tài khoản này và chuyển sang tài khoản tiếp theo.",
-        });
-        navigate("/", { replace: true });
-        return;
-      }
-      openSnackbar({
-        type: "success",
-        text: t("profile.logoutSuccess"),
-      });
-    } catch {
-      clearAuth();
-    } finally {
-      queryClient.clear();
-      navigate("/login", { replace: true });
-    }
-  };
 
   const onProfileSubmit = (values: ProfileFormValues) => {
     if (!isProfileChanged) return;
@@ -707,7 +682,13 @@ const ProfilePage: React.FC = () => {
 
         {/* Global Logout Button */}
         <div className="pb-6">
-          <Button variant="secondary" onClick={handleLogout} fullWidth className="text-clay-expense">
+          <Button
+            variant="secondary"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            fullWidth
+            className="text-clay-expense"
+          >
             {t("profile.logout")}
           </Button>
         </div>
