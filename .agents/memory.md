@@ -153,6 +153,40 @@ File này lưu trữ các quyết định thiết kế dài hạn và trạng th
     - Thẻ radio chọn phương thức tái tục / đáo hạn (`ROLLOVER_ALL`, `ROLLOVER_PRINCIPAL`, `SETTLE_TO_WALLET`) hiệu ứng đất sét nổi/chìm.
     - Tùy chọn nguồn trích tiền mở sổ (Trích từ ví thanh toán khả dụng hoặc khai báo sổ có sẵn).
 
+- **Kiến trúc Điều hướng Toàn cục (Global App Navigation) & Trang Tổng quan (Overview)**:
+  - **Nút Hamburger Menu (☰) Toàn cục**:
+    - Được mount toàn cục qua `GlobalAppNavigation` trong `Layout.tsx` (bên trong `<ZMPRouter>`).
+    - Nút Hamburger Menu (☰) hiển thị cố định ở Header bar (`.finwise-header-nav`) trên mọi trang trong ứng dụng thay cho nút back mặc định khi ở trạng thái đăng nhập/khách (`body.app-authenticated`).
+    - CSS `body.app-authenticated .zaui-header .zaui-header-back-btn, body.app-authenticated .zaui-header .zaui-header-back { visibility: hidden !important; pointer-events: none !important; }` ẩn icon nút back nhưng giữ nguyên layout spacing để tiêu đề không bị xô lệch; các màn hình xác thực công khai (`/login`, `/register`, `/forgot-password`, `/reset-password`) được miễn trừ để bảo tồn nút quay lại bản địa.
+    - **Huy hiệu thông báo tổng hợp (Aggregated Notification Badge)**: Nút Hamburger Menu (☰) tự động cộng dồn toàn bộ số lượng cảnh báo/thông báo chưa đọc từ tất cả các tab trong sidebar (gồm: Giao dịch định kỳ cần xử lý, Ngân sách vượt ngưỡng/cảnh báo, Sổ tiết kiệm sắp đáo hạn, Thông báo hệ thống chưa đọc) và hiển thị huy hiệu số trực quan ở góc trên bên phải nút (`absolute -top-1.5 -right-1.5`). Khi có cảnh báo khẩn cấp (ngân sách vượt hạn mức, lịch thu chi quá hạn/đến hạn hôm nay, sổ tiết kiệm sắp đáo hạn), huy hiệu đổi sang màu đỏ `bg-clay-expense` kèm hiệu ứng nhấp nháy `animate-pulse`.
+  - **Sidebar Drawer Toàn cục (`GlobalAppNavigation.tsx`)**:
+    - Trượt mượt mà theo chuẩn Claymorphism (`aside` với `role="dialog"`, `aria-modal="true"`, `overscroll-behavior: contain`), đóng/mở qua Zustand store (`useSidebarStore`).
+    - Hỗ trợ đóng Sidebar bằng phím `Escape`, chạm ra backdrop blur (`bg-clay-overlay/40 backdrop-blur-sm`), nút `CloseIcon` và tự động khóa cuộn body (`overflow: hidden`).
+    - Tự động đóng drawer khi chuyển route.
+    - Cấu trúc thứ bậc Sidebar Drawer:
+      1. Thông tin người dùng & Avatar (kèm Trình chuyển đổi tài khoản trên thiết bị nếu có nhiều tài khoản).
+      2. Trung tâm quản trị (Admin Control Center - khi có quyền `USER_READ`).
+      3. **Tổng quan** (Đổi tên từ "Báo cáo", đặt ngay bên dưới Trung tâm quản trị và ngay trên "Trợ lý FinWise AI", tone màu chính `tone="primary"`, icon `ReportIcon`, điều hướng về `/`).
+      4. Trợ lý FinWise AI & Truy vấn thông minh DSL.
+      5. Tính năng Nâng cao (Dự báo dòng tiền, Mô phỏng kịch bản, Chi tiêu bất thường).
+      6. Mô-đun Tài chính Cốt lõi (Ví, Giao dịch, Giao dịch định kỳ, Chuyển tiền, Ngân sách, Sổ tiết kiệm, Mục tiêu tiết kiệm, Quản lý nợ, Danh mục, Sao kê, Thông báo).
+      7. Hệ thống & Tiện ích (Quản lý dữ liệu, Hồ sơ, Style Guide).
+    - Giữ trọn vẹn các huy hiệu số lượng cảnh báo thời gian thực: unread notifications, budget alerts, recurring transaction reminders, và savings due soon.
+  - **Trang Tổng quan Chính (`src/pages/index.tsx`)**:
+    - Được chuyển đổi hoàn toàn từ tab Báo cáo thành Trang Tổng quan toàn diện của ứng dụng.
+    - Bao gồm: Thẻ Hero tổng quan, Bộ chuyển đổi phạm vi (Tất cả, Cá nhân, Quỹ gia đình), Bộ lọc kỳ/thời gian/ví linh hoạt (`ReportFilters`), Bộ chuyển đổi tiền tệ (`Button shape="pill"`), Thẻ chỉ số tổng quan (`OverviewMetrics`), Biểu đồ dòng tiền (`CashFlowChart`), Cơ cấu chi tiêu (`CategoryDistribution`), Hiệu suất ngân sách (`BudgetAnalytics`), Tiến độ mục tiêu tiết kiệm (`SavingGoalsAnalytics`), và Khối tóm tắt AI Insights (`AIInsightsPreview`).
+    - Tuân thủ quy chuẩn bố cục không lặp padding (`Page className="page"` -> `Header` -> `IconGradients` -> `GuestModeBanner` -> `main className="mx-auto mt-2 flex w-full max-w-5xl flex-col gap-5 pb-12"`).
+
+  - **Nút Ghi Chép Nhanh Nổi Radial (Radial Floating Action Button - Speed Dial)**:
+    - Component [`RadialFloatingButton.tsx`](file:///d:/NodeJS/finwise-miniapp/finwise-miniapp-fe/src/components/shared/RadialFloatingButton.tsx) được tích hợp cố định ở góc dưới bên phải trang Tổng quan (`fixed bottom-[calc(env(safe-area-inset-bottom,0px)+24px)] right-4 sm:right-6 z-40`).
+    - Nút kích hoạt chính chuẩn Claymorphism (`w-14 h-14 rounded-full bg-clay-primary text-white border-2 border-clay-highlight/60 shadow-clay-modal active:shadow-clay-pressed hover:scale-105 active:scale-95`), xoay `PlusIcon` 45 độ mượt mà khi mở.
+    - Khi nhấn, bung danh sách icon con ra hàng dọc hướng lên với hiệu ứng chuyển động mượt mà (staggered delay) kèm nền mờ backdrop:
+      1. **Thu nhập** (`TrendingUpIcon`, nền xanh ngọc `bg-clay-income text-clay-on-status`, điều hướng sang tạo giao dịch `INCOME`).
+      2. **Quét bill** (`CameraIcon`, nền xanh dương `bg-clay-info text-white`, mở tính năng quét hóa đơn OCR `scan`).
+      3. **Chi tiêu** (`TrendingDownIcon`, nền đỏ san hô `bg-clay-expense text-clay-on-status`, điều hướng sang tạo giao dịch `EXPENSE`).
+    - Mỗi icon con có badge tiêu đề rõ ràng ngay bên dưới (`mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-nunito font-extrabold text-clay-text bg-clay-surface/95 border border-clay-highlight/60 shadow-clay-raised`), hỗ trợ đóng bằng backdrop click, nút chính hoặc phím `Escape`.
+    - Tự động ẩn nếu người dùng thiếu quyền `TRANSACTION_CREATE`.
+
 ## Khi cập nhật file này
 
 - Ghi lại các quyết định lâu dài mới về UI/UX hoặc cấu trúc frontend.

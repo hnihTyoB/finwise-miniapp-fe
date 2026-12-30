@@ -269,9 +269,9 @@ export const RecurringTransactionFormModal: React.FC<Props> = ({
           <Select label={t("recurringTransactions.form.frequency")} options={["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].map((value) => ({ value, label: t(`recurringTransactions.frequency.${value}`) }))} disabled={isSubmitting} {...register("frequency")} />
           <Input type="number" min={1} max={365} label={t("recurringTransactions.form.repeatInterval")} error={errors.repeatInterval?.message} disabled={isSubmitting} {...register("repeatInterval", { valueAsNumber: true })} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <LocalizedDateInput type="date" value={anchorDate} label={t("recurringTransactions.form.anchorDate")} error={errors.anchorDate?.message} disabled={isSubmitting} {...register("anchorDate")} />
-          <LocalizedDateInput type="date" value={endDate} label={t("recurringTransactions.form.endDate")} error={errors.endDate?.message} disabled={isSubmitting} {...register("endDate")} />
+        <div className="flex flex-col gap-3">
+          <LocalizedDateInput type="date" showDayStepper value={anchorDate} label={t("recurringTransactions.form.anchorDate")} error={errors.anchorDate?.message} disabled={isSubmitting} {...register("anchorDate")} />
+          <LocalizedDateInput type="date" showDayStepper value={endDate} label={t("recurringTransactions.form.endDate")} error={errors.endDate?.message} disabled={isSubmitting} {...register("endDate")} />
         </div>
 
         <div className="flex flex-col gap-2 rounded-clay-md bg-clay-surface p-3.5 shadow-clay-card border border-clay-border/40">

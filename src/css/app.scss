@@ -136,7 +136,7 @@ body {
   padding: calc(
       var(--zaui-safe-area-inset-top, env(safe-area-inset-top, 0px)) + 60px
     )
-    14px 96px;
+    14px calc(96px + env(safe-area-inset-bottom, 0px));
   @media (min-width: 400px) {
     padding-left: 16px;
     padding-right: 16px;
@@ -203,7 +203,7 @@ body {
     rgb(var(--color-clay-bg)) var(--clay-slider-progress) 100%
   );
   box-shadow: var(--shadow-clay-pressed);
-  transition: all 200ms ease-in-out;
+  transition: background 200ms ease-in-out, box-shadow 200ms ease-in-out, border-color 200ms ease-in-out;
 }
 
 .clay-slider:focus {
@@ -229,7 +229,7 @@ body {
   border-radius: 9999px;
   background: rgb(var(--color-clay-primary));
   box-shadow: var(--shadow-clay-raised);
-  transition: all 200ms ease-in-out;
+  transition: transform 200ms ease-in-out, box-shadow 200ms ease-in-out, background-color 200ms ease-in-out;
 }
 
 .clay-slider::-moz-range-thumb {
@@ -239,7 +239,7 @@ body {
   border-radius: 9999px;
   background: rgb(var(--color-clay-primary));
   box-shadow: var(--shadow-clay-raised);
-  transition: all 200ms ease-in-out;
+  transition: transform 200ms ease-in-out, box-shadow 200ms ease-in-out, background-color 200ms ease-in-out;
 }
 
 .clay-slider:active::-webkit-slider-thumb {
@@ -302,6 +302,23 @@ body {
   );
 }
 
+/* Global Hamburger Navigation button placed over the back button slot in Header */
+.finwise-header-nav {
+  top: calc(
+    var(--zaui-safe-area-inset-top, env(safe-area-inset-top, 0px)) + 6px
+  );
+  left: calc(
+    var(--zaui-safe-area-inset-left, env(safe-area-inset-left, 0px)) + 8px
+  );
+}
+
+/* In authenticated app view, hide native back button icon while keeping header layout space */
+body.app-authenticated .zaui-header .zaui-header-back-btn,
+body.app-authenticated .zaui-header .zaui-header-back {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* Reserve space for native right-buttons (96px), three controls, and gaps. */
 .zaui-header {
   padding-right: calc(
@@ -333,4 +350,15 @@ input.finwise-localized-date::-webkit-datetime-edit {
 
 input.finwise-localized-date::-webkit-calendar-picker-indicator {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

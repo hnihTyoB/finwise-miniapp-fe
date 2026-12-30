@@ -17,6 +17,7 @@ import { useI18n } from "@/i18n";
 import { JoinWalletModal } from "@/components/shared-wallets/JoinWalletModal";
 import { InviteMemberModal } from "@/components/shared-wallets/InviteMemberModal";
 import { UsersIcon } from "@/components/ui/icons";
+import { analytics } from "@/lib/analytics";
 
 const PAGE_SIZE = 6;
 
@@ -112,6 +113,10 @@ const WalletsPage: React.FC = () => {
   const handleCreate = (input: WalletInput) => {
     createMutation.mutate(input, {
       onSuccess: () => {
+        analytics.track("wallet_created", {
+          currency: input.currency,
+          type: input.type,
+        });
         setIsCreateOpen(false);
         openSnackbar({ type: "success", text: t("wallet.createSuccess") });
       },

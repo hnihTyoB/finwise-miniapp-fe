@@ -27,8 +27,6 @@ const PAGE_TITLES: ReadonlyArray<{
   { matches: (pathname) => pathname === "/reports", key: "document.reports" },
   { matches: (pathname) => pathname === "/statements" || pathname.startsWith("/statements/"), key: "document.statements" },
   { matches: (pathname) => pathname === "/forecast", key: "document.forecast" },
-  { matches: (pathname) => pathname === "/simulations", key: "document.simulations" },
-  { matches: (pathname) => pathname === "/anomalies", key: "document.anomalies" },
   { matches: (pathname) => pathname === "/subscriptions", key: "document.subscriptions" },
   { matches: (pathname) => pathname === "/recurring-transactions", key: "document.recurringTransactions" },
   { matches: (pathname) => pathname === "/query", key: "document.query" },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -8,38 +8,110 @@
     />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
+    <title>FinWise - Sổ tay Chi tiêu & Báo cáo Tài chính</title>
+    <meta
+      name="description"
+      content="FinWise - Ứng dụng Quản lý Chi tiêu, Lập Kế hoạch Tài chính & Trợ lý Thông minh trên nền tảng Zalo Mini App. Quản lý ví đa tiền tệ, quét hóa đơn AI OCR và dự báo dòng tiền."
+    />
+    <meta name="author" content="FinWise Team" />
+    <link rel="canonical" href="https://finwise.vn/" />
+
+    <!-- Open Graph / Zalo / Facebook Share Card (Requires Absolute Image URLs) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="FinWise" />
+    <meta property="og:url" content="https://finwise.vn/" />
+    <meta property="og:title" content="FinWise - Sổ tay Chi tiêu & Báo cáo Tài chính Thông minh" />
+    <meta
+      property="og:description"
+      content="Quản lý chi tiêu, lập ngân sách, quét hóa đơn AI OCR và dự báo dòng tiền trên nền tảng Zalo Mini App."
+    />
+    <meta property="og:image" content="https://finwise.vn/logo.png" />
+    <meta property="og:image:secure_url" content="https://finwise.vn/logo.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="FinWise - Ứng dụng Quản lý Tài chính Cá nhân" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="FinWise - Sổ tay Chi tiêu & Báo cáo Tài chính Thông minh" />
+    <meta
+      name="twitter:description"
+      content="Quản lý chi tiêu, lập ngân sách, quét hóa đơn AI OCR và dự báo dòng tiền trên nền tảng Zalo Mini App."
+    />
+    <meta name="twitter:image" content="https://finwise.vn/logo.png" />
+
+    <!-- Mobile App Settings & PWA -->
     <meta name="theme-color" content="#F3F0FA" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
-    <title>FinWise - Sổ tay Chi tiêu & Báo cáo Tài chính</title>
-    <link rel="icon" type="image/png" href="/src/static/logo.png" />
-    <link rel="shortcut icon" type="image/png" href="/src/static/logo.png" />
-    <link rel="apple-touch-icon" href="/src/static/logo.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-      (() => {
-        try {
-          const savedTheme = localStorage.getItem("finwise.theme");
-          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const theme = savedTheme === "light" || savedTheme === "dark"
-            ? savedTheme
-            : prefersDark ? "dark" : "light";
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.setAttribute("zaui-theme", theme);
-          document.documentElement.style.colorScheme = theme;
-          const themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#181726" : "#F3F0FA");
-        } catch {
-          document.documentElement.dataset.theme = "light";
-          document.documentElement.setAttribute("zaui-theme", "light");
+
+    <!-- Schema.org JSON-LD Structured Data (Google Rich Results & Knowledge Graph) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://finwise.vn/#webapp",
+          "name": "FinWise",
+          "url": "https://finwise.vn/",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Zalo Mini App, iOS, Android, Web",
+          "browserRequirements": "Requires JavaScript. Requires HTML5.",
+          "description": "Ứng dụng Quản lý Chi tiêu, Lập Kế hoạch Tài chính & Trợ lý Thông minh trên nền tảng Zalo Mini App.",
+          "image": "https://finwise.vn/logo.png",
+          "screenshot": "https://finwise.vn/logo.png",
+          "publisher": {
+            "@id": "https://finwise.vn/#organization"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "VND"
+          },
+          "featureList": [
+            "Quản lý ví đa tiền tệ",
+            "Ghi chép thu chi tự động",
+            "Quét hóa đơn thông minh AI OCR",
+            "Dự báo dòng tiền cá nhân",
+            "Phát hiện chi tiêu bất thường MAD Z-score",
+            "Cảnh báo hạn mức ngân sách",
+            "Truy vấn ngôn ngữ tự nhiên DSL"
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://finwise.vn/#organization",
+          "name": "FinWise",
+          "url": "https://finwise.vn/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://finwise.vn/logo.png",
+            "width": 512,
+            "height": 512,
+            "caption": "FinWise Logo"
+          }
         }
-      })();
+      ]
+    }
     </script>
+
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="app"></div>

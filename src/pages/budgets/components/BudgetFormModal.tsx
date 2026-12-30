@@ -287,10 +287,10 @@ export const BudgetFormModal: React.FC<BudgetFormModalProps> = ({
           </div>
         )}
 
-        <div className={`grid grid-cols-1 gap-3 ${selectedPeriod === "CUSTOM" ? "sm:grid-cols-2" : ""}`}>
-          <LocalizedDateInput type="date" value={selectedStartDate} label={t("budget.form.startDate")} error={errors.startDate?.message} {...register("startDate")} />
+        <div className="flex flex-col gap-3">
+          <LocalizedDateInput type="date" showDayStepper value={selectedStartDate} label={t("budget.form.startDate")} error={errors.startDate?.message} {...register("startDate")} />
           {selectedPeriod === "CUSTOM" && (
-            <LocalizedDateInput type="date" value={selectedEndDate} label={t("budget.form.endDate")} error={errors.endDate?.message} {...register("endDate")} />
+            <LocalizedDateInput type="date" showDayStepper value={selectedEndDate} label={t("budget.form.endDate")} error={errors.endDate?.message} {...register("endDate")} />
           )}
         </div>
         {selectedPeriod !== "CUSTOM" && <p className="-mt-2 px-1 clay-caption">{t("budget.form.autoEndDateHint")}</p>}
