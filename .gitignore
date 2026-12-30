@@ -41,3 +41,4 @@ www/
 
 .vercel
 .env*
+.gitlab-ci.yml
