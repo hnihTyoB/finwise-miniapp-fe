@@ -1,3 +1,6 @@
+// Configure Zod before any schema modules are evaluated
+import "@/lib/zod-config";
+
 // ZaUI stylesheet
 import "zmp-ui/zaui.css";
 // Tailwind stylesheet
