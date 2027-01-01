@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Page, Header, useNavigate, useSnackbar } from "zmp-ui";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +19,7 @@ import { Logo } from "@/components/logo";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAccountStore } from "@/stores/account-store";
 import { authService } from "@/services/auth.service";
+import { prewarmBackend } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/error-message";
 import { safeStorage } from "@/lib/storage";
 import { TranslationFunction, useI18n } from "@/i18n";
@@ -65,7 +66,23 @@ const LoginPage: React.FC = () => {
   const [showOtherAccountForm, setShowOtherAccountForm] = useState(isAddAccountMode);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isServerWaking, setIsServerWaking] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  useEffect(() => {
+    prewarmBackend();
+  }, []);
+
+  useEffect(() => {
+    if (!isSubmitting) {
+      setIsServerWaking(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      setIsServerWaking(true);
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [isSubmitting]);
   const [rememberedEmail] = useState(getRememberedEmail);
   const loginSchema = useMemo(() => createLoginSchema(t), [t]);
 
@@ -503,6 +520,15 @@ const LoginPage: React.FC = () => {
                     t("auth.login.submit")
                   )}
                 </Button>
+
+                {isSubmitting && isServerWaking && (
+                  <p
+                    role="status"
+                    className="rounded-clay-sm bg-clay-primary/10 px-3 py-2 text-center font-nunito text-xs font-semibold text-clay-primary animate-pulse"
+                  >
+                    {t("auth.login.serverWaking")}
+                  </p>
+                )}
               </form>
             </Card>
           )}

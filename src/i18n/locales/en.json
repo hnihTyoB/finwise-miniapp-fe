@@ -202,6 +202,7 @@
       "contextExpand": "Details",
       "guestExplore": "Try Demo",
       "guestExploreSubtext": "Decline login and access the app to experience features with sample data",
+      "serverWaking": "Server is waking up, please wait a moment...",
       "orEmail": "Or sign in with Email",
       "chooseAccount": "Choose Account",
       "chooseAccountTitle": "Choose an account to continue",

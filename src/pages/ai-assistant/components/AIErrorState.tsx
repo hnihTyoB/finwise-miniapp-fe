@@ -17,7 +17,7 @@ export const AIErrorState: React.FC<AIErrorStateProps> = ({ error, onRetry, show
   const isRateLimit = (error as AIAssistantError)?.status === 429;
   const is503NotConfigured = (error as AIAssistantError)?.code === "AI_PROVIDER_NOT_CONFIGURED";
 
-  let title = t("common.error");
+  const title = t("common.error");
   let message = error?.message || t("ai.errors.unavailable");
 
   if (isRateLimit) {

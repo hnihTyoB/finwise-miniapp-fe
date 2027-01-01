@@ -34,7 +34,7 @@ async function getDeviceKey(): Promise<CryptoKey | null> {
   }
 
   try {
-    let rawKeyHex = safeStorage.getItem(DEVICE_KEY_STORAGE);
+    const rawKeyHex = safeStorage.getItem(DEVICE_KEY_STORAGE);
     let rawKeyBytes: Uint8Array;
 
     if (!rawKeyHex) {

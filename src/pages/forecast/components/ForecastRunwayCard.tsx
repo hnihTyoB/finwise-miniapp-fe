@@ -109,6 +109,140 @@ export const ForecastRunwayCard: React.FC<ForecastRunwayCardProps> = ({ data }) 
         </div>
       </div>
 
+      {/* Runway Trajectory & 95% Confidence Band Chart */}
+      {data.series && data.series.length >= 2 && (() => {
+        const width = 360;
+        const height = 140;
+        const pad = { left: 46, right: 14, top: 14, bottom: 24 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const parsed = data.series.map((pt) => ({
+          date: pt.date,
+          dayIndex: pt.dayIndex,
+          bal: safeNumber(pt.projectedBalance),
+          low: safeNumber(pt.lowerBound95),
+          high: safeNumber(pt.upperBound95),
+        }));
+
+        const allVals = parsed.reduce<number[]>((acc, p) => [...acc, p.low, p.bal, p.high], []);
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const span = Math.max(1, rawMax - rawMin);
+        const minV = rawMin - span * 0.08;
+        const maxV = rawMax + span * 0.08;
+
+        const xAt = (idx: number) =>
+          pad.left + (parsed.length <= 1 ? plotW / 2 : (idx / (parsed.length - 1)) * plotW);
+        const yAt = (val: number) =>
+          pad.top + plotH - ((val - minV) / Math.max(1, maxV - minV)) * plotH;
+
+        const linePath = parsed
+          .map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(2)},${yAt(p.bal).toFixed(2)}`)
+          .join(" ");
+
+        const bandPoints = [
+          ...parsed.map((p, i) => `${xAt(i).toFixed(2)},${yAt(p.high).toFixed(2)}`),
+          ...parsed
+            .slice()
+            .reverse()
+            .map((p, ri) => `${xAt(parsed.length - 1 - ri).toFixed(2)},${yAt(p.low).toFixed(2)}`),
+        ].join(" ");
+
+        const midIdx = Math.floor((parsed.length - 1) / 2);
+        const labelIndices = [0, midIdx, parsed.length - 1];
+        const compactAxis = (val: number) =>
+          formatNumber(val, { notation: "compact", maximumFractionDigits: 1 });
+
+        return (
+          <div className="rounded-clay-sm bg-clay-bg p-3 shadow-clay-pressed border border-clay-border/30">
+            <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold text-clay-text-muted">
+              <span>{t("forecast.projectedBalance", { days: data.horizonDays })}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-clay-primary/25 border border-clay-primary/40" />
+                95% CI
+              </span>
+            </div>
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="w-full h-auto"
+              role="img"
+              aria-label={t("forecast.projectedBalance", { days: data.horizonDays })}
+            >
+              {[0, 0.5, 1].map((ratio) => {
+                const y = pad.top + plotH * ratio;
+                const val = maxV - (maxV - minV) * ratio;
+                return (
+                  <g key={ratio}>
+                    <line
+                      x1={pad.left}
+                      y1={y}
+                      x2={width - pad.right}
+                      y2={y}
+                      stroke="rgb(var(--color-clay-text-muted) / 0.2)"
+                      strokeDasharray="3 3"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={pad.left - 6}
+                      y={y + 3}
+                      textAnchor="end"
+                      fontSize="9"
+                      fill="rgb(var(--color-clay-text-muted))"
+                    >
+                      {compactAxis(val)}
+                    </text>
+                  </g>
+                );
+              })}
+              <polygon
+                points={bandPoints}
+                fill="rgb(var(--color-clay-primary) / 0.14)"
+              />
+              <path
+                d={linePath}
+                fill="none"
+                stroke="rgb(var(--color-clay-primary))"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle
+                cx={xAt(0)}
+                cy={yAt(parsed[0].bal)}
+                r="3.5"
+                fill="rgb(var(--color-clay-surface))"
+                stroke="rgb(var(--color-clay-primary))"
+                strokeWidth="2"
+              />
+              <circle
+                cx={xAt(parsed.length - 1)}
+                cy={yAt(parsed[parsed.length - 1].bal)}
+                r="4"
+                fill="rgb(var(--color-clay-primary))"
+                stroke="rgb(var(--color-clay-surface))"
+                strokeWidth="2"
+              />
+              {labelIndices.map((idx, li) => (
+                <text
+                  key={`${parsed[idx].date}-${li}`}
+                  x={xAt(idx)}
+                  y={height - 6}
+                  textAnchor={li === 0 ? "start" : li === 2 ? "end" : "middle"}
+                  fontSize="9"
+                  fill="rgb(var(--color-clay-text-muted))"
+                >
+                  {formatBusinessDate(parsed[idx].date, intlLocale, {
+                    day: "2-digit",
+                    month: "2-digit",
+                  })}
+                </text>
+              ))}
+            </svg>
+          </div>
+        );
+      })()}
+
       {/* Projected Depletion Date */}
       {metrics.depletionDate && (
         <div className="rounded-clay-sm border border-clay-expense/30 bg-clay-expense/10 p-3.5 flex items-center justify-between gap-3 shadow-clay-pressed">
