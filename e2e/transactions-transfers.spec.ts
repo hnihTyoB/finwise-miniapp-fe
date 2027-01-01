@@ -31,7 +31,7 @@ test.describe('Transactions & Transfers balance updates', () => {
 
     // 2. Transfer 1,000,000 VND from Techcombank (20M -> 19M) to Ví Tiền Mặt (4.5M -> 5.5M)
     await page.goto('/transfers');
-    await page.getByRole('main').getByRole('button', { name: 'Chuyển tiền' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Chuyển tiền', exact: true }).click();
 
     const transferDialog = page.getByRole('dialog', { name: 'Tạo lệnh chuyển tiền' });
     await expect(transferDialog).toBeVisible();
@@ -54,7 +54,7 @@ test.describe('Transactions & Transfers balance updates', () => {
     await confirmBtn.click();
 
     await expect(confirmBtn).toBeHidden();
-    await expect(page.getByText('Rút tiền E2E')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Rút tiền E2E')).toBeVisible();
 
     // Verify updated wallet balances
     await page.goto('/wallets');
