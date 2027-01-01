@@ -29,7 +29,7 @@ export function useNotificationSSE(options?: UseNotificationSseOptions) {
     }
 
     const token = accessToken || safeStorage.getItem("accessToken");
-    const streamUrl = new URL(`${API_BASE_URL}/notifications/stream`);
+    const streamUrl = new URL(`${API_BASE_URL}/notifications/stream`, window.location.origin);
     if (token) {
       streamUrl.searchParams.set("token", token);
     }

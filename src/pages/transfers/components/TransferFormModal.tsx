@@ -234,12 +234,18 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
           </div>
         )}
 
-        <Select
-          label={t("transfer.sourceWallet")}
-          options={sourceOptions}
-          error={errors.sourceWalletId?.message}
-          disabled={walletsQuery.isLoading || insufficientWallets}
-          {...register("sourceWalletId")}
+        <Controller
+          name="sourceWalletId"
+          control={control}
+          render={({ field }) => (
+            <Select
+              {...field}
+              label={t("transfer.sourceWallet")}
+              options={sourceOptions}
+              error={errors.sourceWalletId?.message}
+              disabled={walletsQuery.isLoading || insufficientWallets}
+            />
+          )}
         />
 
         <div className="flex justify-center -my-1">
@@ -254,12 +260,18 @@ export const TransferFormModal: React.FC<TransferFormModalProps> = ({
           </button>
         </div>
 
-        <Select
-          label={t("transfer.destinationWallet")}
-          options={destinationOptions}
-          error={errors.destinationWalletId?.message}
-          disabled={walletsQuery.isLoading || insufficientWallets}
-          {...register("destinationWalletId")}
+        <Controller
+          name="destinationWalletId"
+          control={control}
+          render={({ field }) => (
+            <Select
+              {...field}
+              label={t("transfer.destinationWallet")}
+              options={destinationOptions}
+              error={errors.destinationWalletId?.message}
+              disabled={walletsQuery.isLoading || insufficientWallets}
+            />
+          )}
         />
 
         <div className="flex items-end gap-2">

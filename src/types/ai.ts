@@ -118,6 +118,10 @@ export interface ReceiptLineItem {
 }
 
 export interface ExtractReceiptData {
+  documentType?: "RECEIPT" | "BANK_TRANSFER";
+  transactionType?: "EXPENSE" | "INCOME";
+  bankName?: string | null;
+  referenceCode?: string | null;
   merchant: string | null;
   transactionDate: string | null;
   totalAmount: string | null;

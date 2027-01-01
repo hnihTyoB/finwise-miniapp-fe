@@ -995,6 +995,7 @@ const TransactionsPage: React.FC = () => {
         title={t("ai.ocr.title")}
       >
         <ReceiptScannerView
+          onClose={() => setIsReceiptScannerOpen(false)}
           onTransactionPrefill={(prefill, receiptFile) => {
             analytics.trackReceiptScan("completed", { has_file: Boolean(receiptFile) });
             setIsReceiptScannerOpen(false);

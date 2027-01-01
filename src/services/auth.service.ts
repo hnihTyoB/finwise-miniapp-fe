@@ -25,7 +25,7 @@ export const authService = {
   },
 
   async login(data: LoginRequest): Promise<ApiResponse<{ user: User; accessToken?: string; refreshToken?: string }>> {
-    const response = await apiClient.post("/auth/login", data);
+    const response = await apiClient.post("/auth/login", data, { timeout: 45000 });
     return response.data;
   },
 

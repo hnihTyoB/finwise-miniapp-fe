@@ -42,3 +42,8 @@ www/
 .vercel
 .env*
 .gitlab-ci.yml
+
+# Playwright artifacts
+playwright-report/
+test-results/
+blob-report/

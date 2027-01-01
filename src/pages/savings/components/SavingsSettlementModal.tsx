@@ -57,38 +57,6 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
 
   const settleMutation = useSettleSaving(deposit?.id || '');
 
-  if (!deposit) return null;
-
-  const handleConfirm = async () => {
-    if (!effectiveWalletId) {
-      openSnackbar({ text: t('savings.selectWalletRequired'), type: 'error' });
-      return;
-    }
-
-    if (effectiveWalletId === deposit.walletId) {
-      openSnackbar({
-        text: t('savings.settleTargetSameAsSavings') || 'Ví nhận tiền không được trùng với sổ tiết kiệm',
-        type: 'error',
-      });
-      return;
-    }
-
-    try {
-      await settleMutation.mutateAsync({
-        targetWalletId: effectiveWalletId,
-        isEarlyWithdrawal: isEarly,
-        notes: settlementNote || (isEarly ? 'Tất toán trước hạn' : 'Tất toán đúng hạn'),
-      });
-
-      openSnackbar({ text: t('savings.settleSuccess'), type: 'success' });
-      onSuccess?.();
-      onClose();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('common.error');
-      openSnackbar({ text: msg, type: 'error' });
-    }
-  };
-
   const rawEarlyCalc = earlyPreviewQuery.data as any;
   const apiEarlyCalc: EarlyWithdrawalCalculation | undefined = useMemo(() => {
     if (!rawEarlyCalc) return undefined;
@@ -123,6 +91,38 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
       totalReceived: String(principal + actualInterestReceived),
     };
   }, [deposit, todayStr]);
+
+  if (!deposit) return null;
+
+  const handleConfirm = async () => {
+    if (!effectiveWalletId) {
+      openSnackbar({ text: t('savings.selectWalletRequired'), type: 'error' });
+      return;
+    }
+
+    if (effectiveWalletId === deposit.walletId) {
+      openSnackbar({
+        text: t('savings.settleTargetSameAsSavings') || 'Ví nhận tiền không được trùng với sổ tiết kiệm',
+        type: 'error',
+      });
+      return;
+    }
+
+    try {
+      await settleMutation.mutateAsync({
+        targetWalletId: effectiveWalletId,
+        isEarlyWithdrawal: isEarly,
+        notes: settlementNote || (isEarly ? 'Tất toán trước hạn' : 'Tất toán đúng hạn'),
+      });
+
+      openSnackbar({ text: t('savings.settleSuccess'), type: 'success' });
+      onSuccess?.();
+      onClose();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : t('common.error');
+      openSnackbar({ text: msg, type: 'error' });
+    }
+  };
 
   const earlyCalc = apiEarlyCalc || fallbackEarlyCalc;
 

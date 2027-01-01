@@ -10,7 +10,7 @@ const apiBaseUrl = API_BASE_URL;
 // Create an Axios instance
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
-  timeout: 10000,
+  timeout: 25000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -20,7 +20,7 @@ export const apiClient = axios.create({
 // A separate instance for refreshing tokens to avoid interceptor loops
 const refreshClient = axios.create({
   baseURL: apiBaseUrl,
-  timeout: 10000,
+  timeout: 15000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -28,6 +28,27 @@ const refreshClient = axios.create({
 });
 
 import { handleGuestRequest } from "@/lib/guest-mock";
+
+const PREWARM_COOLDOWN_MS = 180_000;
+let lastPrewarmAt = 0;
+
+/**
+ * Quietly wakes up the backend (e.g. Render free/restarting instance) before the user submits login.
+ */
+export function prewarmBackend(): void {
+  if (typeof window === "undefined") return;
+  if (useAuthStore.getState().isGuest) return;
+  if (API_BASE_URL.startsWith("/")) return;
+
+  const now = Date.now();
+  if (now - lastPrewarmAt < PREWARM_COOLDOWN_MS) return;
+  lastPrewarmAt = now;
+
+  fetch(`${API_BASE_URL}/health`, {
+    method: "GET",
+    cache: "no-store",
+  }).catch(() => undefined);
+}
 
 // Request interceptor to attach bearer token
 apiClient.interceptors.request.use(
