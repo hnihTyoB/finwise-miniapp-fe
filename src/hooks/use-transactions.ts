@@ -32,10 +32,11 @@ export function useTransaction(id: string) {
   });
 }
 
-export function useCreateTransaction() {
+export function useCreateTransaction(options?: { getIdempotencyKey?: () => string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateTransactionInput) => transactionService.createTransaction(input),
+    mutationFn: (input: CreateTransactionInput) =>
+      transactionService.createTransaction(input, options?.getIdempotencyKey?.()),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: transactionKeys.all }),

@@ -104,10 +104,14 @@ function useContributionMutation(id: string) {
   };
 }
 
-export function useCreateSavingContribution(id: string) {
+export function useCreateSavingContribution(
+  id: string,
+  options?: { getIdempotencyKey?: () => string },
+) {
   const sync = useContributionMutation(id);
   return useMutation({
-    mutationFn: (input: SavingContributionInput) => savingGoalService.createContribution(id, input),
+    mutationFn: (input: SavingContributionInput) =>
+      savingGoalService.createContribution(id, input, options?.getIdempotencyKey?.()),
     onSuccess: sync,
   });
 }

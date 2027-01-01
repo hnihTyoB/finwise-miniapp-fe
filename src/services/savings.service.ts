@@ -46,8 +46,14 @@ export const savingsService = {
   /**
    * Mở sổ tiết kiệm mới
    */
-  async createSaving(input: CreateTermDepositInput): Promise<TermDeposit> {
-    const response = await apiClient.post<any>('/savings', input);
+  async createSaving(input: CreateTermDepositInput, idempotencyKey?: string): Promise<TermDeposit> {
+    const response = await apiClient.post<any>(
+      '/savings',
+      input,
+      idempotencyKey
+        ? { headers: { 'Idempotency-Key': idempotencyKey } }
+        : undefined,
+    );
     const resData = response.data;
     if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
       return resData.data as TermDeposit;
@@ -70,8 +76,14 @@ export const savingsService = {
   /**
    * Tất toán hoặc rút trước hạn
    */
-  async settleSaving(id: string, input: SettleTermDepositInput): Promise<TermDeposit> {
-    const response = await apiClient.post<any>(`/savings/${id}/settle`, input);
+  async settleSaving(id: string, input: SettleTermDepositInput, idempotencyKey?: string): Promise<TermDeposit> {
+    const response = await apiClient.post<any>(
+      `/savings/${id}/settle`,
+      input,
+      idempotencyKey
+        ? { headers: { 'Idempotency-Key': idempotencyKey } }
+        : undefined,
+    );
     const resData = response.data;
     if (resData && typeof resData === 'object' && resData.data && typeof resData.data === 'object' && 'id' in resData.data) {
       return resData.data as TermDeposit;

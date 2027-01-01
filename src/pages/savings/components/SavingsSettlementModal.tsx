@@ -6,6 +6,7 @@ import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { BankIcon, PiggyBankIcon } from '@/components/ui/icons';
 import { useEarlyWithdrawalPreview, useSettleSaving } from '@/hooks/use-savings';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useWallets } from '@/hooks/use-wallets';
 import { useI18n } from '@/i18n';
 import { EarlyWithdrawalCalculation, TermDeposit } from '@/types/savings';
@@ -55,7 +56,10 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
     isOpen && isEarly,
   );
 
-  const settleMutation = useSettleSaving(deposit?.id || '');
+  const settleIdempotency = useIdempotencyKey();
+  const settleMutation = useSettleSaving(deposit?.id || '', {
+    getIdempotencyKey: settleIdempotency.getKey,
+  });
 
   const rawEarlyCalc = earlyPreviewQuery.data as any;
   const apiEarlyCalc: EarlyWithdrawalCalculation | undefined = useMemo(() => {
@@ -115,6 +119,7 @@ export const SavingsSettlementModal: React.FC<SavingsSettlementModalProps> = ({
         notes: settlementNote || (isEarly ? 'Tất toán trước hạn' : 'Tất toán đúng hạn'),
       });
 
+      settleIdempotency.resetKey();
       openSnackbar({ text: t('savings.settleSuccess'), type: 'success' });
       onSuccess?.();
       onClose();

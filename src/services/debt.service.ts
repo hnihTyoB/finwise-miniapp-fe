@@ -89,10 +89,14 @@ export const debtService = {
     id: string,
     period: number,
     input: PayInstallmentInput = {},
+    idempotencyKey?: string,
   ): Promise<{ success: boolean; message: string; data: Record<string, unknown> }> {
     const response = await apiClient.post<{ success: boolean; message: string; data: Record<string, unknown> }>(
       `/debts/${id}/installments/${period}/pay`,
       input,
+      idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : undefined,
     );
     return ensureSuccess(response.data);
   },
@@ -103,10 +107,14 @@ export const debtService = {
   async settleEarly(
     id: string,
     input: EarlySettlementInput = {},
+    idempotencyKey?: string,
   ): Promise<{ success: boolean; message: string; data: Record<string, unknown> }> {
     const response = await apiClient.post<{ success: boolean; message: string; data: Record<string, unknown> }>(
       `/debts/${id}/settle-early`,
       input,
+      idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : undefined,
     );
     return ensureSuccess(response.data);
   },

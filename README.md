@@ -9,14 +9,32 @@
 </p>
 
 <p align="center">
+  <a href="https://finwise-miniapp-fe.vercel.app"><b>🚀 Live Demo</b></a>
+  ·
+  <a href="https://github.com/hnihTyoB/finwise-miniapp-fe/actions/workflows/ci.yml">
+    <img src="https://github.com/hnihTyoB/finwise-miniapp-fe/actions/workflows/ci.yml/badge.svg?branch=master" alt="FinWise FE CI" />
+  </a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black" alt="React 18" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Zalo_Mini_App-ZaUI-0068FF?logo=zalo&logoColor=white" alt="ZMP SDK" />
   <img src="https://img.shields.io/badge/Vite-5.2-646CFF?logo=vite&logoColor=white" alt="Vite" />
   <img src="https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white" alt="TailwindCSS" />
   <img src="https://img.shields.io/badge/TanStack_Query-v5-FF4154?logo=react-query&logoColor=white" alt="TanStack Query" />
+  <img src="https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white" alt="Playwright E2E" />
+  <img src="https://img.shields.io/badge/ESLint-9-4B32C3?logo=eslint&logoColor=white" alt="ESLint 9" />
   <img src="https://img.shields.io/badge/Design_System-Claymorphism-F59E0B" alt="Claymorphism" />
 </p>
+
+> **🎯 Trải nghiệm nhanh (không cần đăng ký tài khoản):** Mở [**Live Demo**](https://finwise-miniapp-fe.vercel.app) → bấm nút **Dùng thử** (Guest Mode) để khám phá biểu đồ dòng tiền 12 điểm, cơ cấu 6 danh mục, dự báo quỹ đạo kèm dải tin cậy 95% CI, và **quét hóa đơn / bill chuyển khoản Techcombank 1-chạm** ngay trên trình duyệt.
+
+### 📸 Ảnh chụp màn hình Live Demo
+
+| Xu hướng Dòng tiền (12 điểm) | Chi tiêu theo Danh mục (6 nhóm) | Dự báo Runway + 95% CI | OCR Bill Techcombank 1-chạm |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/dashboard-cashflow.png" width="210" alt="Biểu đồ dòng tiền" /> | <img src="./docs/screenshots/dashboard-donut.png" width="210" alt="Biểu đồ cơ cấu chi tiêu" /> | <img src="./docs/screenshots/forecast-runway-ci.png" width="210" alt="Biểu đồ dự báo 95% CI" /> | <img src="./docs/screenshots/ocr-techcombank-1tap.png" width="210" alt="Quét bill Techcombank 1-chạm" /> |
 
 ---
 
@@ -104,9 +122,10 @@ Giao diện được thiết kế theo phong cách **Claymorphism** cao cấp, m
 | **Vite** | `5.2.13` | Build tool và Development Server siêu tốc |
 | **TailwindCSS** | `3.4.3` | Utility-first CSS framework kết hợp biến thể Claymorphism tùy biến |
 | **TanStack React Query** | `5.101.4` | Quản lý Server State, Caching, Polling và Revalidation |
-| **Zustand & Jotai** | `5.0.14` / `2.12.1` | Quản lý Global Client State (Auth Store, Theme Store, Chat Store) |
+| **Zustand** | `5.0.14` | Quản lý Global Client State (Auth Store, Theme Store, Chat Store) |
 | **React Hook Form & Zod** | `7.84.0` / `4.4.3` | Quản lý Form và xác thực dữ liệu đầu vào |
-| **Axios** | `1.19.0` | HTTP Client tương tác với RESTful API Backend |
+| **Axios** | `1.19.0` | HTTP Client kèm Silent Refresh Token, Prewarm Health & `Idempotency-Key` |
+| **Playwright & ESLint 9** | `1.52+` / `9.x` | Kiểm thử E2E trên mobile/desktop viewport & static linting tự động trên CI |
 | **Sass / PostCSS** | `1.76.0` / `8.4.38` | Tiền xử lý CSS mở rộng |
 
 ---
@@ -210,6 +229,20 @@ Sau khi khởi động thành công:
 
 - **Đa ngôn ngữ**: Hệ thống hỗ trợ hoàn chỉnh 2 ngôn ngữ: **Tiếng Việt (`vi`)** và **Tiếng Anh (`en`)**. Được quản lý qua `I18nProvider` và lưu trạng thái vào `localStorage`.
 - **Giao diện Chủ đề (Theme)**: Hỗ trợ 3 chế độ: `Light` (Sáng), `Dark` (Tối) và `System` (Theo hệ thống thiết bị), áp dụng chuẩn màu Claymorphism trên cả 2 nền sáng và tối.
+
+---
+
+## ✅ Kiểm thử E2E & Độ tin cậy giao dịch
+
+- **Playwright E2E (`pnpm run test:e2e`)**: Kiểm thử tự động trên cả **mobile (`390×844`)** và **desktop (`1280×800`)**, bao phủ Auth + Silent Refresh Token 401, Guest Mode charts & Forecast 95% CI, RBAC `PermissionGate`, OCR hóa đơn 1-chạm, và luồng giao dịch/chuyển tiền cập nhật số dư ví.
+- **`Idempotency-Key` chống double-submit**: Hook `useIdempotencyKey` tự động sinh UUID cho từng phiên nhập form/modal (giao dịch, OCR 1-chạm, chuyển tiền, trả nợ/tất toán nợ, nạp mục tiêu tiết kiệm, mở/tất toán sổ tiết kiệm) và giữ nguyên key khi retry sau lỗi mạng.
+- **Cold-start resilience**: Trang `/login` tự động gọi `prewarmBackend()` đánh thức server Render và hiển thị thông báo chờ thân thiện nếu backend khởi động lâu hơn `3.5s`.
+
+```bash
+pnpm run lint        # ESLint 9 Flat Config
+pnpm run typecheck   # tsc --noEmit
+pnpm run test:e2e    # Playwright E2E (mobile + desktop Chromium)
+```
 
 ---
 

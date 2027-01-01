@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { AlertTriangleIcon, CheckIcon } from "@/components/ui/icons";
 import { useI18n } from "@/i18n";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { useExtractReceipt } from "@/hooks/use-ai-assistant";
 import { useWallets, walletKeys } from "@/hooks/use-wallets";
 import { useCategoryTree } from "@/hooks/use-categories";
@@ -108,6 +109,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [savedSummary, setSavedSummary] = useState<SavedSummary | null>(null);
+  const saveIdempotency = useIdempotencyKey();
 
   const activeWallets = useMemo(
     () => (walletsQuery.data?.data || []).filter((w) => !w.isArchived && w.myRole !== "VIEWER"),
@@ -171,6 +173,7 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({
       setFileError(null);
       setFormError(null);
       setSavedSummary(null);
+      saveIdempotency.resetKey();
 
       if (file.size > 5 * 1024 * 1024) {
         setFileError(t("validation.receiptSizeLimit"));
@@ -351,7 +354,8 @@ export const ReceiptScannerView: React.FC<ReceiptScannerViewProps> = ({
         date: date || todayInBusinessTime(),
         description: description.trim() || null,
         location: extractedData?.merchant || null,
-      });
+      }, saveIdempotency.getKey());
+      saveIdempotency.resetKey();
 
       if (selectedFile && created.data?.id) {
         try {

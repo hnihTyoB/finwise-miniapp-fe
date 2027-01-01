@@ -76,10 +76,11 @@ export function useEarlyWithdrawalPreview(id: string, date?: string, enabled = t
   });
 }
 
-export function useCreateSaving() {
+export function useCreateSaving(options?: { getIdempotencyKey?: () => string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateTermDepositInput) => savingsService.createSaving(input),
+    mutationFn: (input: CreateTermDepositInput) =>
+      savingsService.createSaving(input, options?.getIdempotencyKey?.()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: savingsKeys.all });
       await queryClient.invalidateQueries({ queryKey: walletKeys.all });
@@ -99,10 +100,14 @@ export function useUpdateSaving(id: string) {
   });
 }
 
-export function useSettleSaving(id: string) {
+export function useSettleSaving(
+  id: string,
+  options?: { getIdempotencyKey?: () => string },
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: SettleTermDepositInput) => savingsService.settleSaving(id, input),
+    mutationFn: (input: SettleTermDepositInput) =>
+      savingsService.settleSaving(id, input, options?.getIdempotencyKey?.()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: savingsKeys.all });
       await queryClient.invalidateQueries({ queryKey: savingsKeys.detail(id) });

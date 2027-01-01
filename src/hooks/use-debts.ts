@@ -78,11 +78,14 @@ export function useArchiveDebt() {
   });
 }
 
-export function usePayInstallment(debtId: string) {
+export function usePayInstallment(
+  debtId: string,
+  options?: { getIdempotencyKey?: () => string },
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ period, input }: { period: number; input?: PayInstallmentInput }) =>
-      debtService.payInstallment(debtId, period, input),
+      debtService.payInstallment(debtId, period, input, options?.getIdempotencyKey?.()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: debtKeys.detail(debtId) });
       await queryClient.invalidateQueries({ queryKey: debtKeys.lists() });
@@ -93,10 +96,14 @@ export function usePayInstallment(debtId: string) {
   });
 }
 
-export function useSettleEarly(debtId: string) {
+export function useSettleEarly(
+  debtId: string,
+  options?: { getIdempotencyKey?: () => string },
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input?: EarlySettlementInput) => debtService.settleEarly(debtId, input),
+    mutationFn: (input?: EarlySettlementInput) =>
+      debtService.settleEarly(debtId, input, options?.getIdempotencyKey?.()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: debtKeys.detail(debtId) });
       await queryClient.invalidateQueries({ queryKey: debtKeys.lists() });

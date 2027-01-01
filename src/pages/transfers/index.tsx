@@ -8,6 +8,7 @@ import { LocalizedDateInput } from "@/components/shared/LocalizedDateInput";
 import { Select } from "@/components/ui/Select";
 import { IconGradients, PlusIcon, TransferIcon } from "@/components/ui/icons";
 import { useCreateTransfer, useDeleteTransfer, useTransfers } from "@/hooks/use-transfers";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { useWalletSearch } from "@/hooks/use-wallets";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/error-message";
@@ -76,7 +77,8 @@ const TransfersPage: React.FC = () => {
     sortBy: "name",
     order: "asc",
   }, true);
-  const createMutation = useCreateTransfer();
+  const createTransferIdempotency = useIdempotencyKey();
+  const createMutation = useCreateTransfer({ getIdempotencyKey: createTransferIdempotency.getKey });
   const deleteMutation = useDeleteTransfer();
   const wallets = useMemo(
     () => (walletsQuery.data?.data || []).filter((wallet) => !wallet.isArchived),
@@ -121,6 +123,7 @@ const TransfersPage: React.FC = () => {
   };
 
   const openCreate = () => {
+    createTransferIdempotency.resetKey();
     setDraft(null);
     setIsCreateOpen(true);
   };
@@ -141,6 +144,7 @@ const TransfersPage: React.FC = () => {
 
     createMutation.mutate(draft, {
       onSuccess: () => {
+        createTransferIdempotency.resetKey();
         openSnackbar({ type: "success", text: t("transfer.createSuccess") });
         setIsCreateConfirmationOpen(false);
         setDraft(null);

@@ -22,8 +22,17 @@ export const transferService = {
     return ensureSuccess(response.data);
   },
 
-  async createTransfer(input: CreateTransferInput): Promise<TransferResponse> {
-    const response = await apiClient.post<TransferResponse>("/transfers", input);
+  async createTransfer(
+    input: CreateTransferInput,
+    idempotencyKey?: string,
+  ): Promise<TransferResponse> {
+    const response = await apiClient.post<TransferResponse>(
+      "/transfers",
+      input,
+      idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : undefined,
+    );
     return ensureSuccess(response.data);
   },
 

@@ -56,8 +56,18 @@ export const savingGoalService = {
     return ensureSuccess(response.data);
   },
 
-  async createContribution(id: string, input: SavingContributionInput): Promise<SavingContributionMutationResponse> {
-    const response = await apiClient.post<SavingContributionMutationResponse>(`/saving-goals/${id}/contributions`, input);
+  async createContribution(
+    id: string,
+    input: SavingContributionInput,
+    idempotencyKey?: string,
+  ): Promise<SavingContributionMutationResponse> {
+    const response = await apiClient.post<SavingContributionMutationResponse>(
+      `/saving-goals/${id}/contributions`,
+      input,
+      idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : undefined,
+    );
     return ensureSuccess(response.data);
   },
 
