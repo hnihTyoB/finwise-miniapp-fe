@@ -2201,8 +2201,8 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
       else if (scope === "SHARED") filtered = GUEST_WALLETS.filter((w) => w.isShared);
       responseData = {
         success: true,
-        data: filtered,
-        items: filtered,
+        data: [...filtered],
+        items: [...filtered],
         meta: makeMeta(filtered.length, 1, 100),
       };
     } else if (url.match(/\/wallets\/[^/?]+$/)) {
@@ -2214,8 +2214,8 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
     } else if (url.includes("/transactions") && !url.match(/\/transactions\/[^/?]+$/)) {
       responseData = {
         success: true,
-        data: GUEST_TRANSACTIONS,
-        items: GUEST_TRANSACTIONS,
+        data: [...GUEST_TRANSACTIONS],
+        items: [...GUEST_TRANSACTIONS],
         meta: makeMeta(GUEST_TRANSACTIONS.length, 1, 20),
         pagination: makeMeta(GUEST_TRANSACTIONS.length, 1, 20),
       };
@@ -2771,34 +2771,181 @@ export function handleGuestRequest(config: InternalAxiosRequestConfig): AxiosRes
         },
       };
     } else if (url.includes("/ai-assistant/receipt")) {
+      let filename = "";
+      if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+        const entry = config.data.get("receipt");
+        if (entry instanceof File) {
+          filename = entry.name.toLowerCase();
+        }
+      }
+
+      if (filename.includes("techcombank")) {
+        responseData = {
+          success: true,
+          data: {
+            documentType: "BANK_TRANSFER",
+            transactionType: "EXPENSE",
+            bankName: "Techcombank",
+            referenceCode: "FT27010188912",
+            merchant: "Techcombank — NGUYEN MINH TUAN",
+            merchantName: "Techcombank — NGUYEN MINH TUAN",
+            totalAmount: "1850000",
+            currency: "VND",
+            taxAmount: null,
+            transactionDate: todayStr,
+            category: {
+              id: "cat-sub-9",
+              name: "Điện nước",
+              type: "EXPENSE",
+              icon: "bolt",
+              color: "#BE185D",
+            },
+            lineItems: [],
+            rawText: `TECHCOMBANK • MOBILE BANKING\nChuyển tiền thành công\nSố tiền: 1.850.000 VND\nNgười nhận: NGUYEN MINH TUAN\nNgân hàng: Vietcombank (VCB)\nMã GD: FT27010188912\nNgày: ${todayStr} 09:42\nNội dung: Thanh toan tien dien nuoc`,
+            confidence: 0.97,
+            warnings: [
+              "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+              "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
+            ],
+          },
+        };
+      } else if (filename.includes("highlands")) {
+        responseData = {
+          success: true,
+          data: {
+            documentType: "RECEIPT",
+            transactionType: "EXPENSE",
+            bankName: null,
+            referenceCode: null,
+            merchant: "Highlands Coffee",
+            merchantName: "Highlands Coffee",
+            totalAmount: "85000",
+            currency: "VND",
+            taxAmount: null,
+            transactionDate: todayStr,
+            category: {
+              id: "cat-sub-3",
+              name: "Cà phê & Đồ uống",
+              type: "EXPENSE",
+              icon: "coffee",
+              color: "#D97706",
+            },
+            lineItems: [
+              { name: "Phin Sữa Đá (Size L)", quantity: 1, unitPrice: "45000", totalAmount: "45000" },
+              { name: "Trà Sen Vàng (Size M)", quantity: 1, unitPrice: "40000", totalAmount: "40000" },
+            ],
+            rawText: `HIGHLANDS COFFEE\nCN Nguyễn Huệ, Q.1, TP.HCM\nNgày: ${todayStr}\nOrder #HL-304\n1. Phin Sữa Đá (L): 45.000đ\n2. Trà Sen Vàng (M): 40.000đ\nTổng thanh toán: 85.000 VND`,
+            confidence: 0.98,
+            warnings: [
+              "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+              "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
+            ],
+          },
+        };
+      } else {
+        responseData = {
+          success: true,
+          data: {
+            documentType: "RECEIPT",
+            transactionType: "EXPENSE",
+            bankName: null,
+            referenceCode: null,
+            merchant: "Siêu thị Co.opmart",
+            merchantName: "Siêu thị Co.opmart",
+            totalAmount: "250000",
+            currency: "VND",
+            taxAmount: "20000",
+            transactionDate: todayStr,
+            category: {
+              id: "cat-sub-5",
+              name: "Đi siêu thị",
+              type: "EXPENSE",
+              icon: "cart",
+              color: "#B45309",
+            },
+            lineItems: [
+              { name: "Sữa chua hoa quả Co.op", quantity: 2, unitPrice: "35000", totalAmount: "70000" },
+              { name: "Bánh mì sandwich bơ", quantity: 1, unitPrice: "45000", totalAmount: "45000" },
+              { name: "Nước ép cam ép tươi 1L", quantity: 2, unitPrice: "55000", totalAmount: "110000" },
+              { name: "Khăn giấy ướt cao cấp", quantity: 1, unitPrice: "25000", totalAmount: "25000" },
+            ],
+            rawText: `SIEU THI CO.OPMART\nNgay: ${todayStr}\n1. Sua chua hoa qua: 70.000\n2. Banh mi sandwich: 45.000\n3. Nuoc ep cam: 110.000\n4. Khan giay: 25.000\nTong tien: 250.000 VND\nVAT 8%: 20.000 VND`,
+            confidence: 0.96,
+            warnings: [
+              "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
+              "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
+            ],
+          },
+        };
+      }
+    } else if (url.match(/\/transactions\/[^/?]+\/receipt$/) && method === "put") {
+      const txId = url.split("/transactions/")[1]?.split("/receipt")[0];
+      const targetTx = GUEST_TRANSACTIONS.find((t) => t.id === txId);
+      if (targetTx) {
+        (targetTx as { receiptUrl: string | null }).receiptUrl = "/mock-receipt.png";
+        targetTx.updatedAt = new Date().toISOString();
+      }
       responseData = {
         success: true,
-        data: {
-          merchant: "Siêu thị Co.opmart",
-          merchantName: "Siêu thị Co.opmart",
-          totalAmount: "250000",
-          currency: "VND",
-          taxAmount: "20000",
-          transactionDate: todayStr,
-          category: {
-            id: "cat-expense-1",
-            name: "Ăn uống",
-            icon: "utensils",
-            color: "#EF4444",
-          },
-          lineItems: [
-            { name: "Sữa chua hoa quả Co.op", quantity: 2, unitPrice: "35000", totalAmount: "70000" },
-            { name: "Bánh mì sandwich bơ", quantity: 1, unitPrice: "45000", totalAmount: "45000" },
-            { name: "Nước ép cam ép tươi 1L", quantity: 2, unitPrice: "55000", totalAmount: "110000" },
-            { name: "Khăn giấy ướt cao cấp", quantity: 1, unitPrice: "25000", totalAmount: "25000" },
-          ],
-          rawText: `SIEU THI CO.OPMART\nNgay: ${todayStr}\n1. Sua chua hoa qua: 70.000\n2. Banh mi sandwich: 45.000\n3. Nuoc ep cam: 110.000\n4. Khan giay: 25.000\nTong tien: 250.000 VND\nVAT 8%: 20.000 VND`,
-          confidence: 0.96,
-          warnings: [
-            "Vui lòng đối chiếu các giá trị đã trích xuất với hóa đơn gốc trước khi tạo giao dịch.",
-            "Hóa đơn mẫu mô phỏng trong Chế độ Dùng thử (100% xử lý tại máy, không tốn token AI thật).",
-          ],
-        },
+        data: targetTx || GUEST_TRANSACTIONS[0],
+        message: "Đã đính kèm ảnh hóa đơn trong chế độ dùng thử",
+      };
+    } else if (url.includes("/transactions") && method === "post") {
+      let body: Record<string, unknown> = {};
+      try {
+        body = typeof config.data === "string" ? JSON.parse(config.data || "{}") : (config.data || {});
+      } catch {
+        body = {};
+      }
+      const wallet = GUEST_WALLETS.find((w) => w.id === body.walletId) || GUEST_WALLETS[0];
+      const flatCategories = GUEST_CATEGORIES.flatMap((parent) => [
+        { id: parent.id, name: parent.name, type: parent.type, color: parent.color, icon: parent.icon },
+        ...(parent.children || []).map((child) => ({
+          id: child.id,
+          name: child.name,
+          type: child.type,
+          color: child.color,
+          icon: child.icon,
+        })),
+      ]);
+      const txType: "INCOME" | "EXPENSE" = body.type === "INCOME" ? "INCOME" : "EXPENSE";
+      const category =
+        flatCategories.find((c) => c.id === body.categoryId) ||
+        flatCategories.find((c) => c.type === txType) ||
+        flatCategories[0];
+      const amountNum = Math.max(0, Number(body.amount) || 0);
+      const currentBal = Number(wallet.balance) || 0;
+      const nextBal = txType === "INCOME" ? currentBal + amountNum : currentBal - amountNum;
+      wallet.balance = String(Math.round(nextBal));
+      wallet.updatedAt = new Date().toISOString();
+
+      const txDate = typeof body.date === "string" && body.date ? body.date : todayStr;
+      const desc = typeof body.description === "string" && body.description.trim()
+        ? body.description.trim()
+        : category.name;
+      const created = {
+        id: `tx-guest-${Date.now()}`,
+        walletId: wallet.id,
+        categoryId: category.id,
+        amount: String(amountNum),
+        type: txType,
+        category,
+        wallet: { id: wallet.id, name: wallet.name, currency: wallet.currency },
+        date: txDate,
+        transactionDate: txDate,
+        note: desc,
+        description: desc,
+        receiptUrl: null,
+        location: typeof body.location === "string" ? body.location : null,
+        isRecurring: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      GUEST_TRANSACTIONS.unshift(created as any);
+      responseData = {
+        success: true,
+        data: created,
+        message: "Đã lưu giao dịch trong chế độ dùng thử",
       };
     } else if (url.includes("/debts/preview")) {
       let body: Record<string, unknown> = {};

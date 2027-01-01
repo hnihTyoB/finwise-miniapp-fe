@@ -449,6 +449,85 @@ export async function setupMockApi(
       return json(route, { success: true, ...paginate(categories, 1, 100) });
     }
 
+    // ─── AI Receipt OCR ───────────────────────────────────────────────────
+    if (path === '/ai-assistant/receipts/extract' && method === 'POST') {
+      const rawBody = req.postData() || '';
+      const isTechcombank = rawBody.toLowerCase().includes('techcombank');
+      if (isTechcombank) {
+        return json(route, {
+          success: true,
+          data: {
+            documentType: 'BANK_TRANSFER',
+            transactionType: 'EXPENSE',
+            bankName: 'Techcombank',
+            referenceCode: 'FT27010188912',
+            merchant: 'Techcombank — NGUYEN MINH TUAN',
+            transactionDate: todayDate(),
+            totalAmount: '1850000',
+            currency: 'VND',
+            taxAmount: null,
+            category: {
+              id: 'cat-food',
+              name: 'Ăn uống',
+              type: 'EXPENSE',
+              icon: 'food',
+              color: '#F43F5E',
+            },
+            lineItems: [],
+            rawText: 'TECHCOMBANK\n1.850.000 VND\nFT27010188912',
+            confidence: 0.97,
+            warnings: [],
+          },
+          meta: {
+            provider: 'mock',
+            model: 'mock-vision',
+            usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
+          },
+        });
+      }
+      return json(route, {
+        success: true,
+        data: {
+          documentType: 'RECEIPT',
+          transactionType: 'EXPENSE',
+          bankName: null,
+          referenceCode: null,
+          merchant: 'Siêu thị Co.opmart',
+          transactionDate: todayDate(),
+          totalAmount: '250000',
+          currency: 'VND',
+          taxAmount: '20000',
+          category: {
+            id: 'cat-food',
+            name: 'Ăn uống',
+            type: 'EXPENSE',
+            icon: 'food',
+            color: '#F43F5E',
+          },
+          lineItems: [
+            { name: 'Sữa chua hoa quả Co.op', quantity: 2, unitPrice: '35000', totalAmount: '70000' },
+          ],
+          rawText: 'CO.OPMART 250.000 VND',
+          confidence: 0.96,
+          warnings: [],
+        },
+        meta: {
+          provider: 'mock',
+          model: 'mock-vision',
+          usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
+        },
+      });
+    }
+
+    if (path.match(/^\/transactions\/[^/]+\/receipt$/) && method === 'PUT') {
+      const txId = path.split('/')[2];
+      const tx = transactions.find((item) => item.id === txId);
+      if (tx) {
+        tx.receiptUrl = '/mock-receipt.png';
+      }
+      return json(route, { success: true, data: tx ?? transactions[0] });
+    }
+
     // ─── Transactions ─────────────────────────────────────────────────────
     if (path === '/transactions' && method === 'GET') {
       const pageNum = Number(url.searchParams.get('page') || 1);
