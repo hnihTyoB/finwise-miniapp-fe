@@ -7,6 +7,7 @@ import {
   useSettleEarly,
 } from "@/hooks/use-debts";
 import { useWallets } from "@/hooks/use-wallets";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { useI18n } from "@/i18n";
 import { todayInBusinessTime } from "@/lib/business-time";
 import { formatAmountInput, parseAmountInput } from "@/lib/money-input";
@@ -53,8 +54,10 @@ const DebtDetailPage: React.FC = () => {
     page: 1,
     limit: 100,
   });
-  const payInstallmentMutation = usePayInstallment(debtId);
-  const settleEarlyMutation = useSettleEarly(debtId);
+  const payIdempotency = useIdempotencyKey();
+  const settleIdempotency = useIdempotencyKey();
+  const payInstallmentMutation = usePayInstallment(debtId, { getIdempotencyKey: payIdempotency.getKey });
+  const settleEarlyMutation = useSettleEarly(debtId, { getIdempotencyKey: settleIdempotency.getKey });
   const archiveMutation = useArchiveDebt();
 
   const debt = debtQuery.data?.data;
@@ -179,6 +182,7 @@ const DebtDetailPage: React.FC = () => {
 
   // Handle Pay Installment
   const handleOpenPayModal = (item: DebtScheduleItem) => {
+    payIdempotency.resetKey();
     setPayingPeriod(item.period);
     setPayWalletId(debt.walletId || "");
     setPayDate(todayInBusinessTime());
@@ -197,6 +201,7 @@ const DebtDetailPage: React.FC = () => {
         },
       });
 
+      payIdempotency.resetKey();
       openSnackbar({
         text: t("debts.detail.paySuccess"),
         type: "success",
@@ -220,6 +225,7 @@ const DebtDetailPage: React.FC = () => {
         penaltyFee: Number(penaltyFeeRaw) || 0,
       });
 
+      settleIdempotency.resetKey();
       openSnackbar({
         text: t("debts.detail.settleEarlySuccess"),
         type: "success",

@@ -12,6 +12,7 @@ import { PermissionGate } from "@/components/shared/PermissionGate";
 import { CameraIcon, IconGradients, PlusIcon, TransactionIcon } from "@/components/ui/icons";
 import { PERMISSIONS } from "@/common/constants";
 import { useI18n } from "@/i18n";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { formatWalletBalance } from "@/lib/wallet-format";
 import { getCategoryDisplayName } from "@/lib/category-format";
 import {
@@ -266,7 +267,8 @@ const TransactionsPage: React.FC = () => {
   }, [targetTransactionQuery.isError, openSnackbar, t]);
 
   // Mutations
-  const createMutation = useCreateTransaction();
+  const createTxIdempotency = useIdempotencyKey();
+  const createMutation = useCreateTransaction({ getIdempotencyKey: createTxIdempotency.getKey });
   const deleteMutation = useDeleteTransaction();
 
   // Reset page when filters change
@@ -469,6 +471,7 @@ const TransactionsPage: React.FC = () => {
       } else {
         openSnackbar({ type: "success", text: t("transaction.createSuccess") });
       }
+      createTxIdempotency.resetKey();
       setIsCreateOpen(false);
       setPrefilledData(undefined);
       setPrefilledFile(null);

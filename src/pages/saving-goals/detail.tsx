@@ -19,6 +19,7 @@ import {
   useUpdateSavingGoal,
 } from "@/hooks/use-saving-goals";
 import { useI18n } from "@/i18n";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { getErrorMessage } from "@/lib/error-message";
 import { isFromNotifications } from "@/lib/navigation-state";
 import { toLocalDate } from "@/lib/money-input";
@@ -71,7 +72,10 @@ const SavingGoalDetailPage: React.FC = () => {
   const updateGoalMutation = useUpdateSavingGoal(goalId);
   const archiveMutation = useArchiveSavingGoal();
   const restoreMutation = useRestoreSavingGoal();
-  const createContributionMutation = useCreateSavingContribution(goalId);
+  const contributionIdempotency = useIdempotencyKey();
+  const createContributionMutation = useCreateSavingContribution(goalId, {
+    getIdempotencyKey: contributionIdempotency.getKey,
+  });
   const updateContributionMutation = useUpdateSavingContribution(goalId);
   const deleteContributionMutation = useDeleteSavingContribution(goalId);
   const goal = goalQuery.data?.data;
@@ -141,6 +145,7 @@ const SavingGoalDetailPage: React.FC = () => {
   };
 
   const openCreateContribution = () => {
+    contributionIdempotency.resetKey();
     setEditingContribution(undefined);
     setIsContributionOpen(true);
   };
@@ -163,6 +168,7 @@ const SavingGoalDetailPage: React.FC = () => {
     } else {
       createContributionMutation.mutate(input, {
         onSuccess: () => {
+          contributionIdempotency.resetKey();
           setIsContributionOpen(false);
           setContributionPage(1);
           openSnackbar({ type: "success", text: t("savingGoal.contribution.createSuccess") });

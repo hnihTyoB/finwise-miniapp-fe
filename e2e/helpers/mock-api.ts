@@ -160,6 +160,7 @@ export interface MockApiController {
   transfers: MockTransfer[];
   getRefreshCount: () => number;
   getLastAuthHeader: () => string | null;
+  getIdempotencyKeys: () => Array<{ method: string; path: string; key: string }>;
   failNextProtectedRequestWith401: (pathIncludes?: string) => void;
   seedSession: (page: Page) => Promise<void>;
 }
@@ -318,6 +319,7 @@ export async function setupMockApi(
   let currentAccessToken = `access-token-v${tokenVersion}`;
   const currentRefreshToken = 'refresh-token-valid';
   let lastAuthHeader: string | null = null;
+  const idempotencyKeys: Array<{ method: string; path: string; key: string }> = [];
   let pending401: { pathIncludes?: string } | null = null;
 
   await page.route('**/api/v1/**', async (route) => {
@@ -540,6 +542,10 @@ export async function setupMockApi(
     }
 
     if (path === '/transactions' && method === 'POST') {
+      const idemKey = req.headers()['idempotency-key'];
+      if (idemKey) {
+        idempotencyKeys.push({ method, path, key: idemKey });
+      }
       const body = req.postDataJSON() as {
         walletId: string;
         categoryId: string;
@@ -594,6 +600,10 @@ export async function setupMockApi(
     }
 
     if (path === '/transfers' && method === 'POST') {
+      const idemKey = req.headers()['idempotency-key'];
+      if (idemKey) {
+        idempotencyKeys.push({ method, path, key: idemKey });
+      }
       const body = req.postDataJSON() as {
         sourceWalletId: string;
         destinationWalletId: string;
@@ -717,6 +727,7 @@ export async function setupMockApi(
     transfers,
     getRefreshCount: () => refreshCount,
     getLastAuthHeader: () => lastAuthHeader,
+    getIdempotencyKeys: () => [...idempotencyKeys],
     failNextProtectedRequestWith401: (pathIncludes?: string) => {
       pending401 = { pathIncludes };
     },

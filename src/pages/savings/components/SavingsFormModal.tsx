@@ -11,6 +11,7 @@ import { LocalizedDateInput } from '@/components/shared/LocalizedDateInput';
 import { CalculatorButton, CalculatorModal } from '@/components/ui/CalculatorModal';
 import { BankIcon, PiggyBankIcon } from '@/components/ui/icons';
 import { useCreateSaving, useSavingsPreview, useUpdateSaving } from '@/hooks/use-savings';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useWallets } from '@/hooks/use-wallets';
 import { TranslationFunction, useI18n } from '@/i18n';
 import { formatMoneyInput, parseMoneyInput } from '@/lib/money-input';
@@ -157,7 +158,8 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
     return now.toISOString().slice(0, 10);
   }, []);
 
-  const createMutation = useCreateSaving();
+  const createSavingIdempotency = useIdempotencyKey();
+  const createMutation = useCreateSaving({ getIdempotencyKey: createSavingIdempotency.getKey });
   const updateMutation = useUpdateSaving(deposit?.id || '');
 
   const {
@@ -383,6 +385,7 @@ export const SavingsFormModal: React.FC<SavingsFormModalProps> = ({
           color: values.color,
         });
         openSnackbar({ text: t('savings.createSuccess'), type: 'success' });
+        createSavingIdempotency.resetKey();
       }
       onSuccess?.();
       onClose();

@@ -27,8 +27,17 @@ export const transactionService = {
     return ensureSuccess(response.data);
   },
 
-  async createTransaction(input: CreateTransactionInput): Promise<TransactionResponse> {
-    const response = await apiClient.post<TransactionResponse>("/transactions", input);
+  async createTransaction(
+    input: CreateTransactionInput,
+    idempotencyKey?: string,
+  ): Promise<TransactionResponse> {
+    const response = await apiClient.post<TransactionResponse>(
+      "/transactions",
+      input,
+      idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : undefined,
+    );
     return ensureSuccess(response.data);
   },
 

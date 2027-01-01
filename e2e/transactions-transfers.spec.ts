@@ -60,5 +60,13 @@ test.describe('Transactions & Transfers balance updates', () => {
     await page.goto('/wallets');
     await expect(page.getByText(/19[.,]000[.,]000/).first()).toBeVisible();
     await expect(page.getByText(/5[.,]500[.,]000/).first()).toBeVisible();
+
+    // Verify Idempotency-Key header was sent on both money-moving mutations
+    const recordedKeys = api.getIdempotencyKeys();
+    const txKey = recordedKeys.find((entry) => entry.method === 'POST' && entry.path === '/transactions');
+    const trKey = recordedKeys.find((entry) => entry.method === 'POST' && entry.path === '/transfers');
+    expect(txKey?.key).toBeTruthy();
+    expect(trKey?.key).toBeTruthy();
+    expect(txKey?.key).not.toBe(trKey?.key);
   });
 });

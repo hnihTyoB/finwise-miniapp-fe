@@ -38,9 +38,9 @@ function useTransferMutation<TVariables>(
   });
 }
 
-export function useCreateTransfer() {
+export function useCreateTransfer(options?: { getIdempotencyKey?: () => string }) {
   return useTransferMutation((input: CreateTransferInput) => (
-    transferService.createTransfer(input)
+    transferService.createTransfer(input, options?.getIdempotencyKey?.())
   ));
 }
 
